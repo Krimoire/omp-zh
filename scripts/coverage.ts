@@ -21,6 +21,7 @@ interface Snapshot {
 }
 
 const SNAPSHOT = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+const PROPER_NOUNS = join(PACKAGE_ROOT, "scripts/proper-nouns.json");
 
 function readJson<T>(path: string, fallback: T): T {
 	if (!existsSync(path)) return fallback;
@@ -29,6 +30,10 @@ function readJson<T>(path: string, fallback: T): T {
 
 const snapshot = readJson<Snapshot>(SNAPSHOT, { settings: [], commands: [], tabs: { pages: [], groups: {} }, uiStrings: { exact: {} } });
 const { catalog, files, issues } = loadCatalog();
+// 产品专名、字体/格式名、采样后缀按汉化边界保留英文，不计入缺口。
+const proper = readJson<{ options?: string[]; uiExact?: string[] }>(PROPER_NOUNS, {});
+const skipOptions = new Set(proper.options ?? []);
+const skipExact = new Set(proper.uiExact ?? []);
 const allowGaps = process.argv.includes("--allow-gaps");
 
 const rows: Array<{ area: string; total: number; done: number }> = [];
@@ -71,8 +76,14 @@ for (const setting of snapshot.settings) {
 		if (option.label) optionTargets.add(option.label);
 	}
 }
+// 纯数字、百分比、倍数（如 0.5、20%、1.2×）无需翻译。
+const needsTranslation = (text: string) => /[A-Za-z]/.test(text);
 let optionDone = 0;
 for (const label of optionTargets) {
+	if (!needsTranslation(label) || skipOptions.has(label)) {
+		optionDone++;
+		continue;
+	}
 	const zh = catalog.options[label];
 	if (zh !== undefined && zh !== label) optionDone++;
 }
@@ -81,12 +92,16 @@ rows.push({ area: "选项", total: optionTargets.size, done: optionDone });
 const exactTargets = Object.keys(snapshot.uiStrings.exact);
 let exactDone = 0;
 for (const en of exactTargets) {
+	if (!needsTranslation(en) || skipExact.has(en)) {
+		exactDone++;
+		continue;
+	}
 	const zh = catalog.exact[en];
 	if (zh !== undefined && zh !== en) exactDone++;
 }
 rows.push({ area: "界面文案", total: exactTargets.length, done: exactDone });
 
-console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个`);
+console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、界面文案 ${skipExact.size}）`);
 for (const issue of issues) console.log(`  ! ${issue.file}${issue.line ? `:${issue.line}` : ""}：${issue.reason}`);
 console.log("覆盖率：");
 let gaps = 0;

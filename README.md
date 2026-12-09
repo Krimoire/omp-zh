@@ -110,6 +110,21 @@ extensions:
 
 ## 词表
 
+覆盖率（`bun scripts/coverage.ts`，对照 `scripts/snapshot-19.4.9.json`）：
+
+| 类别 | 覆盖 |
+|---|---|
+| 设置项（label + description） | 522 / 522 |
+| 命令与子命令 | 250 / 250 |
+| 设置分组 | 63 / 63 |
+| 选项标签 | 513 / 513 |
+| 界面文案 exact | 248 / 248 |
+
+产品专名、字体/格式名、量化档位与采样后缀（如 `Nerd Font`、`q4`、`:nitro`、`Amazon S3`）按汉化边界保留英文，
+白名单在 `scripts/proper-nouns.json`，`coverage.ts` 会跳过它们；纯数字、百分比、倍数（`0.5`、`20%`、`1.2×`）同理。
+
+
+
 `catalog/` 下所有 `*.json` 会被合并加载，新增分片不用改代码：
 
 | 文件 | 结构 |
