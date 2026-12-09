@@ -1,0 +1,159 @@
+import { describe, expect, test } from "bun:test";
+import {
+	emptyCatalog,
+	patchProperty,
+	restoreProperty,
+	stripAnsi,
+	Translator,
+	visibleSpan,
+} from "../src/i18n/engine";
+
+function catalog(patch: Partial<ReturnType<typeof emptyCatalog>>) {
+	return { ...emptyCatalog(), ...patch };
+}
+
+describe("Translator.text", () => {
+	const t = new Translator(
+		catalog({
+			exact: { "Enable the advisor": "启用顾问" },
+			regex: [["^(\\d+) tokens$", "$1 个 token"]],
+			prefix: [["Recalled", "已召回"]],
+			span: [["memories", "条记忆"], ["Job", "任务"]],
+		}),
+	);
+
+	test("exact 命中", () => {
+		expect(t.text("Enable the advisor")).toBe("启用顾问");
+	});
+
+	test("exact 命中保留首尾空白", () => {
+		expect(t.text("  Enable the advisor  ")).toBe("  启用顾问  ");
+	});
+
+	test("regex 模板用捕获组", () => {
+		expect(t.text("128 tokens")).toBe("128 个 token");
+	});
+
+	test("prefix 命中后剩余部分走 span", () => {
+		expect(t.text("Recalled 3 memories")).toBe("已召回 3 条记忆");
+	});
+
+	test("span 遵守整词边界", () => {
+		expect(t.text("Job failed")).toBe("任务 failed");
+		expect(t.text("Jobber failed")).toBe("Jobber failed");
+		expect(t.text("Job, done")).toBe("任务, done");
+	});
+
+	test("无命中原样返回同一引用；无拉丁字母不查表", () => {
+		const line = "hello world";
+		expect(t.text(line)).toBe(line);
+		expect(t.text("你好")).toBe("你好");
+	});
+
+	test("坏正则被跳过，其余词表照常工作", () => {
+		const bad = new Translator(catalog({ regex: [["(", "x"]], exact: { a: "b" } }));
+		expect(bad.text("a")).toBe("b");
+		expect(bad.text("a(")).toBe("a(");
+	});
+
+	test("replace 后缓存失效；LRU 上限生效", () => {
+		const small = new Translator(catalog({ exact: { a: "甲" } }), 4);
+		expect(small.text("a")).toBe("甲");
+		for (let i = 0; i < 10; i++) small.text(`filler ${i}`);
+		expect(small.text("a")).toBe("甲");
+		small.replace(catalog({ exact: { a: "乙" } }));
+		expect(small.text("a")).toBe("乙");
+	});
+});
+
+describe("Translator.line", () => {
+	test("保留 ANSI 颜色、缩进与行尾补位空格", () => {
+		const t = new Translator(catalog({ exact: { "Enable the advisor": "启用顾问" } }));
+		const line = "\x1b[38;5;110m  Enable the advisor  \x1b[0m   ";
+		const out = t.line(line);
+		expect(stripAnsi(out).trim()).toBe("启用顾问");
+		expect(out.startsWith("\x1b[38;5;110m")).toBe(true);
+		expect(out.endsWith("\x1b[0m   ")).toBe(true);
+	});
+
+	test("只替换最外层可见区间，内部嵌套样式随文字一起被替换", () => {
+		const t = new Translator(catalog({ exact: { "Enable the advisor": "启用顾问" } }));
+		const line = "  \x1b[1mEnable the\x1b[0m advisor  ";
+		const out = t.line(line);
+		expect(stripAnsi(out)).toBe("  启用顾问  ");
+		expect(out).not.toContain("\x1b[1mEnable");
+	});
+
+	test("无命中时原样返回同一引用", () => {
+		const line = "\x1b[31mhello world\x1b[0m";
+		expect(new Translator().line(line)).toBe(line);
+	});
+
+	test("visibleSpan 忽略转义序列与空白", () => {
+		expect(visibleSpan("\x1b[31m  hi \x1b[0m ")).toEqual([7, 9]);
+		expect(visibleSpan("\x1b[31m   \x1b[0m")).toEqual([-1, -1]);
+	});
+});
+
+describe("查找接口与统计", () => {
+	const t = new Translator(
+		catalog({
+			settings: { "advisor.enabled": { label: "启用顾问", description: "被动审查" } },
+			options: { Global: "全局" },
+			groups: { Theme: "主题" },
+			commands: { advisor: "切换顾问", "advisor:on": "启用顾问" },
+		}),
+	);
+
+	test("setting / option / group / command", () => {
+		expect(t.setting("advisor.enabled")).toEqual({ label: "启用顾问", description: "被动审查" });
+		expect(t.setting("missing")).toBeUndefined();
+		expect(t.option("Global")).toBe("全局");
+		expect(t.group("Theme")).toBe("主题");
+		expect(t.command("advisor")).toBe("切换顾问");
+		expect(t.command("advisor", "on")).toBe("启用顾问");
+	});
+
+	test("stats.total 汇总所有类别", () => {
+		const stats = t.stats;
+		expect(stats.settings).toBe(1);
+		expect(stats.total).toBe(1 + 1 + 1 + 2);
+	});
+});
+
+describe("描述符快照", () => {
+	test("改写可写数据属性后逐字还原", () => {
+		const target = Object.defineProperty({}, "label", { value: "Dark", writable: true, enumerable: false, configurable: true });
+		const before = JSON.stringify(Object.getOwnPropertyDescriptor(target, "label"));
+		const snapshot = patchProperty(target, "label", "深色")!;
+		expect(target).toHaveProperty("label", "深色");
+		restoreProperty(snapshot);
+		expect(JSON.stringify(Object.getOwnPropertyDescriptor(target, "label"))).toBe(before);
+	});
+
+	test("getter 属性按描述符还原", () => {
+		const spec = Object.defineProperty({}, "description", {
+			get: () => "original",
+			enumerable: true,
+			configurable: true,
+		});
+		const snapshot = patchProperty(spec, "description", "译文")!;
+		expect(spec).toHaveProperty("description", "译文");
+		restoreProperty(snapshot);
+		expect(spec).toHaveProperty("description", "original");
+		expect(typeof Object.getOwnPropertyDescriptor(spec, "description")!.get).toBe("function");
+	});
+
+	test("原本不存在的属性还原时被删除", () => {
+		const target: Record<string, unknown> = {};
+		const snapshot = patchProperty(target, "x", 1)!;
+		restoreProperty(snapshot);
+		expect("x" in target).toBe(false);
+	});
+
+	test("不可写不可配置的属性拒绝改写", () => {
+		const frozen = Object.defineProperty({}, "label", { value: "Frozen", writable: false, configurable: false });
+		expect(patchProperty(frozen, "label", "x")).toBeUndefined();
+		expect(frozen).toHaveProperty("label", "Frozen");
+	});
+});
