@@ -37,15 +37,15 @@
 	},
 	"archive.enabled": {
 		"label": "归档",
-		"description": "Enable the read-only archive eval prelude: prompt history, recent projects, past sessions and recaps"
+		"description": "启用只读归档 eval 前奏：提示词历史、最近项目、过往会话与回顾"
 	},
 	"ask.enabled": {
 		"label": "Ask 工具",
-		"description": "Enable the ask tool for interactive user questions"
+		"description": "启用 ask 工具，向用户提出交互式问题"
 	},
 	"ask.notify": {
 		"label": "Ask 通知",
-		"description": "Notify when the ask tool is waiting for input"
+		"description": "ask 工具等待输入时通知"
 	},
 	"ask.timeout": {
 		"label": "Ask 超时",
@@ -53,15 +53,15 @@
 	},
 	"astEdit.enabled": {
 		"label": "AST 编辑",
-		"description": "Enable the ast_edit tool for structural AST rewrites"
+		"description": "启用 ast_edit 工具做结构化 AST 改写"
 	},
 	"astGrep.enabled": {
 		"label": "AST 搜索",
-		"description": "Enable the ast_grep tool for structural AST search"
+		"description": "启用 ast_grep 工具做结构化 AST 搜索"
 	},
 	"async.enabled": {
 		"label": "异步执行",
-		"description": "Enable async bash commands and background task execution"
+		"description": "启用异步 bash 命令与后台任务执行"
 	},
 	"async.printWake": {
 		"label": "任务结果唤醒 print 模式",
@@ -81,7 +81,7 @@
 	},
 	"autocompleteMaxVisible": {
 		"label": "补全条目数",
-		"description": "Max visible items in autocomplete dropdown (3-20)"
+		"description": "补全下拉框最大可见条目数（3-20）"
 	},
 	"autolearn.autoContinue": {
 		"label": "停止时自动运行采集",
@@ -93,7 +93,7 @@
 	},
 	"bash.allowCompoundCommands": {
 		"label": "允许复合命令",
-		"description": "Evaluate literal && chains per command; unmatched commands use normal bash approval policy and mode"
+		"description": "逐条求值字面量 && 链；未匹配的命令走普通 bash 审批策略与模式"
 	},
 	"bash.allowedEnvVars": {
 		"label": "Bash 允许的环境变量",
@@ -101,7 +101,7 @@
 	},
 	"bash.autoBackground.enabled": {
 		"label": "Bash 自动转后台",
-		"description": "Automatically background long-running bash commands and deliver the result later"
+		"description": "自动把长时间运行的 bash 命令转入后台，稍后交付结果"
 	},
 	"bash.direnv": {
 		"label": "direnv 自动加载",
@@ -113,7 +113,7 @@
 	},
 	"bash.enabled": {
 		"label": "Bash",
-		"description": "Enable the bash tool for shell command execution"
+		"description": "启用 bash 工具执行 shell 命令"
 	},
 	"bash.gitGuard": {
 		"label": "Git 守卫",
@@ -129,7 +129,7 @@
 	},
 	"bashInterceptor.enabled": {
 		"label": "Bash 拦截器",
-		"description": "Block shell commands that have dedicated tools"
+		"description": "拦截已有专用工具的 shell 命令"
 	},
 	"binja.installDir": {
 		"label": "Binary Ninja 安装目录",
@@ -141,7 +141,7 @@
 	},
 	"branchSummary.enabled": {
 		"label": "分支摘要",
-		"description": "Prompt to summarize when leaving a branch"
+		"description": "离开分支时提示生成摘要"
 	},
 	"browser.cdpUrl": {
 		"label": "浏览器 CDP 地址",
@@ -153,7 +153,7 @@
 	},
 	"browser.enabled": {
 		"label": "浏览器",
-		"description": "Enable the browser eval prelude for scripted browser automation"
+		"description": "启用浏览器 eval 前奏，用于脚本化浏览器自动化"
 	},
 	"browser.freezeOnTurnEnd": {
 		"label": "Freeze 浏览器 Tabs On Turn End",
@@ -173,7 +173,7 @@
 	},
 	"browser.relayUrl": {
 		"label": "浏览器中继地址",
-		"description": "Override local browser relay discovery, for example to reach a relay forwarded from another machine."
+		"description": "覆盖本地浏览器中继发现，例如访问从另一台机器转发来的中继"
 	},
 	"browser.screenshotDir": {
 		"label": "截图目录",
@@ -197,7 +197,7 @@
 	},
 	"checkpoint.enabled": {
 		"label": "检查点/回退",
-		"description": "Enable the checkpoint and rewind tools for context checkpointing"
+		"description": "启用检查点与回退工具，用于上下文检查点"
 	},
 	"claudeResets.autoRedeem5h": {
 		"label": "Claude 自动兑换已存重置（5 小时）",
@@ -253,11 +253,11 @@
 	},
 	"collab.displayName": {
 		"label": "显示名称",
-		"description": "Name shown to other collab participants (default: OS username)"
+		"description": "向其他协作者显示的名称（默认：操作系统用户名）"
 	},
 	"collab.relayUrl": {
 		"label": "中继地址",
-		"description": "Relay used by /collab (wss://host[:port])"
+		"description": "/collab 使用的中继（wss://host[:port]）"
 	},
 	"collab.webUrl": {
 		"label": "Web 界面地址",
@@ -265,19 +265,19 @@
 	},
 	"colorBlindMode": {
 		"label": "色盲模式",
-		"description": "Use blue instead of green for diff additions"
+		"description": "差异新增行用蓝色代替绿色"
 	},
 	"commands.enableClaudeProject": {
 		"label": "Claude 项目命令",
-		"description": "Load commands from .claude/commands/"
+		"description": "从 .claude/commands/ 加载命令"
 	},
 	"commands.enableOpencodeProject": {
 		"label": "OpenCode 项目命令",
-		"description": "Load commands from .opencode/commands/"
+		"description": "从 .opencode/commands/ 加载命令"
 	},
 	"commit.enabled": {
 		"label": "选择性提交",
-		"description": "Enable the commit eval prelude and /commit: commit only the lines this agent and its subagents wrote"
+		"description": "启用 commit eval 前奏与 /commit：只提交本代理及其子代理写的行"
 	},
 	"compaction.asyncEnabled": {
 		"label": "异步压缩",
@@ -289,15 +289,15 @@
 	},
 	"compaction.enabled": {
 		"label": "自动压缩",
-		"description": "Automatically compact context when it gets too large"
+		"description": "上下文过大时自动压缩"
 	},
 	"compaction.experimentalContextManagement": {
 		"label": "笔记支撑的上下文窗口（实验性）",
-		"description": "Keep persistent notes and searchable raw history across context windows."
+		"description": "跨上下文窗口保留持久笔记与可搜索的原始历史"
 	},
 	"compaction.handoffSaveToDisk": {
 		"label": "保存交接文档",
-		"description": "Save generated handoff documents to markdown files for the auto-handoff flow"
+		"description": "把生成的交接文档存成 Markdown 文件，供自动交接流程使用"
 	},
 	"compaction.handoffTimeoutSeconds": {
 		"label": "交接超时",
@@ -305,11 +305,11 @@
 	},
 	"compaction.idleEnabled": {
 		"label": "空闲压缩",
-		"description": "Compact context while idle when token count exceeds threshold"
+		"description": "空闲且 token 数超过阈值时压缩上下文"
 	},
 	"compaction.idleThresholdTokens": {
 		"label": "空闲压缩阈值",
-		"description": "Token count above which idle compaction triggers"
+		"description": "触发空闲压缩的 token 数阈值"
 	},
 	"compaction.idleTimeoutSeconds": {
 		"label": "空闲压缩延迟",
@@ -325,23 +325,23 @@
 	},
 	"compaction.remoteStreamingV2Enabled": {
 		"label": "Remote 压缩 V2",
-		"description": "Use Responses streaming compaction for compatible remote compaction models"
+		"description": "对兼容的远程压缩模型使用 Responses 流式压缩"
 	},
 	"compaction.supersedeReads": {
 		"label": "取代过期读取",
-		"description": "Prune older read results when the same file is read again (cache-aware, runs every turn)"
+		"description": "同一文件被重新读取时修剪旧的读取结果（缓存感知，每轮运行）"
 	},
 	"compaction.thresholdPercent": {
 		"label": "压缩阈值",
-		"description": "Percent threshold for context maintenance; set to Default to use legacy reserve-based behavior"
+		"description": "上下文维护的百分比阈值；设为 Default 则沿用旧的按预留量行为"
 	},
 	"compaction.thresholdTokens": {
 		"label": "压缩 token 上限",
-		"description": "Fixed token limit for context maintenance; overrides percentage if set"
+		"description": "上下文维护的固定 token 上限；设置后覆盖百分比"
 	},
 	"completion.notify": {
 		"label": "补全通知",
-		"description": "Notify when the agent finishes a turn or a plan is ready for approval"
+		"description": "代理完成一轮或计划待批准时通知"
 	},
 	"composer.predictionAlternatives": {
 		"label": "预测备选数",
@@ -357,11 +357,11 @@
 	},
 	"composer.recallClearedDrafts": {
 		"label": "召回已清草稿",
-		"description": "Keep drafts cleared with Ctrl+C in local ↑/↓ history until exit; disabling affects future clears"
+		"description": "把用 Ctrl+C 清掉的草稿保留在本地 ↑/↓ 历史中直到退出；关闭只影响后续的清空"
 	},
 	"composer.shape": {
 		"label": "输入区形状",
-		"description": "Visual layout of the input editor and status line"
+		"description": "输入编辑器与状态行的视觉布局"
 	},
 	"composer.tokenRate": {
 		"label": "生成速率",
@@ -369,19 +369,19 @@
 	},
 	"computer.display": {
 		"label": "电脑操作显示",
-		"description": "Active window's display (active), all displays (all), or a native display id"
+		"description": "活动窗口所在显示器（active）、所有显示器（all），或原生显示器 id"
 	},
 	"computer.enabled": {
 		"label": "电脑操作",
-		"description": "Enable the scriptable host-desktop eval prelude (screenshots, input, accessibility)"
+		"description": "启用可脚本化的宿主桌面 eval 前奏（截图、输入、无障碍）"
 	},
 	"computer.maxHeight": {
 		"label": "电脑截图高度",
-		"description": "Maximum screenshot height in pixels"
+		"description": "截图最大高度（像素）"
 	},
 	"computer.maxWidth": {
 		"label": "电脑截图宽度",
-		"description": "Maximum screenshot width in pixels"
+		"description": "截图最大宽度（像素）"
 	},
 	"computer.takeover": {
 		"label": "电脑操作接管",
@@ -397,11 +397,11 @@
 	},
 	"debug.enabled": {
 		"label": "调试",
-		"description": "Enable the debug tool for DAP-based debugging"
+		"description": "启用基于 DAP 的调试工具"
 	},
 	"defaultThinkingLevel": {
 		"label": "思考等级",
-		"description": "Reasoning depth for thinking-capable models"
+		"description": "支持思考的模型的推理深度"
 	},
 	"dev.autoqa": {
 		"label": "Auto QA",
@@ -409,7 +409,7 @@
 	},
 	"dev.autoqaPush.endpoint": {
 		"label": "Auto QA 推送端点",
-		"description": "Full URL receiving Auto QA JSON reports (default https://qa.omp.sh/v1/grievances)"
+		"description": "接收 Auto QA JSON 报告的完整 URL（默认 https://qa.omp.sh/v1/grievances）"
 	},
 	"disassembler.backend": {
 		"label": "反汇编器",
@@ -429,7 +429,7 @@
 	},
 	"display.cacheMissMarker": {
 		"label": "缓存未命中标记",
-		"description": "Show a divider after an assistant turn whose request lost (missed) the prompt cache"
+		"description": "代理回合的请求未命中提示词缓存时，在其后显示分隔线"
 	},
 	"display.collapseCompacted": {
 		"label": "折叠已压缩历史",
@@ -441,19 +441,19 @@
 	},
 	"display.shellVisualization": {
 		"label": "Shell 可视化",
-		"description": "Show bash commands as an interactive execution visualization instead of plain shell commands"
+		"description": "把 bash 命令显示为可交互的执行可视化，而不是纯 shell 命令"
 	},
 	"display.shimmer": {
 		"label": "微光",
-		"description": "Animation style for working/loading messages; off under reduced or no Motion"
+		"description": "工作/加载消息的动画风格；在 reduced 或 none 动效下关闭"
 	},
 	"display.showTokenUsage": {
 		"label": "显示 token 用量",
-		"description": "Show per-turn token usage on assistant messages"
+		"description": "在助手消息上显示逐轮 token 用量"
 	},
 	"display.showTurnTime": {
 		"label": "显示轮次耗时",
-		"description": "Show the total prompt-to-yield time (including tool calls) on assistant message usage rows"
+		"description": "在助手消息用量行显示从提示到让出的总耗时（含工具调用）"
 	},
 	"display.smoothStreaming": {
 		"label": "平滑流式",
@@ -461,7 +461,7 @@
 	},
 	"display.subagentLivePreview": {
 		"label": "子代理实时预览",
-		"description": "Show each pinned subagent's current (or most recent) tool call beneath its row"
+		"description": "在固定的子代理行下方显示其当前（或最近一次）工具调用"
 	},
 	"display.toolActivity": {
 		"label": "工具活动",
@@ -477,23 +477,23 @@
 	},
 	"edit.blackbox.enabled": {
 		"label": "记录解析回退",
-		"description": "Append full before/after source when an edit introduces an AST parse failure"
+		"description": "编辑引入 AST 解析失败时，追加完整的改动前后源码"
 	},
 	"edit.blockAutoGenerated": {
 		"label": "阻止自动生成文件",
-		"description": "Prevent editing of files that appear to be auto-generated (protoc, sqlc, swagger, etc.)"
+		"description": "阻止编辑看起来是自动生成的文件（protoc、sqlc、swagger 等）"
 	},
 	"edit.enforceSeenLines": {
 		"label": "强制已见行守卫",
-		"description": "Reject edits anchored on lines a prior read/search never displayed in full"
+		"description": "拒绝锚定在先前读取/搜索从未完整显示过的行上的编辑"
 	},
 	"edit.fuzzyMatch": {
 		"label": "模糊匹配",
-		"description": "Accept high-confidence fuzzy matches for whitespace differences"
+		"description": "接受仅空白差异的高置信度模糊匹配"
 	},
 	"edit.fuzzyThreshold": {
 		"label": "模糊匹配阈值",
-		"description": "Similarity threshold (0-1) for accepting fuzzy matches"
+		"description": "接受模糊匹配的相似度阈值（0-1）"
 	},
 	"edit.magic.model": {
 		"label": "魔法编辑模型",
@@ -505,35 +505,35 @@
 	},
 	"edit.recoverInlineEdits": {
 		"label": "恢复内联编辑载荷",
-		"description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls"
+		"description": "把模型以纯文本发出的编辑载荷转换为编辑工具调用后执行"
 	},
 	"edit.streamingAbort": {
 		"label": "预览失败即中止",
-		"description": "Abort streaming edit tool calls when patch preview fails"
+		"description": "补丁预览失败时中止流式编辑工具调用"
 	},
 	"emojiAutocomplete": {
 		"label": "表情补全",
-		"description": "Suggest emojis from `:name:` shortcodes and expand text emoticons like `:D` or `:-)`"
+		"description": "从 `:name:` 短代码建议表情，并展开 `:D`、`:-)` 之类的文本表情"
 	},
 	"error.notify": {
 		"label": "错误通知",
-		"description": "Notify when the agent stops with an error"
+		"description": "代理因错误停止时通知"
 	},
 	"eval.autoBackground.enabled": {
 		"label": "Eval 自动转后台",
-		"description": "Automatically background long-running eval cells and deliver the result later"
+		"description": "自动把长时间运行的 eval 单元转入后台，稍后交付结果"
 	},
 	"eval.autoProvision": {
 		"label": "Eval 环境准备",
-		"description": "Automatically create the managed JavaScript eval package environment on first install"
+		"description": "首次安装时自动创建受管的 JavaScript eval 包环境"
 	},
 	"eval.js": {
 		"label": "JavaScript Eval 后端",
-		"description": "Allow the eval tool to dispatch JavaScript cells to the in-process runtime"
+		"description": "允许 eval 工具把 JavaScript 单元派发到进程内运行时"
 	},
 	"eval.py": {
 		"label": "Python Eval 后端",
-		"description": "Allow the eval tool to dispatch Python cells to the IPython kernel"
+		"description": "允许 eval 工具把 Python 单元派发到 IPython 内核"
 	},
 	"eval.tools.enabled": {
 		"label": "Eval 定义的工具",
@@ -541,23 +541,23 @@
 	},
 	"eval.workpool.freshAgents": {
 		"label": "全新工作池代理",
-		"description": "Spawn a new subagent for every workpool item instead of reusing workers or batching queued items"
+		"description": "为每个工作池条目新起一个子代理，而不是复用工作线程或批量排队"
 	},
 	"exa.enabled": {
 		"label": "Exa",
-		"description": "Enable the Exa web search provider"
+		"description": "启用 Exa 网络搜索提供方"
 	},
 	"exa.searchDelayMs": {
 		"label": "Exa 搜索延迟",
-		"description": "Minimum delay between Exa web search requests in milliseconds; set 0 to disable pacing"
+		"description": "Exa 网络搜索请求之间的最小间隔（毫秒）；设为 0 关闭节流"
 	},
 	"exa.searchMode": {
 		"label": "Exa 搜索模式",
-		"description": "How Exa searches with an API key"
+		"description": "带 API 密钥时 Exa 的搜索方式"
 	},
 	"expandThinkingBlocks": {
 		"label": "展开思考块",
-		"description": "Keep finished thinking blocks expanded instead of collapsing them when the turn ends"
+		"description": "回合结束时保留已完成的思考块展开状态，不折叠"
 	},
 	"extendedContext": {
 		"label": "扩展上下文",
@@ -581,7 +581,7 @@
 	},
 	"externalThinking": {
 		"label": "外部思考",
-		"description": "Private scratchpad; not shown to user. Disables supported GPT, Claude, and Gemini reasoning"
+		"description": "私有草稿区，不展示给用户；会停用受支持的 GPT、Claude 与 Gemini 推理"
 	},
 	"features.unexpectedStopDetection": {
 		"label": "意外停止",
@@ -589,7 +589,7 @@
 	},
 	"fetch.enabled": {
 		"label": "读取 URL",
-		"description": "Allow the read tool to fetch and process URLs"
+		"description": "允许 read 工具抓取并处理 URL"
 	},
 	"find.enabled": {
 		"label": "查找（语义 grep）",
@@ -605,7 +605,7 @@
 	},
 	"followUpMode": {
 		"label": "后续消息模式",
-		"description": "How to drain follow-up messages after a turn completes"
+		"description": "回合结束后如何消费后续消息"
 	},
 	"generate_image.enabled": {
 		"label": "生成图像",
@@ -625,19 +625,19 @@
 	},
 	"git.enabled": {
 		"label": "启用 Git 集成",
-		"description": "Show git branch, status, and PR information in the TUI and watch repository metadata."
+		"description": "在 TUI 中显示 git 分支、状态与 PR 信息，并监听仓库元数据"
 	},
 	"github.cache.enabled": {
 		"label": "GitHub 视图缓存",
-		"description": "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db"
+		"description": "把代码托管概览与差异缓存到 ~/.omp/cache/github-cache.db"
 	},
 	"github.cache.hardTtlSec": {
 		"label": "GitHub 缓存硬 TTL",
-		"description": "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)"
+		"description": "缓存行与保留差异快照的最长存活秒数（默认 7 天）"
 	},
 	"github.cache.softTtlSec": {
 		"label": "GitHub 缓存软 TTL",
-		"description": "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read"
+		"description": "缓存概览的重新校验间隔（秒）；差异每次实时读取都会检查版本"
 	},
 	"github.enabled": {
 		"label": "GitHub CLI",
@@ -649,55 +649,55 @@
 	},
 	"glob.enabled": {
 		"label": "Glob",
-		"description": "Enable the glob tool for glob-based file lookup"
+		"description": "启用 glob 工具做基于 glob 的文件查找"
 	},
 	"goal.continuationModes": {
 		"label": "目标续接模式",
-		"description": "Run modes where active goals may auto-continue between turns (\"interactive\", \"rpc\")"
+		"description": "允许活动目标在轮次之间自动续接的运行模式（\"interactive\"、\"rpc\"）"
 	},
 	"goal.enabled": {
 		"label": "目标模式",
-		"description": "Enable per-session goal mode and the hidden goal tool"
+		"description": "启用会话级目标模式与隐藏的 goal 工具"
 	},
 	"goal.statusInFooter": {
 		"label": "页脚显示目标状态",
-		"description": "Show token budget alongside the goal indicator in the status line"
+		"description": "在状态行的目标指示旁显示 token 预算"
 	},
 	"grep.contextAfter": {
 		"label": "grep 后续上下文",
-		"description": "Lines of context after each grep match"
+		"description": "每个 grep 匹配后的上下文行数"
 	},
 	"grep.contextBefore": {
 		"label": "grep 前置上下文",
-		"description": "Lines of context before each grep match"
+		"description": "每个 grep 匹配前的上下文行数"
 	},
 	"grep.enabled": {
 		"label": "grep",
-		"description": "Enable the grep tool for regex content search"
+		"description": "启用 grep 工具做正则内容搜索"
 	},
 	"hideThinkingBlock": {
 		"label": "隐藏思考块",
-		"description": "Hide thinking blocks in assistant responses"
+		"description": "在助手回复中隐藏思考块"
 	},
 	"hindsight.apiToken": {
 		"label": "Hindsight API 令牌",
-		"description": "Bearer token for authenticated Hindsight servers"
+		"description": "访问需认证的 Hindsight 服务器的 Bearer 令牌"
 	},
 	"hindsight.apiUrl": {
 		"label": "Hindsight API 地址",
-		"description": "Hindsight server URL (Cloud or self-hosted)"
+		"description": "Hindsight 服务器地址（云端或自建）"
 	},
 	"hindsight.autoRecall": {
 		"label": "Hindsight 自动召回",
-		"description": "Recall memories on the first turn of each session"
+		"description": "在每个会话的第一轮召回记忆"
 	},
 	"hindsight.autoRetain": {
 		"label": "Hindsight 自动保留",
-		"description": "Retain transcript every N turns and at session boundaries"
+		"description": "每 N 轮及会话边界保留一次对话记录"
 	},
 	"hindsight.bankId": {
 		"label": "Hindsight 记忆库 ID",
-		"description": "Memory bank identifier (default: project name)"
+		"description": "记忆库标识（默认：项目名）"
 	},
 	"hindsight.globalScope": {
 		"label": "Hindsight 全局范围",
@@ -713,7 +713,7 @@
 	},
 	"hindsight.retainMode": {
 		"label": "Hindsight 保留模式",
-		"description": "full-session = upsert one document per session, last-turn = chunked"
+		"description": "full-session = 每会话 upsert 一个文档；last-turn = 分块"
 	},
 	"hindsight.scoping": {
 		"label": "Hindsight Scoping",
@@ -725,11 +725,11 @@
 	},
 	"ida.python": {
 		"label": "IDA Python",
-		"description": "Python interpreter that can import ida_domain and idapro; empty auto-detects"
+		"description": "能 import ida_domain 与 idapro 的 Python 解释器；留空自动探测"
 	},
 	"images.blockImages": {
 		"label": "阻止图像",
-		"description": "Prevent images from being sent to LLM providers"
+		"description": "阻止把图像发送给 LLM 提供方"
 	},
 	"images.describeForTextModels": {
 		"label": "为文本模型描述图像",
@@ -749,11 +749,11 @@
 	},
 	"images.urls.backends": {
 		"label": "图像 URL 后端",
-		"description": "Ordered destinations tried when publishing images for provider access"
+		"description": "为提供方发布图像时按序尝试的目标"
 	},
 	"images.urls.bindHost": {
 		"label": "图像 URL 绑定主机",
-		"description": "Host the blob server binds to; loopback for tunnels, 0.0.0.0 for direct serving"
+		"description": "blob 服务器绑定的主机；隧道用 loopback，直连用 0.0.0.0"
 	},
 	"images.urls.command": {
 		"label": "图像上传命令",
@@ -765,15 +765,15 @@
 	},
 	"images.urls.publicBaseUrl": {
 		"label": "图像 URL 公开前缀",
-		"description": "Externally reachable base URL fronting the blob server (required for ssh, optional for direct)"
+		"description": "对外可达的 blob 服务器前缀地址（ssh 必需，直连可选）"
 	},
 	"images.urls.sshRemotePort": {
 		"label": "图像 URL SSH 远程端口",
-		"description": "Remote listen port of the ssh reverse forward that your web server proxies to"
+		"description": "ssh 反向转发在远端的监听端口，由你的 Web 服务器代理"
 	},
 	"images.urls.sshTarget": {
 		"label": "图像 URL SSH 目标",
-		"description": "user@host destination for the ssh reverse forward"
+		"description": "ssh 反向转发的 user@host 目标"
 	},
 	"images.urls.ttlHours": {
 		"label": "图像 URL 有效期（小时）",
@@ -781,7 +781,7 @@
 	},
 	"includeModelInPrompt": {
 		"label": "提示词中包含模型",
-		"description": "Surface the active model identifier in the system prompt so the agent knows which model it is"
+		"description": "在系统提示词中给出当前模型标识，让代理知道自己是哪个模型"
 	},
 	"includeWorkspaceTree": {
 		"label": "包含工作区树",
@@ -809,7 +809,7 @@
 	},
 	"input.confirmInterrupt": {
 		"label": "确认停止轮次",
-		"description": "󱊷 on a running main-agent turn asks before stopping it; the stop control still stops at once"
+		"description": "主代理回合运行时按 󱊷 会先询问再停止；停止控件仍立即生效"
 	},
 	"input.continueShortcuts": {
 		"label": "继续快捷键",
@@ -817,19 +817,19 @@
 	},
 	"interruptMode": {
 		"label": "中断模式",
-		"description": "When steering messages interrupt tool execution"
+		"description": "引导消息何时中断工具执行"
 	},
 	"isolation.backend": {
 		"label": "隔离后端",
-		"description": "Backend used for subagent isolation and worktree cloning"
+		"description": "子代理隔离与工作树克隆使用的后端"
 	},
 	"launch.enabled": {
 		"label": "服务",
-		"description": "Enable named bash services and proc:// supervision for shared long-running project processes"
+		"description": "启用命名 bash 服务与 proc:// 监管，用于共享的长期项目进程"
 	},
 	"live.apiKey": {
 		"label": "实时端点 API 密钥",
-		"description": "Bearer key sent only to the live endpoint: a literal, an environment variable name, or !command"
+		"description": "只发给实时端点的 Bearer 密钥：字面量、环境变量名，或 !command"
 	},
 	"live.endpoint": {
 		"label": "实时端点",
@@ -841,7 +841,7 @@
 	},
 	"live.voice": {
 		"label": "实时语音",
-		"description": "Voice of realtime voice sessions; a custom live endpoint may take other names (set in config)"
+		"description": "实时语音会话的音色；自定义实时端点可用其他名称（在配置中设置）"
 	},
 	"loop.conditionTimeoutMs": {
 		"label": "循环条件超时（毫秒）",
@@ -849,19 +849,19 @@
 	},
 	"loop.mode": {
 		"label": "循环模式",
-		"description": "What happens between /loop iterations before re-submitting the prompt"
+		"description": "/loop 两次迭代之间、重新提交提示词前做什么"
 	},
 	"lsp.diagnosticsDeduplicate": {
 		"label": "去重诊断",
-		"description": "Suppress post-edit LSP diagnostics already shown for a file; only surface new or changed ones"
+		"description": "抑制已为某文件显示过的编辑后 LSP 诊断，只呈现新增或变化的"
 	},
 	"lsp.diagnosticsOnEdit": {
 		"label": "编辑时诊断",
-		"description": "Return LSP diagnostics after editing code files"
+		"description": "编辑代码文件后返回 LSP 诊断"
 	},
 	"lsp.diagnosticsOnWrite": {
 		"label": "写入时诊断",
-		"description": "Return LSP diagnostics after writing code files"
+		"description": "写入代码文件后返回 LSP 诊断"
 	},
 	"lsp.enabled": {
 		"label": "LSP",
@@ -869,7 +869,7 @@
 	},
 	"lsp.formatOnWrite": {
 		"label": "写入时格式化",
-		"description": "Automatically format code files using LSP after writing"
+		"description": "写入后用 LSP 自动格式化代码文件"
 	},
 	"lsp.lazy": {
 		"label": "LSP 延迟启动",
@@ -901,27 +901,27 @@
 	},
 	"magicKeywords.enabled": {
 		"label": "魔法关键词",
-		"description": "Enable hidden notices for standalone ultrathink, chillax, orchestrate, workflowz, jevify keywords"
+		"description": "为单独的 ultrathink、chillax、orchestrate、workflowz、jevify 关键词启用隐藏提示"
 	},
 	"magicKeywords.jevify": {
 		"label": "Jevify 关键词",
-		"description": "Let standalone jevify append its hidden bulk-judge classification notice"
+		"description": "允许单独的 jevify 追加其隐藏的批量评判分类提示"
 	},
 	"magicKeywords.orchestrate": {
 		"label": "Orchestrate 关键词",
-		"description": "Let standalone orchestrate append its hidden multi-agent orchestration notice"
+		"description": "允许单独的 orchestrate 追加其隐藏的多代理编排提示"
 	},
 	"magicKeywords.ultrathink": {
 		"label": "Ultrathink 关键词",
-		"description": "Let standalone ultrathink request maximum automatic thinking and append its hidden notice"
+		"description": "允许单独的 ultrathink 请求最大自动思考并追加其隐藏提示"
 	},
 	"magicKeywords.workflow": {
 		"label": "Workflow 关键词",
-		"description": "Let standalone workflowz append its hidden eval workflow notice"
+		"description": "允许单独的 workflowz 追加其隐藏的 eval 工作流提示"
 	},
 	"marketplace.autoUpdate": {
 		"label": "插件市场自动更新",
-		"description": "Check for plugin updates on startup"
+		"description": "启动时检查插件更新"
 	},
 	"mcp.builtinTransforms": {
 		"label": "MCP 内置转换",
@@ -929,7 +929,7 @@
 	},
 	"mcp.enableProjectConfig": {
 		"label": "MCP 项目配置",
-		"description": "Load .mcp.json/mcp.json from project root"
+		"description": "从项目根加载 .mcp.json / mcp.json"
 	},
 	"mcp.evalNamespaces": {
 		"label": "MCP Eval 命名空间",
@@ -937,19 +937,19 @@
 	},
 	"mcp.idleStopMinutes": {
 		"label": "MCP 空闲停止",
-		"description": "Stop a shared MCP server after this many minutes without use; it restarts on the next request"
+		"description": "共享 MCP 服务器空闲超过这么多分钟后停止；下次请求时重启"
 	},
 	"mcp.notificationDebounceMs": {
 		"label": "MCP 通知去抖",
-		"description": "Debounce window in milliseconds for MCP resource updates before injecting them into the conversation"
+		"description": "MCP 资源更新注入对话前的去抖窗口（毫秒）"
 	},
 	"mcp.notifications": {
 		"label": "MCP 更新注入",
-		"description": "Inject MCP resource updates into the agent conversation"
+		"description": "把 MCP 资源更新注入代理对话"
 	},
 	"mcp.renderMarkdownResults": {
 		"label": "MCP Markdown 结果",
-		"description": "Render non-JSON MCP text results as Markdown in the transcript"
+		"description": "把非 JSON 的 MCP 文本结果按 Markdown 渲染进对话记录"
 	},
 	"mcp.shared": {
 		"label": "共享 MCP 服务器",
@@ -957,27 +957,27 @@
 	},
 	"mcp.startupTimeoutMs": {
 		"label": "MCP 启动窗口",
-		"description": "Wait this many milliseconds for initial MCP tool discovery; 0 waits until connections settle"
+		"description": "等待初始 MCP 工具发现的毫秒数；0 表示等到连接稳定"
 	},
 	"memory.backend": {
 		"label": "记忆后端",
-		"description": "Off, local summary pipeline, Mnemopi SQLite, Hindsight remote memory, or Sharpshooter"
+		"description": "Off、本地摘要流水线、Mnemopi SQLite、Hindsight 远程记忆，或 Sharpshooter"
 	},
 	"minP": {
 		"label": "最小 P",
-		"description": "Minimum probability threshold (0-1, -1 = provider default)"
+		"description": "最小概率阈值（0-1，-1 = 提供方默认）"
 	},
 	"mnemopi.autoRecall": {
 		"label": "Mnemopi 自动召回",
-		"description": "Recall local memories into the first turn of each session"
+		"description": "在每个会话的第一轮把本地记忆召回进上下文"
 	},
 	"mnemopi.autoRetain": {
 		"label": "Mnemopi 自动保留",
-		"description": "Retain completed conversation turns into local Mnemopi memory"
+		"description": "把完成的对话轮次保留进本地 Mnemopi 记忆"
 	},
 	"mnemopi.bank": {
 		"label": "Mnemopi 记忆库",
-		"description": "Optional shared bank base name. Per-project modes derive project-local banks from it."
+		"description": "可选的共享记忆库基础名；按项目模式据此派生项目内记忆库"
 	},
 	"mnemopi.dbPath": {
 		"label": "Mnemopi 数据库路径",
@@ -985,11 +985,11 @@
 	},
 	"mnemopi.embeddingApiKey": {
 		"label": "Mnemopi 向量 API 密钥",
-		"description": "Optional embedding API key passed to Mnemopi"
+		"description": "传给 Mnemopi 的可选向量 API 密钥"
 	},
 	"mnemopi.embeddingApiUrl": {
 		"label": "Mnemopi 向量 API 地址",
-		"description": "Optional OpenAI-compatible embedding endpoint passed to Mnemopi"
+		"description": "传给 Mnemopi 的可选 OpenAI 兼容向量端点"
 	},
 	"mnemopi.embeddingInputType": {
 		"label": "Mnemopi 向量输入类型",
@@ -1013,11 +1013,11 @@
 	},
 	"mnemopi.llmApiKey": {
 		"label": "Mnemopi LLM API 密钥",
-		"description": "Optional LLM API key for Mnemopi remote mode"
+		"description": "Mnemopi 远程模式的可选 LLM API 密钥"
 	},
 	"mnemopi.llmBaseUrl": {
 		"label": "Mnemopi LLM 基础地址",
-		"description": "Optional OpenAI-compatible LLM endpoint for Mnemopi remote mode"
+		"description": "Mnemopi 远程模式的可选 OpenAI 兼容 LLM 端点"
 	},
 	"mnemopi.llmMode": {
 		"label": "Mnemopi LLM 模式",
@@ -1025,11 +1025,11 @@
 	},
 	"mnemopi.llmModel": {
 		"label": "Mnemopi LLM 模式l",
-		"description": "Optional LLM model name for Mnemopi remote mode"
+		"description": "Mnemopi 远程模式的可选 LLM 模型名"
 	},
 	"mnemopi.noEmbeddings": {
 		"label": "Mnemopi 停用向量",
-		"description": "Force deterministic FTS-only recall instead of vector embeddings"
+		"description": "强制只用确定性的 FTS 召回，不使用向量嵌入"
 	},
 	"mnemopi.polyphonicRecall": {
 		"label": "Mnemopi 多路召回",
@@ -1049,11 +1049,11 @@
 	},
 	"model.loopGuard.checkAssistantContent": {
 		"label": "循环守卫扫描正文",
-		"description": "Apply loop guard to assistant prose messages in addition to thinking logs"
+		"description": "除思考日志外，也对助手正文消息应用循环守卫"
 	},
 	"model.loopGuard.enabled": {
 		"label": "循环守卫",
-		"description": "Enable automatic stream loop detection for model reasoning and prose"
+		"description": "对模型推理与正文启用流循环自动检测"
 	},
 	"model.loopGuard.toolCallReminder": {
 		"label": "循环守卫工具调用提醒",
@@ -1061,7 +1061,7 @@
 	},
 	"model.toolCallLoopGuard.enabled": {
 		"label": "Tool-Call 循环守卫",
-		"description": "Detect repeated tool-call patterns across turns and inject a corrective steer"
+		"description": "检测跨轮重复的工具调用模式并注入纠偏引导"
 	},
 	"model.toolCallLoopGuard.exemptTools": {
 		"label": "工具调用循环豁免工具",
@@ -1069,15 +1069,15 @@
 	},
 	"model.toolCallLoopGuard.threshold": {
 		"label": "工具调用循环阈值",
-		"description": "Consecutive repeated tool-call patterns required before the corrective steer is injected"
+		"description": "注入纠偏引导前需要的连续重复工具调用模式次数"
 	},
 	"modelRoleStorage": {
 		"label": "模型角色存储",
-		"description": "Where model selector role assignments are saved"
+		"description": "模型选择器的角色分配保存在哪里"
 	},
 	"omitThinking": {
 		"label": "省略思考摘要",
-		"description": "Instruct upstream providers to completely omit thinking summaries from responses (where supported)"
+		"description": "指示上游提供方在响应中完全省略思考摘要（在支持时）"
 	},
 	"out.enabled": {
 		"label": "Out",
@@ -1093,11 +1093,11 @@
 	},
 	"personality": {
 		"label": "人格",
-		"description": "Communication style rendered into the system prompt's personality block"
+		"description": "渲染进系统提示词 personality 块的沟通风格"
 	},
 	"plan.autosave": {
 		"label": "自动保存计划",
-		"description": "Automatically save approved plans to disk when plan mode completes"
+		"description": "计划模式完成时自动把已批准的计划存盘"
 	},
 	"plan.autosaveDir": {
 		"label": "自动保存目录",
@@ -1105,11 +1105,11 @@
 	},
 	"plan.defaultOnStartup": {
 		"label": "启动时进入计划模式",
-		"description": "Automatically enter plan mode at the start of every new session"
+		"description": "每个新会话开始时自动进入计划模式"
 	},
 	"plan.enabled": {
 		"label": "计划模式",
-		"description": "Enable plan mode for read-only exploration and planning before execution"
+		"description": "启用计划模式：执行前先做只读探索与规划"
 	},
 	"power.sleepPrevention": {
 		"label": "防休眠",
@@ -1117,7 +1117,7 @@
 	},
 	"presencePenalty": {
 		"label": "存在惩罚",
-		"description": "Penalty for introducing already-present tokens (-1 = provider default)"
+		"description": "对引入已存在 token 的惩罚（-1 = 提供方默认）"
 	},
 	"prewalk.auto": {
 		"label": "自动预走",
@@ -1145,7 +1145,7 @@
 	},
 	"proseOnlyThinking": {
 		"label": "仅正文思考",
-		"description": "Omit code blocks from thinking summaries and replace them with an ellipsis"
+		"description": "思考摘要里省略代码块，用省略号代替"
 	},
 	"provider.appendOnlyContext": {
 		"label": "只追加上下文",
@@ -1185,7 +1185,7 @@
 	},
 	"providers.fetch": {
 		"label": "Fetch 提供方",
-		"description": "Reader backend priority for the fetch/read URL tool"
+		"description": "fetch/read URL 工具的读取后端优先级"
 	},
 	"providers.fireworksTier": {
 		"label": "Fireworks 服务层",
@@ -1193,7 +1193,7 @@
 	},
 	"providers.kimiApiFormat": {
 		"label": "Kimi API 格式",
-		"description": "API format for Kimi Code provider (auto follows live model metadata)"
+		"description": "Kimi Code 提供方的 API 格式（auto 跟随实时模型元数据）"
 	},
 	"providers.maxInFlightRequests": {
 		"label": "最大并发请求数",
@@ -1205,7 +1205,7 @@
 	},
 	"providers.ollama-cloud.maxConcurrency": {
 		"label": "Ollama Cloud 最大并发",
-		"description": "Maximum concurrent Ollama Cloud subagent runs per process; 0 disables the provider-specific limit"
+		"description": "每进程最大并发 Ollama Cloud 子代理数；0 表示不设该提供方专属上限"
 	},
 	"providers.openai-codex.daybreak": {
 		"label": "Codex 破晓蓝",
@@ -1221,11 +1221,11 @@
 	},
 	"providers.openaiResponsesWebsockets": {
 		"label": "OpenAI Responses WebSocket",
-		"description": "Opt in for catalog-supported standard Responses models; model or request false disables it"
+		"description": "为目录支持的标准 Responses 模型启用；model 或 request 设为 false 可关闭"
 	},
 	"providers.openaiWebsockets": {
 		"label": "OpenAI Codex WebSocket",
-		"description": "WebSocket policy for OpenAI Codex models only"
+		"description": "仅对 OpenAI Codex 模型生效的 WebSocket 策略"
 	},
 	"providers.openrouterVariant": {
 		"label": "OpenRouter 路由",
@@ -1257,7 +1257,7 @@
 	},
 	"pty.notify": {
 		"label": "控制台通知",
-		"description": "Notify when an interactive console (bash `pty`) is waiting on you"
+		"description": "交互式控制台（bash `pty`）等待你操作时通知"
 	},
 	"python.interpreter": {
 		"label": "Python 解释器",
@@ -1265,39 +1265,39 @@
 	},
 	"python.kernelMode": {
 		"label": "Python 内核模式",
-		"description": "Keep the IPython kernel alive across eval calls or start fresh each time"
+		"description": "让 IPython 内核在多次 eval 调用间保持存活，还是每次新建"
 	},
 	"ratchet.enabled": {
 		"label": "棘轮",
-		"description": "Enable the ratchet eval/hillclimb prelude; /ratchet turns it on for the current session"
+		"description": "启用 ratchet eval/爬坡前奏；/ratchet 会为当前会话打开它"
 	},
 	"read.defaultLimit": {
 		"label": "默认读取行数",
-		"description": "Default number of lines returned when agent calls read without a limit"
+		"description": "代理调用 read 未给上限时默认返回的行数"
 	},
 	"read.renderMarkdown": {
 		"label": "Markdown 预览",
-		"description": "Render Markdown read results as formatted terminal Markdown previews instead of raw source"
+		"description": "把 Markdown 读取结果渲染为带格式的终端预览，而不是原始源码"
 	},
 	"read.summarize.enabled": {
 		"label": "读取摘要",
-		"description": "Return structural code summaries when read is called without an explicit selector"
+		"description": "read 未指定选择器时返回结构化代码摘要"
 	},
 	"read.summarize.minBodyLines": {
 		"label": "读取摘要正文行数",
-		"description": "Minimum multiline body or literal length before read summaries collapse it"
+		"description": "read 摘要折叠多行正文或字面量所需的最小长度"
 	},
 	"read.summarize.minCommentLines": {
 		"label": "读取摘要注释行数",
-		"description": "Minimum multiline block comment length before read summaries collapse it"
+		"description": "read 摘要折叠多行块注释所需的最小长度"
 	},
 	"read.summarize.minTotalLines": {
 		"label": "读取摘要最小文件长度",
-		"description": "Files with fewer total lines are read verbatim instead of structurally summarized"
+		"description": "总行数少于该值的文件按原文读取，不做结构化摘要"
 	},
 	"read.summarize.prose": {
 		"label": "正文摘要",
-		"description": "Return structural summaries for Markdown and plain text reads"
+		"description": "对 Markdown 与纯文本读取也返回结构化摘要"
 	},
 	"read.summarize.unfoldLimit": {
 		"label": "读取摘要展开上限",
@@ -1309,19 +1309,19 @@
 	},
 	"read.toolResultPreview": {
 		"label": "内联读取预览",
-		"description": "Render read tool results inline in the transcript instead of summary rows"
+		"description": "把 read 工具结果内联渲染进对话记录，而不是摘要行"
 	},
 	"readLineNumbers": {
 		"label": "行号",
-		"description": "Prepend line numbers to read tool output by default"
+		"description": "默认在 read 工具输出前加行号"
 	},
 	"recap.enabled": {
 		"label": "空闲回顾",
-		"description": "Generate a brief LLM recap of where things stand after the terminal has been idle"
+		"description": "终端空闲后生成一段简短的 LLM 现状回顾"
 	},
 	"recap.idleSeconds": {
 		"label": "空闲回顾延迟",
-		"description": "Seconds to wait while idle before showing the recap"
+		"description": "显示回顾前等待空闲的秒数"
 	},
 	"relocateForeignReasoning": {
 		"label": "把外部推理带到 Claude",
@@ -1329,7 +1329,7 @@
 	},
 	"repetitionPenalty": {
 		"label": "重复惩罚",
-		"description": "Penalty for repeated tokens (-1 = provider default)"
+		"description": "对重复 token 的惩罚（-1 = 提供方默认）"
 	},
 	"retry.fallbackChains": {
 		"label": "重试回退链",
@@ -1337,11 +1337,11 @@
 	},
 	"retry.fallbackOn": {
 		"label": "回退触发条件",
-		"description": "Which failed requests may switch to a configured fallback model"
+		"description": "哪些失败请求可以切换到已配置的回退模型"
 	},
 	"retry.fallbackRevertPolicy": {
 		"label": "回退还原策略",
-		"description": "When to return to the primary model after a fallback"
+		"description": "回退后何时回到主模型"
 	},
 	"retry.maxDelayMs": {
 		"label": "最大重试延迟",
@@ -1349,7 +1349,7 @@
 	},
 	"retry.maxRetries": {
 		"label": "重试次数",
-		"description": "Maximum retry attempts on API errors"
+		"description": "API 错误时的最大重试次数"
 	},
 	"retry.modelFallback": {
 		"label": "重试模型回退",
@@ -1369,7 +1369,7 @@
 	},
 	"retry.usageReservePolicy": {
 		"label": "预留策略",
-		"description": "What to do when every same-provider coding-plan account is inside the reserve margin."
+		"description": "同提供方所有编程计划账号都进入预留余量时怎么办"
 	},
 	"retry.waitForUsageReset": {
 		"label": "等待用量重置",
@@ -1377,7 +1377,7 @@
 	},
 	"searxng.endpoint": {
 		"label": "SearXNG 端点",
-		"description": "Base URL of a self-hosted SearXNG instance used for web search"
+		"description": "用于网络搜索的自建 SearXNG 实例基础地址"
 	},
 	"secrets.enabled": {
 		"label": "隐藏密钥",
@@ -1389,11 +1389,11 @@
 	},
 	"session.worktreeScope": {
 		"label": "恢复工作树范围",
-		"description": "Choose whether the resume picker's current folder includes sessions from other repository worktrees"
+		"description": "恢复选择器的当前文件夹是否包含其他仓库工作树里的会话"
 	},
 	"share.redactSecrets": {
 		"label": "共享密钥脱敏",
-		"description": "Run the secret obfuscator over /share snapshots before upload (uses the secrets.* config)"
+		"description": "上传前对 /share 快照运行密钥混淆器（使用 secrets.* 配置）"
 	},
 	"share.serverUrl": {
 		"label": "共享服务器",
@@ -1401,23 +1401,23 @@
 	},
 	"share.store": {
 		"label": "共享存储",
-		"description": "Where /share uploads the encrypted session blob"
+		"description": "/share 把加密会话 blob 上传到哪里"
 	},
 	"sharpshooter.model": {
 		"label": "神枪手模型",
-		"description": "Model selector for extraction/consolidation, empty = smol role"
+		"description": "提取/整合所用模型选择器，留空 = smol 角色"
 	},
 	"shellMinimizer.enabled": {
 		"label": "Shell 精简器",
-		"description": "Compress verbose shell output (git, npm, cargo, etc.) before returning it to the agent"
+		"description": "把冗长的 shell 输出（git、npm、cargo 等）压缩后再交回代理"
 	},
 	"shellMinimizer.sourceOutlineLevel": {
 		"label": "Shell 精简器源码大纲",
-		"description": "Source outline mode for cat/read of source files: default or aggressive"
+		"description": "cat/read 源文件时的源码大纲模式：default 或 aggressive"
 	},
 	"showHardwareCursor": {
 		"label": "显示硬件光标",
-		"description": "Show terminal cursor for IME support"
+		"description": "显示终端光标以支持 IME"
 	},
 	"skillful": {
 		"label": "提示词中列出技能",
@@ -1425,11 +1425,11 @@
 	},
 	"skills.enableSkillCommands": {
 		"label": "技能命令",
-		"description": "Register skills as /skill:name commands"
+		"description": "把技能注册为 /skill:name 命令"
 	},
 	"skills.registryUrl": {
 		"label": "技能注册表",
-		"description": "Skillshare registry used by `omp skill` to install, search, and publish skills (https://host[:port])"
+		"description": "`omp skill` 用于安装、搜索与发布技能的 Skillshare 注册表（https://host[:port]）"
 	},
 	"snapcompact.shape": {
 		"label": "Snapcompact 帧布局",
@@ -1449,7 +1449,7 @@
 	},
 	"speech.enabled": {
 		"label": "语音朗读",
-		"description": "Speak the assistant's output aloud through the speakers as it streams"
+		"description": "在助手输出流式生成时通过扬声器朗读"
 	},
 	"speech.enhanced": {
 		"label": "增强语音改写",
@@ -1461,27 +1461,27 @@
 	},
 	"speech.speed": {
 		"label": "语音朗读速度",
-		"description": "Speaking rate when reading the assistant's output aloud. 1 = normal; clamped to 0.8–1.3"
+		"description": "朗读助手输出时的语速。1 = 正常；限制在 0.8–1.3"
 	},
 	"speech.voice": {
 		"label": "语音朗读音色",
-		"description": "Phonon voice used when speaking the assistant's output aloud"
+		"description": "朗读助手输出时使用的 Phonon 音色"
 	},
 	"speechgen.enabled": {
 		"label": "语音生成",
-		"description": "Enable the tts tool for on-device (Phonon) or xAI Grok Voice speech-file synthesis"
+		"description": "启用 tts 工具，做端侧（Phonon）或 xAI Grok Voice 语音文件合成"
 	},
 	"spelling.autocomplete": {
 		"label": "单词补全",
-		"description": "Show predicted word completions as inline hints: 󰌒 accepts with a space, → without"
+		"description": "把预测的词补全显示为内联提示：󰌒 接受并带空格，→ 不带空格"
 	},
 	"spelling.autocorrect": {
 		"label": "自动更正（macOS）",
-		"description": "Apply confident macOS spelling corrections after completed words"
+		"description": "完整单词输入后应用有把握的 macOS 拼写更正"
 	},
 	"spelling.typoDetection": {
 		"label": "拼写错误检测（macOS）",
-		"description": "Mark misspelled prompt words with the active macOS dictionaries"
+		"description": "用当前 macOS 词典标记提示词里的拼写错误"
 	},
 	"spotlight.experiment.enabled": {
 		"label": "Spotlight 实验",
@@ -1493,11 +1493,11 @@
 	},
 	"startup.changelogMode": {
 		"label": "启动变更日志",
-		"description": "Choose whether update notes start as a summary, full details, or stay hidden"
+		"description": "更新说明以摘要、完整详情还是隐藏方式展示"
 	},
 	"startup.checkUpdate": {
 		"label": "检查更新",
-		"description": "Check for omp updates on startup"
+		"description": "启动时检查 omp 更新"
 	},
 	"startup.modelScopeNotice": {
 		"label": "模型范围提示",
@@ -1505,11 +1505,11 @@
 	},
 	"startup.quiet": {
 		"label": "安静启动",
-		"description": "Skip welcome screen and startup status messages"
+		"description": "跳过欢迎界面与启动状态消息"
 	},
 	"startup.setupWizard": {
 		"label": "设置向导",
-		"description": "Show newly added onboarding steps once per setup version"
+		"description": "每个设置版本展示一次新加入的引导步骤"
 	},
 	"startup.showSplash": {
 		"label": "显示启动画面",
@@ -1521,11 +1521,11 @@
 	},
 	"statusLine.contextLine": {
 		"label": "上下文响应行",
-		"description": "How the line between the left and right segments reflects context usage (box composer only)"
+		"description": "左右段之间的那条线如何反映上下文用量（仅 box 输入区）"
 	},
 	"statusLine.preset": {
 		"label": "状态行预设",
-		"description": "Pre-built status line configurations"
+		"description": "预置的状态行配置"
 	},
 	"statusLine.separator": {
 		"label": "状态行分隔符",
@@ -1533,11 +1533,11 @@
 	},
 	"statusLine.sessionAccent": {
 		"label": "会话强调色",
-		"description": "Use the session name color for the editor border and status line gap"
+		"description": "用会话名的颜色作为编辑器边框与状态行间隙的颜色"
 	},
 	"statusLine.showHookStatus": {
 		"label": "显示钩子状态",
-		"description": "Display hook status messages below the status line"
+		"description": "在状态行下方显示钩子状态消息"
 	},
 	"statusLine.transparent": {
 		"label": "透明状态行",
@@ -1545,7 +1545,7 @@
 	},
 	"steeringMode": {
 		"label": "引导模式",
-		"description": "How to process queued messages while agent is working"
+		"description": "代理工作时如何处理排队消息"
 	},
 	"stream.redactPatterns": {
 		"label": "额外脱敏规则",
@@ -1557,7 +1557,7 @@
 	},
 	"stt.enabled": {
 		"label": "语音转文字",
-		"description": "Enable speech-to-text input via microphone"
+		"description": "启用麦克风语音转文字输入"
 	},
 	"stt.submitTrigger": {
 		"label": "语音转文字提交触发",
@@ -1565,7 +1565,7 @@
 	},
 	"symbolPreset": {
 		"label": "符号预设",
-		"description": "Glyph set for icons and symbols (Unicode, Nerd Font, or ASCII)"
+		"description": "图标与符号的字形集（Unicode、Nerd Font 或 ASCII）"
 	},
 	"task.agentIdleTtlMs": {
 		"label": "代理空闲存活时长",
@@ -1585,11 +1585,11 @@
 	},
 	"task.crossInstance": {
 		"label": "跨实例代理消息",
-		"description": "Let other omp instances on this machine read agent outputs and send messages that can wake agents"
+		"description": "允许本机其他 omp 实例读取代理输出，并发送能唤醒代理的消息"
 	},
 	"task.eager": {
 		"label": "优先委派任务",
-		"description": "How strongly to push the main agent to delegate work; subagents keep the model's own policy"
+		"description": "多强地推动主代理委派任务；子代理沿用模型自身的策略"
 	},
 	"task.enableEffort": {
 		"label": "逐任务推理强度",
@@ -1605,19 +1605,19 @@
 	},
 	"task.isolation.commits": {
 		"label": "隔离提交风格",
-		"description": "Commit message style for nested repo changes (generic or AI-generated)"
+		"description": "嵌套仓库改动的提交信息风格（通用或 AI 生成）"
 	},
 	"task.isolation.enabled": {
 		"label": "允许隔离子代理",
-		"description": "Allow per-task isolation with `isolated: true`; tasks without it run in the shared checkout"
+		"description": "允许用 `isolated: true` 逐任务隔离；未标记的任务在共享检出里运行"
 	},
 	"task.isolation.merge": {
 		"label": "隔离合并策略",
-		"description": "How isolated task changes are integrated (patch apply or branch merge)"
+		"description": "隔离任务改动如何整合（应用补丁或合并分支）"
 	},
 	"task.maxConcurrency": {
 		"label": "最大并发任务数",
-		"description": "Maximum number of subagents running concurrently"
+		"description": "并发运行的子代理上限"
 	},
 	"task.maxEffort": {
 		"label": "每次派生最大推理强度",
@@ -1637,7 +1637,7 @@
 	},
 	"task.pendingJobs": {
 		"label": "子代理待处理任务",
-		"description": "What happens when a subagent finishes while background jobs it started are still running"
+		"description": "子代理结束时它启动的后台任务仍在运行会怎样"
 	},
 	"task.perCallModel": {
 		"label": "逐调用模型",
@@ -1653,7 +1653,7 @@
 	},
 	"task.showResolvedModelBadge": {
 		"label": "显示已解析模型徽标",
-		"description": "Display the actual model ID used by each subagent in the task widget status line"
+		"description": "在任务组件状态行显示每个子代理实际使用的模型 id"
 	},
 	"task.softRequestBudget": {
 		"label": "子代理软请求预算",
@@ -1681,7 +1681,7 @@
 	},
 	"tasks.todoClearDelay": {
 		"label": "待办自动清除延迟",
-		"description": "Delay before completed or abandoned todos are removed from the todo widget"
+		"description": "已完成或已放弃的待办从待办组件移除前的延迟"
 	},
 	"telemetry.otlpExportEnabled": {
 		"label": "OTLP 遥测导出",
@@ -1689,7 +1689,7 @@
 	},
 	"temperature": {
 		"label": "温度",
-		"description": "Sampling temperature (0 = deterministic, 1 = creative, -1 = provider default)"
+		"description": "采样温度（0 = 确定性，1 = 有创造性，-1 = 提供方默认）"
 	},
 	"terminal.programStatus": {
 		"label": "程序状态（OSC 7501）",
@@ -1697,7 +1697,7 @@
 	},
 	"terminal.showImages": {
 		"label": "显示内联图像",
-		"description": "Render images inline in the terminal"
+		"description": "在终端内联渲染图像"
 	},
 	"terminal.showProgress": {
 		"label": "终端原生进度",
@@ -1705,15 +1705,15 @@
 	},
 	"textVerbosity": {
 		"label": "文本冗长度",
-		"description": "OpenAI Responses and Codex response verbosity (low, medium, or high)"
+		"description": "OpenAI Responses 与 Codex 响应的冗长度（low、medium 或 high）"
 	},
 	"theme.dark": {
 		"label": "深色主题",
-		"description": "Theme used when the terminal has a dark background"
+		"description": "终端为深色背景时使用的主题"
 	},
 	"theme.light": {
 		"label": "浅色主题",
-		"description": "Theme used when the terminal has a light background"
+		"description": "终端为浅色背景时使用的主题"
 	},
 	"thinkingProgressUpdates": {
 		"label": "用进度更新代替摘要",
@@ -1745,11 +1745,11 @@
 	},
 	"title.generator": {
 		"label": "标题生成器",
-		"description": "What names an untitled session from the user's messages"
+		"description": "用什么从用户消息给未命名会话起名"
 	},
 	"title.icons": {
 		"label": "标题图标",
-		"description": "Icon and short code that head new generated or /rename session titles"
+		"description": "新生成或 /rename 的会话标题前的图标与短代码"
 	},
 	"title.refreshAfterPrompts": {
 		"label": "提示词后刷新标题",
@@ -1757,19 +1757,19 @@
 	},
 	"title.refreshOnReplan": {
 		"label": "重新规划时刷新标题",
-		"description": "Refresh generated session titles after todo init replans unless the title was set by the user"
+		"description": "待办初始化重新规划后刷新生成的会话标题，除非标题是用户设的"
 	},
 	"todo.backend": {
 		"label": "待办后端",
-		"description": "Extension that the todo list is mirrored to; Native keeps it in the session only"
+		"description": "待办列表镜像到的扩展；Native 只留在会话里"
 	},
 	"todo.eager": {
 		"label": "自动创建待办",
-		"description": "How strongly to push automatic todo-list creation after the first message"
+		"description": "首条消息后多强地推动自动创建待办"
 	},
 	"todo.enabled": {
 		"label": "待办",
-		"description": "Enable the todo tool for task tracking"
+		"description": "启用待办工具做任务跟踪"
 	},
 	"todo.midRunNudges": {
 		"label": "运行中待办提醒",
@@ -1777,15 +1777,15 @@
 	},
 	"todo.reminders": {
 		"label": "待办提醒",
-		"description": "Remind the agent about open todos before stopping and mid-run; off also disables mid-run nudges"
+		"description": "停止前与运行中提醒代理未完成的待办；关闭同时也停用运行中提醒"
 	},
 	"todo.remindersMax": {
 		"label": "待办提醒上限",
-		"description": "Maximum number of todo reminders before giving up"
+		"description": "放弃前的待办提醒次数上限"
 	},
 	"toolInterceptor.enabled": {
 		"label": "工具拦截器",
-		"description": "Block tool calls that match interceptor patterns or judge questions before prompting for approval"
+		"description": "在请求审批前拦截匹配拦截规则或裁判问题的工具调用"
 	},
 	"tools.abortOnFabricatedResult": {
 		"label": "伪造工具结果即中止",
@@ -1813,15 +1813,15 @@
 	},
 	"tools.artifactSpillThreshold": {
 		"label": "产物溢出阈值（KB）",
-		"description": "Tool output above this size is saved as an artifact; tail is kept inline"
+		"description": "超过该大小的工具输出会存成产物，尾部仍内联保留"
 	},
 	"tools.artifactTailBytes": {
 		"label": "产物尾部大小（KB）",
-		"description": "Amount of tail content kept inline when output spills to artifact"
+		"description": "输出溢出到产物时内联保留的尾部字节数"
 	},
 	"tools.artifactTailLines": {
 		"label": "产物尾部行数",
-		"description": "Maximum lines of tail content kept inline when output spills to artifact"
+		"description": "输出溢出到产物时内联保留的尾部最大行数"
 	},
 	"tools.commandDocs": {
 		"label": "工具命令提示词文档",
@@ -1849,7 +1849,7 @@
 	},
 	"tools.maxTimeout": {
 		"label": "工具最大超时",
-		"description": "Maximum timeout in seconds the agent can set for any tool (0 = no limit)"
+		"description": "代理可为任意工具设置的最大超时秒数（0 = 不限制）"
 	},
 	"tools.outputMaxColumns": {
 		"label": "输出列数上限",
@@ -1861,43 +1861,43 @@
 	},
 	"topK": {
 		"label": "Top K",
-		"description": "Sample from top-K tokens (-1 = provider default)"
+		"description": "从 Top-K token 中采样（-1 = 提供方默认）"
 	},
 	"topP": {
 		"label": "Top P",
-		"description": "Nucleus sampling cutoff (0-1, -1 = provider default)"
+		"description": "核采样截断值（0-1，-1 = 提供方默认）"
 	},
 	"treeFilterMode": {
 		"label": "会话树过滤",
-		"description": "Default filter mode when opening the session tree"
+		"description": "打开会话树时的默认过滤模式"
 	},
 	"tts.localSpeed": {
 		"label": "本地 TTS 速度",
-		"description": "Speaking rate of the local TTS backend (tts tool, omp say). 1 = normal; clamped to 0.8–1.3"
+		"description": "本地 TTS 后端（tts 工具、omp say）的语速。1 = 正常；限制在 0.8–1.3"
 	},
 	"tts.localVoice": {
 		"label": "本地 TTS 音色",
-		"description": "Phonon voice used by the local TTS backend (American/British, female/male)"
+		"description": "本地 TTS 后端使用的 Phonon 音色（美式/英式，女声/男声）"
 	},
 	"ttsr.builtinRules": {
 		"label": "内置规则",
-		"description": "Load the default rules shipped with the agent (override individually with ttsr.disabledRules)"
+		"description": "加载代理内置的默认规则（可用 ttsr.disabledRules 逐条覆盖）"
 	},
 	"ttsr.contextMode": {
 		"label": "TTSR 上下文模式",
-		"description": "What to do with partial output when TTSR triggers"
+		"description": "TTSR 触发时如何处理已产生的部分输出"
 	},
 	"ttsr.disabledRules": {
 		"label": "已停用规则",
-		"description": "Rule names to ignore entirely (applies to bundled defaults and your own rules)"
+		"description": "完全忽略的规则名（对内置默认与你自己的规则都生效）"
 	},
 	"ttsr.enabled": {
 		"label": "TTSR",
-		"description": "Interrupt the agent mid-stream when output matches rule patterns (Time-Traveling Stream Rules)"
+		"description": "输出匹配规则模式时在流式中途打断代理（Time-Traveling Stream Rules）"
 	},
 	"ttsr.interruptMode": {
 		"label": "TTSR 中断模式",
-		"description": "When to interrupt mid-stream vs inject warning after completion"
+		"description": "何时中途打断，何时在完成后注入警告"
 	},
 	"ttsr.judge": {
 		"label": "评判规则",
@@ -1905,11 +1905,11 @@
 	},
 	"ttsr.repeatGap": {
 		"label": "TTSR 重复间隔",
-		"description": "Messages before a rule can trigger again"
+		"description": "规则再次触发前需间隔的消息数"
 	},
 	"ttsr.repeatMode": {
 		"label": "TTSR 重复模式",
-		"description": "How rules can repeat: once per session or after a message gap"
+		"description": "规则如何重复：每会话一次，或间隔若干消息后"
 	},
 	"tui.autoGraph": {
 		"label": "自动图表",
@@ -1929,7 +1929,7 @@
 	},
 	"tui.copyOnSelect": {
 		"label": "全屏选中即复制",
-		"description": "Copy a fullscreen text selection on release (default true)."
+		"description": "松开鼠标时复制全屏文本选区（默认 true）"
 	},
 	"tui.exitTranscript": {
 		"label": "全屏退出对话记录",
@@ -1961,7 +1961,7 @@
 	},
 	"tui.reactions": {
 		"label": "代理反应",
-		"description": "Invite the agent to react to your message with an emoji badge on its bubble"
+		"description": "邀请代理用表情徽标回应你的消息"
 	},
 	"tui.renderEmbeds": {
 		"label": "渲染内嵌图像与页面",
@@ -1969,7 +1969,7 @@
 	},
 	"tui.renderMermaid": {
 		"label": "渲染 Mermaid 图",
-		"description": "Render Mermaid fenced code blocks as ASCII diagrams"
+		"description": "把 Mermaid 围栏代码块渲染成 ASCII 图"
 	},
 	"tui.renderSvg": {
 		"label": "渲染 SVG 图",
@@ -1977,7 +1977,7 @@
 	},
 	"tui.resizeScrollback": {
 		"label": "调整回滚区",
-		"description": "How a settled terminal resize refreshes transcript rows retained in terminal scrollback"
+		"description": "终端尺寸稳定后如何刷新留在回滚区的对话记录行"
 	},
 	"tui.screen": {
 		"label": "屏幕",
@@ -1985,7 +1985,7 @@
 	},
 	"tui.scrollbar": {
 		"label": "全屏滚动条",
-		"description": "Show the fullscreen scrollbar when there is overflow (default true)."
+		"description": "内容溢出时显示全屏滚动条（默认 true）"
 	},
 	"tui.showLinkUrl": {
 		"label": "链接地址",
@@ -2021,7 +2021,7 @@
 	},
 	"tui.vimModeDisplay": {
 		"label": "Vim 模式指示",
-		"description": "How the current Vim mode appears in the status line"
+		"description": "当前 Vim 模式如何显示在状态行"
 	},
 	"tui.vimShowCommand": {
 		"label": "Vim 显示命令",
@@ -2029,7 +2029,7 @@
 	},
 	"tui.vimStartMode": {
 		"label": "Vim 起始模式",
-		"description": "Mode each new prompt starts in: at startup, after each message you send, and in dialog text boxes"
+		"description": "每个新提示词起始的模式：启动时、每次发消息后，以及对话框文本框里"
 	},
 	"tui.vimYankToClipboard": {
 		"label": "Vim 复制到剪贴板",
@@ -2037,15 +2037,15 @@
 	},
 	"tui.wheelLines": {
 		"label": "全屏滚轮行数",
-		"description": "Fullscreen wheel rows per report; zero follows gesture velocity."
+		"description": "全屏滚轮每次上报的行数；0 表示跟随手势速度"
 	},
 	"update.auto": {
 		"label": "自动更新",
-		"description": "Install omp updates in the background on startup; the next launch runs the new version"
+		"description": "启动时在后台安装 omp 更新；下次启动运行新版本"
 	},
 	"update.channel": {
 		"label": "更新通道",
-		"description": "Update channel used by omp update and the startup update check"
+		"description": "omp update 与启动更新检查使用的更新通道"
 	},
 	"usage.refreshInterval": {
 		"label": "用量刷新",
@@ -2061,7 +2061,7 @@
 	},
 	"web_search.enabled": {
 		"label": "网络搜索",
-		"description": "Enable the web_search tool for live web results"
+		"description": "启用 web_search 工具获取实时网络结果"
 	},
 	"workspace.additionalDirectories": {
 		"label": "额外工作区目录",
@@ -2081,10 +2081,10 @@
 	},
 	"worktree.onExit": {
 		"label": "退出时处理工作树",
-		"description": "What to do on exit with worktrees created since omp started (on start or with `/wt`)"
+		"description": "退出时如何处理自 omp 启动以来创建的工作树（on start 或 `/wt`）"
 	},
 	"worktree.onStart": {
 		"label": "启动时处理工作树",
-		"description": "Whether fresh interactive sessions start in a new linked worktree"
+		"description": "新的交互式会话是否在新的链接工作树里启动"
 	}
 }
