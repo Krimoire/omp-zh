@@ -56,6 +56,58 @@ extensions:
 
 状态存于 `<agentDir>/omp-zh.json`（不会改动 `config.yml`）。环境变量 `OMP_ZH=0/1` 可临时覆盖总开关。
 
+## 诊断与报错
+
+**不会静默降级。** 任何失败都会同时：写 `pi.logger.error`/`warn`（结构化前缀 `[omp-zh] area symbol key field: reason`）、
+进内存 `diagnostics` 列表、`/zh-cn status` 显示摘要、`/zh-cn doctor` 显示全量，并在 `session_start` 时把错误
+用 `ctx.ui.notify(..., "error")` 直接推到 TUI。
+
+### 何时会报警
+
+| 场景 | 级别 | 说明 |
+|---|---|---|
+| 静态 import 的子路径不可用（`config/registry`、`config/settings-defs`、`slash-commands/builtin-registry`、根包 `getAgentDir`） | error | `doctor` 的【宿主入口】一节逐条打勾/叉 |
+| `all()` / `BUILTIN_SLASH_COMMANDS_INTERNAL` / `TAB_GROUPS` 条数与 `scripts/snapshot-19.4.9.json` 不一致 | error | 给出「预期 N / 实际 M」与最多 10 个差集示例 |
+| 词表里有上游不存在的 key（孤儿词条） | error | 按 `settings` / `commands` / `groups` 分组列出 |
+| 上游有、词表没有（缺失词条） | warning | 同上 |
+| 单个设置项/命令/选项/分组的改写失败 | error | 逐键报：`设置项 theme.dark ui.label 改写失败：属性不可写且不可配置` |
+| 词表 JSON 解析失败 / 目录缺失 / 字段类型不对 | error | 带文件路径与行号（`JSON.parse` 报错含 `line N` 时） |
+| `ctx.ui` 上没有可包装的方法 | error | chrome 面不可用 |
+| 缺词日志写入失败 | error | 带路径与系统错误 |
+
+### `/zh-cn doctor` 输出格式
+
+```
+【宿主入口】
+  ✓ config/registry all()
+  ✓ config/settings-defs TAB_GROUPS
+  ✓ slash-commands/builtin-registry
+  ✓ @oh-my-pi/pi-coding-agent getAgentDir()
+【注入面】
+  settings: applied=true rewritten=847 skipped=0 failed=0
+      ✗ theme.dark ui.label：属性不可写且不可配置   ← 仅在有失败时出现，逐键列出
+  commands: applied=true rewritten=250 skipped=0 failed=0
+  chrome: active=true wrapped=4
+  completion: ok=true
+  catalog: files=6 entries=1596
+【自检】
+  ✓ settings.ui 条目：预期 522 / 实际 522
+  ✗ BUILTIN_SLASH_COMMANDS_INTERNAL 命令：预期 93 / 实际 92
+      差集：model
+  ✓ 子命令：预期 157 / 实际 157
+  ✓ TAB_GROUPS 分组：预期 63 / 实际 63
+  ✓ SETTING_TABS 标签页：预期 10 / 实际 10
+  ✗ 孤儿词条 settings：1 条
+      - not.a.real.setting
+  ! 缺失词条 commands：1 条
+      - new-command
+【诊断】
+  [error] doctor 孤儿词条 settings：词表里有 1 个上游不存在的 key：not.a.real.setting
+```
+
+`status` 只给一行摘要（`诊断：N 个错误 / M 个警告，例：…`），全量走 `doctor`。
+告警链路有测试兜底：`test/doctor.test.ts` 故意往词表塞一个上游不存在的 key，断言 `doctor` 能报出孤儿词条。
+
 ## 词表
 
 `catalog/` 下所有 `*.json` 会被合并加载，新增分片不用改代码：
