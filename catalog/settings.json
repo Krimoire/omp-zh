@@ -169,7 +169,7 @@
 	},
 	"browser.relay": {
 		"label": "浏览器中继",
-		"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over 浏览器 CDP 地址; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser."
+		"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser."
 	},
 	"browser.relayUrl": {
 		"label": "浏览器中继地址",
@@ -181,11 +181,11 @@
 	},
 	"browser.tern": {
 		"label": "Tern 浏览器",
-		"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and 浏览器 CDP 地址 take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override."
+		"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and Browser CDP URL take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override."
 	},
 	"browser.webkit": {
 		"label": "WebKit 浏览器",
-		"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see 浏览器 WebKit 路径). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, 浏览器 CDP 地址, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override."
+		"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see Browser WebKit Path). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, Browser CDP URL, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override."
 	},
 	"browser.webkitPath": {
 		"label": "浏览器 WebKit 路径",
@@ -221,7 +221,7 @@
 	},
 	"claudeResets.salvageHorizonHours": {
 		"label": "Claude 重置挽救窗口",
-		"description": "With auto-redeem enabled, use a server-selected Cedar reset within this many hours of expiry when its covered windows have meaningful usage. 0 disables early salvage; eligible Cedar or Juniper resets expiring within 5 minutes are still attempted regardless of usage or reserve. 提供方 limit requirements still apply."
+		"description": "With auto-redeem enabled, use a server-selected Cedar reset within this many hours of expiry when its covered windows have meaningful usage. 0 disables early salvage; eligible Cedar or Juniper resets expiring within 5 minutes are still attempted regardless of usage or reserve. Provider limit requirements still apply."
 	},
 	"codexResets.autoRedeem5h": {
 		"label": "Codex 自动兑换已存重置（5 小时）",
@@ -261,7 +261,7 @@
 	},
 	"collab.webUrl": {
 		"label": "Web 界面地址",
-		"description": "浏览器 UI used by /collab links; empty derives from collab.relayUrl; explicit http:// is localhost-only"
+		"description": "Browser UI used by /collab links; empty derives from collab.relayUrl; explicit http:// is localhost-only"
 	},
 	"colorBlindMode": {
 		"label": "色盲模式",
@@ -393,7 +393,7 @@
 	},
 	"contextPromotion.enabled": {
 		"label": "自动提升上下文",
-		"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by 重试模型回退"
+		"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by Retry Model Fallback"
 	},
 	"debug.enabled": {
 		"label": "调试",
@@ -445,7 +445,7 @@
 	},
 	"display.shimmer": {
 		"label": "微光",
-		"description": "Animation style for working/loading messages; off under reduced or no 动效"
+		"description": "Animation style for working/loading messages; off under reduced or no Motion"
 	},
 	"display.showTokenUsage": {
 		"label": "显示 token 用量",
@@ -1057,7 +1057,7 @@
 	},
 	"model.loopGuard.toolCallReminder": {
 		"label": "循环守卫工具调用提醒",
-		"description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires 循环守卫)"
+		"description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)"
 	},
 	"model.toolCallLoopGuard.enabled": {
 		"label": "Tool-Call 循环守卫",
@@ -1121,7 +1121,7 @@
 	},
 	"prewalk.auto": {
 		"label": "自动预走",
-		"description": "Ask the native judge resolved through the 'judge' role whether each new top-level user task front-loads its hard reasoning. Needs a native judge; without one nothing is classified. Independent of 启用预走."
+		"description": "Ask the native judge resolved through the 'judge' role whether each new top-level user task front-loads its hard reasoning. Needs a native judge; without one nothing is classified. Independent of Enable Prewalk."
 	},
 	"prewalk.autoTarget": {
 		"label": "自动预走目标",
@@ -1133,15 +1133,15 @@
 	},
 	"prewalk.escalateTimeoutMs": {
 		"label": "升级裁判超时",
-		"description": "Milliseconds (default 1000) 自动预走's Escalate mode waits for the judge before setup; a slower answer leaves the task on the active model. Raise it for a judge that routinely answers in more than a second."
+		"description": "Milliseconds (default 1000) Auto Prewalk's Escalate mode waits for the judge before setup; a slower answer leaves the task on the active model. Raise it for a judge that routinely answers in more than a second."
 	},
 	"prewalk.from": {
 		"label": "预走规划模型",
-		"description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and 自动预走's Escalate mode moves a front-loaded task to it before planning."
+		"description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and Auto Prewalk's Escalate mode moves a front-loaded task to it before planning."
 	},
 	"prewalk.into": {
 		"label": "预走目标",
-		"description": "Model or role (default '@smol') that prewalk hands off to at the first edit/write: /prewalk, /prewalk restart, 启用预走, and --prewalk. Auto-prewalk uses its own target."
+		"description": "Model or role (default '@smol') that prewalk hands off to at the first edit/write: /prewalk, /prewalk restart, Enable Prewalk, and --prewalk. Auto-prewalk uses its own target."
 	},
 	"proseOnlyThinking": {
 		"label": "仅正文思考",
@@ -1353,7 +1353,7 @@
 	},
 	"retry.modelFallback": {
 		"label": "重试模型回退",
-		"description": "Allow retry recovery to switch to models in retry.fallbackChains after provider errors. Independent of 自动提升上下文"
+		"description": "Allow retry recovery to switch to models in retry.fallbackChains after provider errors. Independent of Auto-Promote Context"
 	},
 	"retry.rateLimitWalksChain": {
 		"label": "限流时遍历链",
@@ -1501,7 +1501,7 @@
 	},
 	"startup.modelScopeNotice": {
 		"label": "模型范围提示",
-		"description": "On startup, list the models Ctrl+P cycles through when --models or enabledModels scopes them. 安静启动 still suppresses it."
+		"description": "On startup, list the models Ctrl+P cycles through when --models or enabledModels scopes them. Quiet Startup still suppresses it."
 	},
 	"startup.quiet": {
 		"label": "安静启动",
@@ -1513,7 +1513,7 @@
 	},
 	"startup.showSplash": {
 		"label": "显示启动画面",
-		"description": "Show the full animated setup splash on normal interactive startup without rerunning setup. 安静启动 and reduced or no 动效 still suppress it."
+		"description": "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup and reduced or no Motion still suppress it."
 	},
 	"statusLine.compactThinkingLevel": {
 		"label": "Compact 思考等级",
@@ -1649,7 +1649,7 @@
 	},
 	"task.prewalk": {
 		"label": "通用任务预走",
-		"description": "Arm prewalk for the bundled generic `task` subagent: it starts on its resolved model, plans and begins the implementation, then hands off to the 'smol' role at its first edit/write. Per-agent overrides (task.agent预走, configured from the /agents hub) and user agent `prewalk` frontmatter apply regardless of this toggle."
+		"description": "Arm prewalk for the bundled generic `task` subagent: it starts on its resolved model, plans and begins the implementation, then hands off to the 'smol' role at its first edit/write. Per-agent overrides (task.agentPrewalk, configured from the /agents hub) and user agent `prewalk` frontmatter apply regardless of this toggle."
 	},
 	"task.showResolvedModelBadge": {
 		"label": "显示已解析模型徽标",
@@ -1721,7 +1721,7 @@
 	},
 	"tier.advisor": {
 		"label": "服务层 — 顾问",
-		"description": "服务层 for the advisor model. None = standard processing; Inherit = match the main agent's live per-family tiers; pick a value to apply it to the advisor model's family."
+		"description": "Service Tier for the advisor model. None = standard processing; Inherit = match the main agent's live per-family tiers; pick a value to apply it to the advisor model's family."
 	},
 	"tier.anthropic": {
 		"label": "服务层 — Anthropic",
@@ -1741,7 +1741,7 @@
 	},
 	"tier.subagent": {
 		"label": "服务层 — 子代理",
-		"description": "服务层 for spawned task/eval subagents. Inherit = match the main agent's live per-family tiers (tracks /fast); pick a value to apply it to whichever family the subagent's model belongs to."
+		"description": "Service Tier for spawned task/eval subagents. Inherit = match the main agent's live per-family tiers (tracks /fast); pick a value to apply it to whichever family the subagent's model belongs to."
 	},
 	"title.generator": {
 		"label": "标题生成器",
@@ -1773,7 +1773,7 @@
 	},
 	"todo.midRunNudges": {
 		"label": "运行中待办提醒",
-		"description": "Requires 待办提醒. How often a long turn is reminded to update its todo list while it keeps changing things"
+		"description": "Requires Todo Reminders. How often a long turn is reminded to update its todo list while it keeps changing things"
 	},
 	"todo.reminders": {
 		"label": "待办提醒",
@@ -1829,7 +1829,7 @@
 	},
 	"tools.commandInline": {
 		"label": "工具命令内联帮助",
-		"description": "When 工具命令提示词文档 is Built-ins Only, also inline dynamic commands whose names match these glob patterns (for example mcp__context_mode_*). Catalog Only ignores this setting."
+		"description": "When Tool Command Prompt Docs is Built-ins Only, also inline dynamic commands whose names match these glob patterns (for example mcp__context_mode_*). Catalog Only ignores this setting."
 	},
 	"tools.commandNotices": {
 		"label": "工具命令挂载提示",
@@ -1945,7 +1945,7 @@
 	},
 	"tui.imeSafeCursor": {
 		"label": "IME 安全提示词布局",
-		"description": "Move the prompt's bottom border to a separate row so macOS IME preedit cannot displace it. Requires 显示硬件光标."
+		"description": "Move the prompt's bottom border to a separate row so macOS IME preedit cannot displace it. Requires Show Hardware Cursor."
 	},
 	"tui.maxFps": {
 		"label": "最大帧率",
@@ -1953,7 +1953,7 @@
 	},
 	"tui.motion": {
 		"label": "动效",
-		"description": "One switch over spinners, shimmer, decorative blink/fade, and the setup and startup splash. Streaming text is unaffected (see 最大帧率). A spinner interval you set still wins"
+		"description": "One switch over spinners, shimmer, decorative blink/fade, and the setup and startup splash. Streaming text is unaffected (see Max Frames Per Second). A spinner interval you set still wins"
 	},
 	"tui.mouse": {
 		"label": "鼠标点击聚焦",
@@ -1981,7 +1981,7 @@
 	},
 	"tui.screen": {
 		"label": "屏幕",
-		"description": "Where the session draws in a plain terminal (Tern draws its own): inline keeps the transcript in terminal scrollback; fullscreen uses the alternate screen with the composer pinned to the bottom and the transcript scrolled in omp (PgUp/PgDn, Ctrl+Home/Ctrl+End, mouse wheel), written to the terminal on exit unless 全屏退出对话记录 is off. Drag to select text; double-click selects a word, triple-click a line. 󰘶+drag (Option+drag in iTerm2) bypasses omp selection"
+		"description": "Where the session draws in a plain terminal (Tern draws its own): inline keeps the transcript in terminal scrollback; fullscreen uses the alternate screen with the composer pinned to the bottom and the transcript scrolled in omp (PgUp/PgDn, Ctrl+Home/Ctrl+End, mouse wheel), written to the terminal on exit unless Fullscreen Exit Transcript is off. Drag to select text; double-click selects a word, triple-click a line. 󰘶+drag (Option+drag in iTerm2) bypasses omp selection"
 	},
 	"tui.scrollbar": {
 		"label": "全屏滚动条",
@@ -1993,7 +1993,7 @@
 	},
 	"tui.spinnerInterval": {
 		"label": "加载动画间隔（毫秒）",
-		"description": "Milliseconds between frames of every spinner, the terminal title included; 0 shows static glyphs. Unset follows 动效"
+		"description": "Milliseconds between frames of every spinner, the terminal title included; 0 shows static glyphs. Unset follows Motion"
 	},
 	"tui.textSizing": {
 		"label": "大号标题（Kitty）",
