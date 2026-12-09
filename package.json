@@ -9,12 +9,24 @@
     "omp": ">=19.4.9"
   },
   "omp": {
-    "extensions": ["./src/index.ts"]
+    "extensions": [
+      "./dist/omp-zh.extension.ts"
+    ]
   },
   "scripts": {
     "test": "bun test",
     "extract": "bun scripts/extract.ts",
     "skeleton": "bun scripts/skeleton.ts",
-    "coverage": "bun scripts/coverage.ts"
-  }
+    "coverage": "bun scripts/coverage.ts",
+    "build": "bun scripts/build.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "catalog",
+    "scripts",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ]
 }

@@ -29,17 +29,37 @@
 
 ## 安装
 
-1. 把本仓库放到任意目录，例如 `~/.omp/extensions/omp-zh`。
-2. 在 `~/.omp/agent/config.yml` 里登记扩展（或按你现有的扩展加载方式）：
+1. 把本仓库放到任意目录，例如 `~/.omp/extensions/omp-zh`，并构建单文件入口：
+
+```bash
+bun scripts/build.ts    # 生成 dist/omp-zh.extension.ts
+```
+
+2. 在 `~/.omp/agent/config.yml` 里登记**构建产物**：
 
 ```yaml
 extensions:
-  - /home/you/.omp/extensions/omp-zh/src/index.ts
+  - /home/you/.omp/extensions/omp-zh/dist/omp-zh.extension.ts
 ```
 
 3. 启动 omp，输入 `/zh-cn status` 看状态。
 
-也可以在单次运行时验证：`omp -p "hi" -e /path/to/omp-zh/src/index.ts`。
+单次验证：`omp -p "hi" -e /path/to/omp-zh/dist/omp-zh.extension.ts`。
+
+### 为什么必须用 dist 单文件
+
+omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
+实测（`/tmp/mini/entry.ts` 分别 import `./a.ts`、`/tmp/mini/b.ts`、运行时 `await import`）：
+
+| 形式 | 结果 |
+|---|---|
+| 入口同目录相对 import（`./a.ts`） | ✅ `registry.all().length = 692` |
+| 跨目录绝对 import（`/tmp/mini/b.ts`） | ❌ `ResolveMessage: Cannot find package '@oh-my-pi/pi-coding-agent' imported from /tmp/mini/b.ts` |
+| 入口内运行时 `await import("@oh-my-pi/…")` | ✅ `692` |
+
+所以直接登记 `src/index.ts` 会失败：它的 `src/patches/settings.ts` 等文件里的宿主 import 不在入口文件里。
+`scripts/build.ts` 把 `src/**` 按依赖顺序内联成一个入口，所有宿主 import 提升到入口顶层且每个模块只一条
+（重复 import 会导致二次模块加载、同样报错）。`src/` 保持分文件可读，`dist/` 由脚本生成。
 
 ## `/zh-cn` 用法
 
@@ -139,7 +159,8 @@ extensions:
 
 ## 脚本
 
-- `bun test` —— 引擎 / 词表 / 状态测试
+- `bun scripts/build.ts` —— 内联 `src/**/*.ts` 为 `dist/omp-zh.extension.ts`（安装入口）
+- `bun test` —— 引擎 / 词表 / 状态 / doctor / 构建产物静态检查
 - `bun scripts/extract.ts` —— 用 headless 探针抓 `all()`、`BUILTIN_SLASH_COMMANDS_INTERNAL`、`TAB_GROUPS`
   到 `scripts/snapshot/snapshot-19.4.9.json`
 - `bun scripts/skeleton.ts` —— 从快照生成/补齐词表骨架（缺条目以英文原文占位）
