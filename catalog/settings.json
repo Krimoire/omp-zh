@@ -465,15 +465,15 @@
 	},
 	"display.toolActivity": {
 		"label": "工具活动",
-		"description": "How model-initiated tool calls show in the transcript (concise draws one status row per call; the tool-output toggle opens the full card)"
+		"description": "模型发起的工具调用如何显示在对话记录里（concise 每次调用画一行状态；工具输出开关可展开完整卡片）"
 	},
 	"doubleEscapeAction": {
 		"label": "双击 Esc 动作",
-		"description": "What pressing 󱊷 twice with an empty editor does: open the transcript rewind selector, open the session tree, or nothing"
+		"description": "编辑器为空时连按两次 󱊷 的行为：打开对话记录回退选择器、打开会话树，或什么都不做"
 	},
 	"edit.autoRepair.enabled": {
 		"label": "自动修复解析回退",
-		"description": "When an edit breaks a file's AST parse, ask the smol model to fix the broken region (validated by re-parse; falls back to a warning)"
+		"description": "编辑破坏文件的 AST 解析时，请 smol 模型修复损坏区域（重新解析校验；失败则退化为警告）"
 	},
 	"edit.blackbox.enabled": {
 		"label": "记录解析回退",
@@ -497,11 +497,11 @@
 	},
 	"edit.magic.model": {
 		"label": "魔法编辑模型",
-		"description": "Model selector or role alias (@slow) for the model that applies magic-mode changes, empty = smol role"
+		"description": "应用 magic 模式改动的模型选择器或角色别名（@slow），留空 = smol 角色"
 	},
 	"edit.mode": {
 		"label": "编辑模式",
-		"description": "Select the edit tool variant (replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled"
+		"description": "选择编辑工具的变体（replace、patch、hashline 或 apply_patch）；magic 接受由快速模型写出的描述式改动；none 移除编辑工具并保持 bash 启用"
 	},
 	"edit.recoverInlineEdits": {
 		"label": "恢复内联编辑载荷",
@@ -537,7 +537,7 @@
 	},
 	"eval.tools.enabled": {
 		"label": "Eval 定义的工具",
-		"description": "Let eval cells define tools (@tool in Python, tool(fn) in JS) that task, agent(), and workpool() subagents can call"
+		"description": "允许 eval 单元定义工具（Python 里的 @tool、JS 里的 tool(fn)），供 task、agent() 与 workpool() 子代理调用"
 	},
 	"eval.workpool.freshAgents": {
 		"label": "全新工作池代理",
@@ -561,23 +561,23 @@
 	},
 	"extendedContext": {
 		"label": "扩展上下文",
-		"description": "Use larger context windows where supported; may incur premium pricing. Off keeps default or standard-pricing windows"
+		"description": "在支持的地方使用更大的上下文窗口；可能产生溢价。关闭则保持默认或标准计价的窗口"
 	},
 	"extensionHandlers.modeControl": {
 		"label": "扩展模式控制",
-		"description": "Let extensions enter and exit plan, vibe, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available"
+		"description": "允许扩展通过 ctx.sessionModes.set() 进入和退出计划、随性、目标与循环模式；读取模式状态始终可用"
 	},
 	"extensionHandlers.toolCallTimeoutMs": {
 		"label": "工具调用处理器超时（毫秒）",
-		"description": "Positive finite active-work timeout for extension tool_call handlers; invalid values use 30000ms, and time awaiting OMP-owned dialogs does not count"
+		"description": "扩展 tool_call 处理器的正有限活跃工作超时；无效值用 30000 毫秒，等待 OMP 自有对话框的时间不计入"
 	},
 	"extensionRenderers.assistantText": {
 		"label": "扩展回复渲染器",
-		"description": "Let extensions change how assistant replies are drawn, redraw a reply in place, and receive clicks on their own links; the session, exports and model context keep the reply as written"
+		"description": "允许扩展改变助手回复的绘制方式、原地重绘回复并接收其链接上的点击；会话、导出与模型上下文仍保留原始回复"
 	},
 	"extensionRenderers.transcriptPresenters": {
 		"label": "扩展对话记录呈现器",
-		"description": "Let extensions draw transcript blocks such as tool calls in full, as one compact row, or hidden; the session, exports and model context are unchanged"
+		"description": "允许扩展完整绘制对话记录块（如工具调用）、折叠为一行或隐藏；会话、导出与模型上下文不变"
 	},
 	"externalThinking": {
 		"label": "外部思考",
@@ -585,7 +585,7 @@
 	},
 	"features.unexpectedStopDetection": {
 		"label": "意外停止",
-		"description": "Automatically recover when the assistant stops without a visible message. Smart also classifies text-only stops with a small model."
+		"description": "助手在没有可见消息的情况下停止时自动恢复。Smart 还会用小模型对纯文本停止做分类"
 	},
 	"fetch.enabled": {
 		"label": "读取 URL",
@@ -593,15 +593,15 @@
 	},
 	"find.enabled": {
 		"label": "查找（语义 grep）",
-		"description": "Enable the find tool: natural-language search for files and line ranges, judged by the judge model role. Auto enables it when the first usable judge is native"
+		"description": "启用 find 工具：用自然语言搜索文件与行范围，由 judge 模型角色判定。首个可用 judge 为原生模型时 Auto 会启用它"
 	},
 	"find.timeoutMs": {
 		"label": "查找超时",
-		"description": "Wall-clock budget for one find tool call, in milliseconds (1000 to 600000). Raise it for a slow or serial judge; on expiry find returns the hits verified so far"
+		"description": "单次 find 工具调用的墙钟预算（毫秒，1000 到 600000）。judge 慢或串行时调大；到期后 find 返回已验证到的命中"
 	},
 	"find.verifyModel": {
 		"label": "查找验证模型",
-		"description": "Model selector (e.g. openrouter/liquid/d1-ultra) tried first for find's passage verification, before the judge role; filename and sketch ranking stay on the judge role. Unset: the judge role verifies too"
+		"description": "find 的片段验证优先尝试的模型选择器（例如 openrouter/liquid/d1-ultra），在 judge 角色之前；文件名与骨架排序仍由 judge 角色负责。未设置：由 judge 角色一并验证"
 	},
 	"followUpMode": {
 		"label": "后续消息模式",
@@ -609,19 +609,19 @@
 	},
 	"generate_image.enabled": {
 		"label": "生成图像",
-		"description": "Enable the generate_image tool (text-to-image generation and editing). Mounted as a tool command when tools.commands is on."
+		"description": "启用 generate_image 工具（文生图与图像编辑）。tools.commands 开启时挂载为工具命令"
 	},
 	"ghidra.installDir": {
 		"label": "Ghidra 安装目录",
-		"description": "Ghidra 12+ install directory (contains Ghidra/application.properties); empty uses $GHIDRA_INSTALL_DIR, Homebrew, else a managed download under ~/.omp/ghidra"
+		"description": "Ghidra 12+ 安装目录（含 Ghidra/application.properties）；留空依次使用 $GHIDRA_INSTALL_DIR、Homebrew，最后用 ~/.omp/ghidra 下的受管下载"
 	},
 	"ghidra.python": {
 		"label": "Ghidra Python",
-		"description": "Python interpreter that can import pyghidra; empty uses a managed venv built from the install's bundled wheels"
+		"description": "能 import pyghidra 的 Python 解释器；留空则用安装目录自带 wheel 构建的受管 venv"
 	},
 	"git.childRepoDiscovery": {
 		"label": "发现子仓库",
-		"description": "Outside a repository, scan direct child directories and adopt a single child checkout for the status line, git/PR lookup, and prompt context."
+		"description": "在仓库之外时扫描直接子目录，若只有一个子检出则采纳它，用于状态行、git/PR 查询与提示词上下文"
 	},
 	"git.enabled": {
 		"label": "启用 Git 集成",
@@ -641,11 +641,11 @@
 	},
 	"github.enabled": {
 		"label": "GitHub CLI",
-		"description": "Enable the github tool (op-based dispatch for repository, issue, pull request, diff, search, checkout, push, and Actions watch workflows)"
+		"description": "启用 github 工具（基于 op 的派发：仓库、issue、拉取请求、差异、搜索、检出、推送与 Actions 监听流程）"
 	},
 	"gitlab.enabled": {
 		"label": "GitLab CLI",
-		"description": "Enable the gitlab tool (op-based dispatch for project, file, issue, merge request, discussion, search, checkout, push, and CI pipeline workflows)"
+		"description": "启用 gitlab 工具（基于 op 的派发：项目、文件、issue、合并请求、讨论、搜索、检出、推送与 CI 流水线流程）"
 	},
 	"glob.enabled": {
 		"label": "Glob",
@@ -701,15 +701,15 @@
 	},
 	"hindsight.globalScope": {
 		"label": "Hindsight 全局范围",
-		"description": "Let retain and learn take scope: global, which stores a memory without the project tag so every project recalls it. Needs global or per-project-tagged scoping"
+		"description": "允许 retain 与 learn 使用 scope: global，存储不带项目标签的记忆，让所有项目都能召回。需要 global 或按项目打标签的作用域"
 	},
 	"hindsight.mentalModelAutoSeed": {
 		"label": "Hindsight 心智模型自动补建",
-		"description": "At session start, create any built-in mental models (project-conventions, project-decisions, user-preferences) that do not yet exist on the bank."
+		"description": "会话开始时，在记忆库上补建尚不存在的内置心智模型（project-conventions、project-decisions、user-preferences）"
 	},
 	"hindsight.mentalModelsEnabled": {
 		"label": "Hindsight 心智模型",
-		"description": "Read curated reflect summaries (mental models) into developer instructions at boot. Loads existing models on the bank — does not write. Pair with hindsight.mentalModelAutoSeed to also auto-create the built-in seed set."
+		"description": "启动时把整理过的反思摘要（心智模型）读进开发者指令。只加载库上已有的模型，不写入。配合 hindsight.mentalModelAutoSeed 可自动补建内置种子集"
 	},
 	"hindsight.retainMode": {
 		"label": "Hindsight 保留模式",
@@ -717,11 +717,11 @@
 	},
 	"hindsight.scoping": {
 		"label": "Hindsight Scoping",
-		"description": "global = one shared bank; per-project = isolated bank per cwd; per-project-tagged = shared bank with project tags so global + project memories merge on recall"
+		"description": "global = 一个共享记忆库；per-project = 每个 cwd 独立记忆库；per-project-tagged = 共享库但打项目标签，召回时全局与项目记忆合并"
 	},
 	"ida.installDir": {
 		"label": "IDA 安装目录",
-		"description": "Directory containing libidalib, exported as IDADIR; empty auto-detects ($IDADIR, ida-config.json, standard install paths)"
+		"description": "含 libidalib 的目录，导出为 IDADIR；留空自动探测（$IDADIR、ida-config.json、标准安装路径）"
 	},
 	"ida.python": {
 		"label": "IDA Python",
@@ -733,19 +733,19 @@
 	},
 	"images.describeForTextModels": {
 		"label": "为文本模型描述图像",
-		"description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it"
+		"description": "图像附给不支持视觉的模型时，存到 local:// 并注入由支持视觉的模型生成的描述，而不是丢弃"
 	},
 	"images.noAutoResize": {
 		"label": "保留原始图像尺寸",
-		"description": "Stop resizing large images to 1568px max for model compatibility: attached and @file images keep their original size, which a provider may reject. Images from extension before_agent_start payloads and custom messages stay capped either way. Images that extension context hooks add are not resized, except WebP a model cannot decode, which is re-encoded at full size when on."
+		"description": "停止为兼容性把大图缩到最大 1568px：附件与 @file 图像保留原始尺寸，提供方可能拒绝。扩展 before_agent_start 载荷与自定义消息里的图像仍受限。扩展上下文钩子加入的图像不缩放，但模型无法解码的 WebP 在开启时按原始尺寸重新编码"
 	},
 	"images.questionRouting": {
 		"label": "图像提问路由",
-		"description": "Which model answers read's ?q= image questions. Auto tries the vision role, the default role and the active model, then any available vision model, possibly on another provider. Active only uses the active model and fails if it cannot read images."
+		"description": "read 的 ?q= 图像问题由哪个模型回答。Auto 依次尝试 vision 角色、默认角色与当前模型，然后任意可用视觉模型（可能在别的提供方）。Active 只用当前模型，读不了图像就失败"
 	},
 	"images.questionTimeoutMs": {
 		"label": "图像提问超时",
-		"description": "Per-request timeout for the vision-model call behind read's ?q= image questions, in milliseconds. A stalled provider fails fast with a timeout error instead of blocking until manual abort. Set to 0 to disable the timeout."
+		"description": "read 的 ?q= 图像问题背后视觉模型调用的单次请求超时（毫秒）。提供方卡住时快速超时失败，而不是一直阻塞到手动中止。设为 0 关闭超时"
 	},
 	"images.urls.backends": {
 		"label": "图像 URL 后端",
@@ -757,11 +757,11 @@
 	},
 	"images.urls.command": {
 		"label": "图像上传命令",
-		"description": "Argv template for the command backend; {file} is the image path, {mime}/{ext} optional. The last URL printed on stdout is used (e.g. pasta -b -f {file})"
+		"description": "命令后端的 argv 模板；{file} 是图像路径，{mime}/{ext} 可选。取 stdout 上打印的最后一个 URL（例如 pasta -b -f {file}）"
 	},
 	"images.urls.enabled": {
 		"label": "以 URL 提供图像",
-		"description": "Publish outgoing images through the configured backend chain and send URL-fetching providers short URLs instead of inline base64. Falls back to inline automatically when every backend or a provider fetch fails"
+		"description": "通过配置的后端链发布发出的图像，并给取 URL 的提供方发短链接而不是内联 base64。所有后端或提供方抓取失败时自动回退到内联"
 	},
 	"images.urls.publicBaseUrl": {
 		"label": "图像 URL 公开前缀",
@@ -777,7 +777,7 @@
 	},
 	"images.urls.ttlHours": {
 		"label": "图像 URL 有效期（小时）",
-		"description": "Serving window for locally hosted image URLs, measured from the last time a conversation sent them; resuming a conversation re-arms the window at the same link. 0 keeps links alive while the broker runs"
+		"description": "本地托管图像 URL 的服务窗口，从会话最后一次发送起算；恢复会话会在同一链接上重新计时。0 表示只要 broker 运行链接就一直有效"
 	},
 	"includeModelInPrompt": {
 		"label": "提示词中包含模型",
@@ -785,27 +785,27 @@
 	},
 	"includeWorkspaceTree": {
 		"label": "包含工作区树",
-		"description": "Render the workspace directory tree in the system prompt. WARNING: This can bust prompt caching across sessions when files are modified."
+		"description": "在系统提示词中渲染工作区目录树。警告：文件被修改时会破坏跨会话的提示词缓存"
 	},
 	"inlineToolDescriptors": {
 		"label": "内联工具描述",
-		"description": "Render full tool descriptors in the system prompt and strip top-level/nested descriptions from provider tool schemas so descriptor text is sent once. Auto enables this for Gemini models and disables it otherwise"
+		"description": "在系统提示词里渲染完整工具描述，并从提供方工具 schema 中剥离顶层/嵌套描述，使描述文本只发送一次。Auto 对 Gemini 模型启用，其余关闭"
 	},
 	"input.bareExitOnEmptySession": {
 		"label": "空会话时裸退出",
-		"description": "Submitting exactly `exit`, `quit`, or `q` (any case) before the first message quits instead of prompting the model"
+		"description": "在首条消息前提交恰好是 `exit`、`quit` 或 `q`（任意大小写）时直接退出，而不是发给模型"
 	},
 	"input.bareSlashCommands": {
 		"label": "裸斜杠命令",
-		"description": "Submitting exactly a command name without the leading `/` (e.g. `model`, `compact`) runs that slash command; once the session has messages, press Enter twice to confirm"
+		"description": "提交恰好是不带前导 `/` 的命令名（例如 `model`、`compact`）时运行该斜杠命令；会话已有消息后需按两次 Enter 确认"
 	},
 	"input.confirmClear": {
 		"label": "清空确认",
-		"description": "What Ctrl+C on a non-empty prompt does before clearing it: nothing (clear at once), require a second press within a moment, or ask for confirmation"
+		"description": "非空提示词上按 Ctrl+C 清空前的行为：什么都不做（立即清空）、要求片刻内再按一次，或询问确认"
 	},
 	"input.confirmExit": {
 		"label": "退出确认",
-		"description": "What Ctrl+D on an empty editor does before quitting: nothing (quit at once), require a second press within a moment, or ask for confirmation"
+		"description": "空编辑器上按 Ctrl+D 退出前的行为：什么都不做（立即退出）、要求片刻内再按一次，或询问确认"
 	},
 	"input.confirmInterrupt": {
 		"label": "确认停止轮次",
@@ -813,7 +813,7 @@
 	},
 	"input.continueShortcuts": {
 		"label": "继续快捷键",
-		"description": "Submitting exactly one of these resumes the agent without sending a message, interrupting a running turn; unselected ones are sent as normal messages"
+		"description": "提交恰好是其中一条时，不发送消息而是恢复代理（会打断进行中的回合）；未选中的按普通消息发送"
 	},
 	"interruptMode": {
 		"label": "中断模式",
@@ -833,11 +833,11 @@
 	},
 	"live.endpoint": {
 		"label": "实时端点",
-		"description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex"
+		"description": "OpenAI Realtime WebRTC 兼容服务器的基础地址（例如 http://127.0.0.1:8080/v1），用于实时语音而不是 Codex；留空用 Codex"
 	},
 	"live.sleepPrevention": {
 		"label": "实时防休眠",
-		"description": "Keep the machine awake for the whole connected live call, including while listening and between turns; manual locking still works"
+		"description": "整通实时通话期间保持机器不休眠，包括聆听时与轮次之间；手动锁屏仍然有效"
 	},
 	"live.voice": {
 		"label": "实时语音",
@@ -845,7 +845,7 @@
 	},
 	"loop.conditionTimeoutMs": {
 		"label": "循环条件超时（毫秒）",
-		"description": "Max wait for a `/loop --while` / `--until` condition command before treating it as broken and stopping the loop. Set to 0 to wait indefinitely"
+		"description": "`/loop --while` / `--until` 条件命令的最长等待，超时即视为失效并停止循环。设为 0 无限等待"
 	},
 	"loop.mode": {
 		"label": "循环模式",
@@ -865,7 +865,7 @@
 	},
 	"lsp.enabled": {
 		"label": "LSP",
-		"description": "Language-server integration: the lsp tool, diagnostics on write/edit, and format on write (--no-lsp disables for the run)"
+		"description": "语言服务器集成：lsp 工具、写入/编辑时诊断、写入时格式化（--no-lsp 可在本次运行关闭）"
 	},
 	"lsp.formatOnWrite": {
 		"label": "写入时格式化",
@@ -873,19 +873,19 @@
 	},
 	"lsp.lazy": {
 		"label": "LSP 延迟启动",
-		"description": "Start language servers on first use (lsp tool or editing a matching file type) instead of at session startup"
+		"description": "首次使用（lsp 工具或编辑匹配的文件类型）时启动语言服务器，而不是会话启动时"
 	},
 	"lsp.localBinaries": {
 		"label": "项目内 LSP 二进制",
-		"description": "Prefer language-server binaries from project directories (node_modules/.bin, .venv/bin, venv/bin, vendor/bundle/bin, bin, …) over PATH. Off: servers resolve from PATH only. Project settings cannot set this"
+		"description": "优先使用项目目录里的语言服务器二进制（node_modules/.bin、.venv/bin、venv/bin、vendor/bundle/bin、bin 等），而不是 PATH。关闭：只从 PATH 解析。项目设置无法设置此项"
 	},
 	"lsp.projectConfig": {
 		"label": "项目 LSP 配置",
-		"description": "Load language-server definitions from the project (lsp.json/.lsp.* in the working directory, lsp.* under .omp/, .claude/ and other project config dirs, project-scoped plugins). Off: only user-level config applies. Project settings cannot set this"
+		"description": "从项目加载语言服务器定义（工作目录的 lsp.json/.lsp.*、.omp/ 下的 lsp.*、.claude/ 等项目配置目录、项目级插件）。关闭：只应用用户级配置。项目设置无法设置此项"
 	},
 	"lsp.requestTimeout": {
 		"label": "请求超时",
-		"description": "Seconds to wait for a language server's diagnostics, hover and other answers when the agent sets no timeout; late post-edit diagnostics wait at least this long. Raise it for servers that are slow on a cold start. The lsp tool's timeout argument can still raise or lower it per call"
+		"description": "代理未设超时时，等待语言服务器诊断、悬停等回答的秒数；编辑后迟到的诊断至少等这么久。冷启动慢的服务器可调大。lsp 工具的 timeout 参数仍可逐次增减"
 	},
 	"lsp.shared": {
 		"label": "共享语言服务器",
