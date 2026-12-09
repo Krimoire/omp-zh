@@ -1,39 +1,39 @@
 {
 	"act.enabled": {
 		"label": "操作（由裁判模型选择点击）",
-		"description": "Enable tab.act/tab.expect in browser use and win.act/win.expect in computer use: the judge model role picks the element an intent names, or checks the screen. Auto enables them when the first usable judge is native"
+		"description": "在浏览器使用中启用 tab.act/tab.expect，在电脑操作中启用 win.act/win.expect：judge 模型角色挑选意图所指的元素，或检查屏幕。首个可用 judge 为原生模型时 Auto 会启用它们"
 	},
 	"advisor.continueSeverity": {
 		"label": "顾问续接严重度",
-		"description": "Minimum severity of an advisor note that wakes the agent after it finished with a final answer. Lower-severity notes stay as a card at the end of the transcript and reach the agent with your next message."
+		"description": "顾问笔记唤醒已给出最终答案的代理所需的最低严重度。较低严重度的笔记留作对话记录末尾的卡片，随你的下一条消息送到代理"
 	},
 	"advisor.enabled": {
 		"label": "启用顾问",
-		"description": "Pair a second model (assigned to the 'advisor' role) that passively reviews each turn and injects notes."
+		"description": "配一个第二模型（分配给 'advisor' 角色），逐轮被动审查并注入笔记"
 	},
 	"advisor.evictStaleResults": {
 		"label": "顾问清除过期结果",
-		"description": "Before each review, replace the advisor's read/grep/glob output from older reviews with a short placeholder. The latest review is kept."
+		"description": "每次审查前，把顾问在更早审查中的 read/grep/glob 输出替换为简短占位。最新一次审查会保留"
 	},
 	"advisor.immuneTurns": {
 		"label": "顾问免疫轮次",
-		"description": "After an advisor concern or blocker interrupts, route further concerns as non-interrupting asides for this many primary turns. Blockers are exempt from the cooldown."
+		"description": "顾问提出 concern 或 blocker 打断后，在这么多主回合内把后续 concern 改为不打断的旁注。Blocker 不受冷却限制"
 	},
 	"advisor.maxNotesPerUpdate": {
 		"label": "顾问每次更新最大笔记数",
-		"description": "Maximum non-blocker advice notes accepted per advisor prompt update (1–32; UI offers 1–5 quick picks). Blockers are exempt."
+		"description": "每次顾问提示词更新接受的非 blocker 建议笔记上限（1–32；UI 提供 1–5 的快捷选项）。Blocker 不受限"
 	},
 	"advisor.reviewInterval": {
 		"label": "顾问审查间隔",
-		"description": "Default advisor cadence when no WATCHDOG.yml roster is present: review every Nth eligible primary update. 1 = every update. Skipped updates are sent with the next scheduled review."
+		"description": "没有 WATCHDOG.yml 名册时的默认顾问节奏：每第 N 次符合条件的主更新审查一次。1 = 每次更新。被跳过的更新随下一次计划审查一起发送"
 	},
 	"advisor.reviewMode": {
 		"label": "顾问审查模式",
-		"description": "Default advisor cadence when no WATCHDOG.yml roster is present. turn reviews every primary turn; agent-end reviews only final yields."
+		"description": "没有 WATCHDOG.yml 名册时的默认顾问节奏。turn 审查每个主回合；agent-end 只审查最终让出"
 	},
 	"advisor.syncBacklog": {
 		"label": "顾问同步积压",
-		"description": "Pause main agent until advisor backlog falls below threshold. Numeric values cap wait at 30 seconds; strict waits for all scheduled reviews without a wall-clock cap. Off disables catch-up delays. Abort, failure, and disposal release waits."
+		"description": "暂停主代理直到顾问积压低于阈值。数值把等待限制在 30 秒内；strict 等待所有计划审查且不设墙钟上限。Off 关闭追赶延迟。中止、失败与释放都会解除等待"
 	},
 	"archive.enabled": {
 		"label": "归档",
@@ -49,7 +49,7 @@
 	},
 	"ask.timeout": {
 		"label": "Ask 超时",
-		"description": "Submit an ask form's current values (your preselected answers) after this many seconds (0 disables). Also bounds cfg:// approval prompts; an unanswered approval denies the write instead of auto-submitting"
+		"description": "这么多秒后提交 ask 表单的当前值（你预选的答案，0 关闭）。同时限制 cfg:// 审批提示；无人应答的审批会拒绝写入，而不是自动提交"
 	},
 	"astEdit.enabled": {
 		"label": "AST 编辑",
@@ -65,19 +65,19 @@
 	},
 	"async.printWake": {
 		"label": "任务结果唤醒 print 模式",
-		"description": "In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs, and slow bash/eval calls are not auto-backgrounded"
+		"description": "在 print 模式（-p、--mode json）下，本次运行的后台任务活跃时，最后一条提示词之后继续运行，并用每个任务的结果在同一会话里开始下一轮；无任务或结果待处理时退出。关闭：print 模式在提示词后退出并取消运行中的任务，慢的 bash/eval 调用也不会自动转后台"
 	},
 	"async.widgets": {
 		"label": "后台任务实时组件",
-		"description": "Draw a live widget for each running background job (charts, bars, status grids derived from its output) in the wait card, the jobs pill and the jobs sheet, and caption long shell commands with one line on what they do. The `widget` model role (default: `smol`) writes one spec and at most one caption per job; updates need no further model calls"
+		"description": "在等待卡片、任务药丸与任务面板里为每个运行中的后台任务绘制实时组件（图表、条形、由其输出派生的状态网格），并为长 shell 命令配一行说明。`widget` 模型角色（默认 `smol`）每个任务写一份规格和至多一行说明；更新无需再调模型"
 	},
 	"auth.unpausedProviders": {
 		"label": "已恢复的提供方",
-		"description": "Turn providers we paused back on: login, token refresh and stored credentials work again. Each pause names the account risk you accept. Project settings cannot set this"
+		"description": "把已暂停的提供方恢复：登录、令牌刷新与已存凭据重新可用。每次暂停都会标明你接受的账号风险。项目设置无法设置此项"
 	},
 	"autoResume": {
 		"label": "自动恢复",
-		"description": "Automatically resume the most recent session in the current directory. If its model cannot be restored and model fallback is disabled, interactive startup warns and starts a new session without the saved history"
+		"description": "自动恢复当前目录最近一次会话。若其模型无法恢复且模型回退已关闭，交互式启动会给出警告并在没有已存历史的情况下开始新会话"
 	},
 	"autocompleteMaxVisible": {
 		"label": "补全条目数",
@@ -85,11 +85,11 @@
 	},
 	"autolearn.autoContinue": {
 		"label": "停止时自动运行采集",
-		"description": "When on, auto-run one private capture turn at stop (uses extra tokens). When off, only standing auto-learn guidance remains."
+		"description": "开启时，停止后自动运行一次私有采集回合（会多用 token）。关闭时只保留常驻的自动学习指引"
 	},
 	"autolearn.enabled": {
 		"label": "自动学习（实验性）",
-		"description": "After the agent stops, nudge it to capture lessons to memory and create/enhance isolated managed skills"
+		"description": "代理停止后，促使它把经验教训写入记忆，并创建/增强隔离的受管技能"
 	},
 	"bash.allowCompoundCommands": {
 		"label": "允许复合命令",
@@ -97,7 +97,7 @@
 	},
 	"bash.allowedEnvVars": {
 		"label": "Bash 允许的环境变量",
-		"description": "Exact environment variable names allowed as leading KEY=VALUE prefixes when matching bash.patterns allow rules (no wildcards). Any value is accepted, so list only benign build/test variables; execution-altering variables (PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER) allow arbitrary command execution."
+		"description": "匹配 bash.patterns 允许规则时，允许作为前置 KEY=VALUE 的精确环境变量名（不支持通配符）。任何值都会被接受，因此只列无害的构建/测试变量；会改变执行的变量（PATH、LD_PRELOAD、BASH_ENV、*_RUNNER、*_WRAPPER）等于允许任意命令执行"
 	},
 	"bash.autoBackground.enabled": {
 		"label": "Bash 自动转后台",
@@ -105,11 +105,11 @@
 	},
 	"bash.direnv": {
 		"label": "direnv 自动加载",
-		"description": "Load project environment variables with the embedded direnv builtin, honoring direnv's allow and deny rules"
+		"description": "用内嵌的 direnv 内置功能加载项目环境变量，遵守 direnv 的允许与拒绝规则"
 	},
 	"bash.direnvLoadTimeoutMs": {
 		"label": "direnv 加载超时（毫秒）",
-		"description": "Max wait for embedded .envrc evaluation (a cold devenv shell can be slow); on timeout the session runs without its exports"
+		"description": "内嵌 .envrc 求值的最大等待时间（冷的 devenv shell 可能很慢）；超时后会话在没有其导出变量的情况下运行"
 	},
 	"bash.enabled": {
 		"label": "Bash",
@@ -117,15 +117,15 @@
 	},
 	"bash.gitGuard": {
 		"label": "Git 守卫",
-		"description": "Refuse git commands that discard or move shared work in a repository's main checkout: stash, reset --hard or to another commit, rebase/merge/pull/cherry-pick/revert (except continuing or aborting an active one), commit --amend, non-dry-run clean, and checkout/switch/restore outside a merge or rebase conflict. In a non-bare linked worktree they run, saving uncommitted changes discarded by reset/checkout/switch/restore first"
+		"description": "拒绝会在仓库主检出中丢弃或移动共享工作的 git 命令：stash、reset --hard 或 reset 到其他提交、rebase/merge/pull/cherry-pick/revert（继续或中止进行中的除外）、commit --amend、非 dry-run 的 clean，以及合并或变基冲突之外的 checkout/switch/restore。在非裸的链接工作树中允许执行，但会先保存被 reset/checkout/switch/restore 丢弃的未提交改动"
 	},
 	"bash.patterns": {
 		"label": "Bash 审批规则",
-		"description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported."
+		"description": "有序的 bash 命令审批规则。每项含 match 与 approval 字段；只支持 '*' 通配符"
 	},
 	"bash.reapBackground": {
 		"label": "回收后台进程",
-		"description": "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)"
+		"description": "代理停止时提醒它 bash 调用遗留的进程（`cmd &`、`nohup`），并在会话结束时杀掉 `&` 启动的那些，除非注册为服务；非交互运行（print、RPC、ACP）下关闭"
 	},
 	"bashInterceptor.enabled": {
 		"label": "Bash 拦截器",
@@ -133,11 +133,11 @@
 	},
 	"binja.installDir": {
 		"label": "Binary Ninja 安装目录",
-		"description": "Directory containing the Binary Ninja core library, or the macOS .app bundle; empty uses $BN_INSTALL_DIR, the lastrun file in the Binary Ninja user folder, then the default install locations"
+		"description": "含 Binary Ninja 核心库的目录，或 macOS .app 包；留空依次使用 $BN_INSTALL_DIR、Binary Ninja 用户目录里的 lastrun 文件，然后默认安装位置"
 	},
 	"binja.python": {
 		"label": "Binary Ninja Python",
-		"description": "Python 3 interpreter that can load the Binary Ninja API from the install's python directory; empty auto-detects"
+		"description": "能从安装目录的 python 目录加载 Binary Ninja API 的 Python 3 解释器；留空自动探测"
 	},
 	"branchSummary.enabled": {
 		"label": "分支摘要",
@@ -145,11 +145,11 @@
 	},
 	"browser.cdpUrl": {
 		"label": "浏览器 CDP 地址",
-		"description": "Default HTTP CDP discovery endpoint (for example http://127.0.0.1:9222) to attach to instead of launching a browser. An explicit app on the tool call takes precedence."
+		"description": "默认的 HTTP CDP 发现端点（例如 http://127.0.0.1:9222），用于附加而不是启动浏览器。工具调用上显式指定的 app 优先"
 	},
 	"browser.cmux": {
 		"label": "cmux 浏览器",
-		"description": "Use cmux WKWebView surfaces for browser automation when a cmux socket is available (not for subagents). Set PI_BROWSER_CMUX=0 or PI_BROWSER_CMUX=1 to override."
+		"description": "有 cmux 套接字时用 cmux WKWebView 表面做浏览器自动化（子代理不用）。设 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 覆盖"
 	},
 	"browser.enabled": {
 		"label": "浏览器",
@@ -157,19 +157,19 @@
 	},
 	"browser.freezeOnTurnEnd": {
 		"label": "Freeze 浏览器 Tabs On Turn End",
-		"description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out."
+		"description": "回合结束时冻结 OMP 拥有的无头 Chromium 标签页，让动画页面在空闲时不再占用 CPU/GPU。WebKit 标签页不冻结：其页面会继续动画，直到关闭或被 browser.idleCloseSec 回收。下次使用时自动解冻；open 时传 persist:true 可让某个标签页豁免"
 	},
 	"browser.headless": {
 		"label": "Headless 浏览器",
-		"description": "Run the browser without a window (disable to show it). omp's WebKit tabs gain or lose their windows at once where the engine ships its viewer (macOS); elsewhere a visible browser is Chromium, launched in the new mode by the next open."
+		"description": "无窗口运行浏览器（关闭则显示）。在引擎自带查看器的地方（macOS），omp 的 WebKit 标签页会立即获得或失去窗口；其他地方的可见浏览器是 Chromium，由下一次 open 以新模式启动"
 	},
 	"browser.idleCloseSec": {
 		"label": "浏览器空闲关闭超时",
-		"description": "Close OMP-owned headless browser tabs and Tern browser picture-in-pictures idle longer than this many seconds (0 = never; session dispose still reaps). Never touches relay/CDP/spawned browsers or other sessions' tabs."
+		"description": "关闭空闲超过这么多秒的 OMP 拥有的无头浏览器标签页与 Tern 浏览器画中画（0 = 从不；会话释放仍会回收）。从不触碰中继/CDP/外部启动的浏览器或其他会话的标签页"
 	},
 	"browser.relay": {
 		"label": "浏览器中继",
-		"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser."
+		"description": "通过 omp 浏览器中继驱动你自己的 Chrome 标签页。安装一次扩展（`omp browser-relay install`）；Chrome 运行时其原生宿主提供中继。优先于浏览器 CDP 地址；设 PI_BROWSER_RELAY=0 或 1 覆盖，PI_BROWSER_RELAY=only 使其成为唯一浏览器（从扩展侧栏启动的会话）。子代理会跳过，除非 open 传 app: \"relay\" 或中继是唯一浏览器"
 	},
 	"browser.relayUrl": {
 		"label": "浏览器中继地址",
@@ -177,23 +177,23 @@
 	},
 	"browser.screenshotDir": {
 		"label": "截图目录",
-		"description": "Directory to save screenshots. If unset, screenshots go to a temp file. Supports ~. Examples: ~/Downloads, ~/Desktop, /sdcard/Download (Android)"
+		"description": "保存截图的目录。未设置时截图写入临时文件。支持 ~。例如：~/Downloads、~/Desktop、/sdcard/Download（Android）"
 	},
 	"browser.tern": {
 		"label": "Tern 浏览器",
-		"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and Browser CDP URL take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override."
+		"description": "在 Tern 面板内，把浏览器标签页作为画中画开在 omp 面板之上（原生 web 视图），而不是 omp 自己的无头浏览器；没有 Tern 窗口可承载时回退到该浏览器。子代理会跳过，除非 open 传 app: \"tern\"。显式 app、中继与浏览器 CDP 地址优先；app \"own\" 让单次 open 豁免。设 PI_BROWSER_TERN=0 或 1 覆盖"
 	},
 	"browser.webkit": {
 		"label": "WebKit 浏览器",
-		"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see Browser WebKit Path). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, Browser CDP URL, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override."
+		"description": "引擎已安装时，在 omp 自己的无头 WebKit 引擎里打开浏览器标签页，而不是受管 Chromium（未安装浏览器时，omp 会在 Chrome for Testing 之前把它下载到 ~/.o2/lib/abkit；见浏览器 WebKit 路径）。在引擎没有查看器的地方以及引擎启动失败的标签页，Chromium 仍会打开可见浏览器；显式 app、中继、浏览器 CDP 地址、Tern 与 cmux 优先；app \"chromium\" 让单次 open 豁免。设 PI_BROWSER_WEBKIT=0 或 1 覆盖"
 	},
 	"browser.webkitPath": {
 		"label": "浏览器 WebKit 路径",
-		"description": "omp's WebKit engine: its host executable, or an ABKit engine directory (which holds it as ABHost; ABHost.exe on Windows). If unset, omp runs the installed engine, ~/.o2/lib/abkit/ABHost (ABHost.exe on Windows). Supports ~. PI_BROWSER_WEBKIT_PATH overrides it."
+		"description": "omp 的 WebKit 引擎：其宿主可执行文件，或 ABKit 引擎目录（其中以 ABHost 存放，Windows 上为 ABHost.exe）。未设置时 omp 运行已安装的引擎 ~/.o2/lib/abkit/ABHost（Windows 上 ABHost.exe）。支持 ~。PI_BROWSER_WEBKIT_PATH 可覆盖"
 	},
 	"btw.inject": {
 		"label": "/btw 引导注入",
-		"description": "When you ask /btw for a steering prompt, it drafts one in <inject> tags, highlighted in the answer; Alt+I (app.btw.inject) sends it to the main session"
+		"description": "当你向 /btw 要一条引导提示时，它会在 <inject> 标签里起草一条并在回答中高亮；Alt+I（app.btw.inject）把它发送到主会话"
 	},
 	"checkpoint.enabled": {
 		"label": "检查点/回退",
@@ -249,7 +249,7 @@
 	},
 	"collab.autoStart": {
 		"label": "自动启动",
-		"description": "Host every interactive session via collab.relayUrl as it starts and publish it to the local registry (omp collab list); rooms rotate on session switch"
+		"description": "每个交互式会话启动时都通过 collab.relayUrl 托管，并发布到本地注册表（omp collab list）；切换会话时房间轮换"
 	},
 	"collab.displayName": {
 		"label": "显示名称",
@@ -261,7 +261,7 @@
 	},
 	"collab.webUrl": {
 		"label": "Web 界面地址",
-		"description": "Browser UI used by /collab links; empty derives from collab.relayUrl; explicit http:// is localhost-only"
+		"description": "/collab 链接使用的浏览器 UI；留空则从 collab.relayUrl 派生；显式 http:// 仅限本机"
 	},
 	"colorBlindMode": {
 		"label": "色盲模式",
@@ -281,11 +281,11 @@
 	},
 	"compaction.asyncEnabled": {
 		"label": "异步压缩",
-		"description": "Speculatively summarize in the background as context nears the compaction threshold, then splice the ready result in when the threshold is crossed"
+		"description": "上下文接近压缩阈值时在后台预生成摘要，越过阈值时把已就绪的结果拼进来"
 	},
 	"compaction.dropUseless": {
 		"label": "省略无变化结果",
-		"description": "Prune tool results flagged contextually useless (no matches, timed-out waits) once consumed (cache-aware)"
+		"description": "消费后修剪被标记为上下文无用（无匹配、等待超时）的工具结果（缓存感知）"
 	},
 	"compaction.enabled": {
 		"label": "自动压缩",
@@ -301,7 +301,7 @@
 	},
 	"compaction.handoffTimeoutSeconds": {
 		"label": "交接超时",
-		"description": "Seconds a handoff document may take to generate before it fails and automatic compaction tries the next method; 0 disables the limit"
+		"description": "交接文档生成失败前可用的秒数，之后自动压缩尝试下一种方法；0 关闭限制"
 	},
 	"compaction.idleEnabled": {
 		"label": "空闲压缩",
@@ -313,15 +313,15 @@
 	},
 	"compaction.idleTimeoutSeconds": {
 		"label": "空闲压缩延迟",
-		"description": "Seconds to wait while idle before compacting; with a 1-hour prompt cache, compaction instead runs just before the cache expires"
+		"description": "空闲多少秒后压缩；在 1 小时提示词缓存下，改为在缓存过期前压缩"
 	},
 	"compaction.methodOrder": {
 		"label": "压缩方法顺序",
-		"description": "Preferred fallback order for automatic context maintenance; unavailable or failed methods advance to the next choice"
+		"description": "自动上下文维护的首选回退顺序；不可用或失败的方法会推进到下一个选择"
 	},
 	"compaction.midTurnEnabled": {
 		"label": "Mid-Turn 压缩",
-		"description": "Check thresholds at safe mid-turn tool-loop boundaries before the next provider request; subagents always check, since their whole assignment is one turn"
+		"description": "在下次提供方请求前的安全轮中工具循环边界检查阈值；子代理总是检查，因为它的整个任务就是一轮"
 	},
 	"compaction.remoteStreamingV2Enabled": {
 		"label": "Remote 压缩 V2",
@@ -345,15 +345,15 @@
 	},
 	"composer.predictionAlternatives": {
 		"label": "预测备选数",
-		"description": "Ask for up to four distinct predictions instead of one, most likely first. The ghost text shows the first one your draft matches; after inserting one, press 󰌒 again to pick another. The same single request returns a few more output tokens"
+		"description": "请求最多四条不同预测而不是一条，最可能的在前。草稿匹配哪条，幽灵文本就显示哪条；插入一条后再按 󰌒 可挑另一条。同一个请求只多返回几个输出 token"
 	},
 	"composer.predictions": {
 		"label": "输入区预测",
-		"description": "After a completed turn, ask the active model to predict your next message and show it as ghost text in the empty composer; 󰌒 or → inserts it without sending. Extra usage: every completed turn sends one more billed request over the whole conversation (counted in /stats)"
+		"description": "回合完成后，请当前模型预测你的下一条消息，并在空输入区以幽灵文本显示；󰌒 或 → 可插入而不发送。额外用量：每个完成的回合都会对整个对话多发一次计费请求（计入 /stats）"
 	},
 	"composer.providerIcon": {
 		"label": "提供方图标",
-		"description": "In the native composer bar, lead the model name with the provider's icon: the one set in the /model hub (`providerIcons` in models.yml), else Tern's logo for it."
+		"description": "在原生输入区栏里，用提供方图标引出模型名：优先 /model 中心设置的那个（models.yml 里的 `providerIcons`），否则用 Tern 的徽标"
 	},
 	"composer.recallClearedDrafts": {
 		"label": "召回已清草稿",
@@ -365,7 +365,7 @@
 	},
 	"composer.tokenRate": {
 		"label": "生成速率",
-		"description": "Show a live generation tok/s readout: on the working row next to the session title, or in the native composer bar right after the thinking level, where the last reading stays between turns. Estimated from streamed deltas and corrected by the provider's billed output count as each message completes."
+		"description": "显示实时生成 tok/s：在工作行会话标题旁，或原生输入区栏里思考等级之后（最后一次读数在轮次之间保留）。由流式增量估算，并在每条消息完成时按提供方计费的输出数校正"
 	},
 	"computer.display": {
 		"label": "电脑操作显示",
@@ -385,15 +385,15 @@
 	},
 	"computer.takeover": {
 		"label": "电脑操作接管",
-		"description": "When window input takes over (the real pointer and keyboard; your Escape stops it) instead of running in the background"
+		"description": "窗口输入接管（真实指针与键盘；按 Esc 停止）而不是在后台运行"
 	},
 	"contextFiles.extra": {
 		"label": "额外上下文文件",
-		"description": "Extra instruction filenames loaded beside AGENTS.md. Use a JSON list of names, not paths, e.g. [\"AGENTS.local.md\"]; [] disables extras. Start a new session to load them."
+		"description": "AGENTS.md 之外额外加载的指令文件名。用名称而非路径的 JSON 列表，例如 [\"AGENTS.local.md\"]；[] 关闭额外项。需新开会话才加载"
 	},
 	"contextPromotion.enabled": {
 		"label": "自动提升上下文",
-		"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by Retry Model Fallback"
+		"description": "上下文溢出时提升到模型的 contextPromotionTarget，而不是压缩。重试回退切换由重试模型回退控制"
 	},
 	"debug.enabled": {
 		"label": "调试",
@@ -405,7 +405,7 @@
 	},
 	"dev.autoqa": {
 		"label": "Auto QA",
-		"description": "Automated tool issue reporting (`report_issue`). On by default; the first report asks for consent, and denying it disables reporting until re-enabled explicitly"
+		"description": "自动报告工具问题（`report_issue`）。默认开启；首次报告会征求同意，拒绝后停用报告，直到显式重新启用"
 	},
 	"dev.autoqaPush.endpoint": {
 		"label": "Auto QA 推送端点",
@@ -413,19 +413,19 @@
 	},
 	"disassembler.backend": {
 		"label": "反汇编器",
-		"description": "Backend for analysis selectors in read and eval's dsm namespace; bare executable reads show metadata only. Auto uses IDA Pro when installed, else Ghidra (downloaded on first analysis); Binary Ninja is used only when selected"
+		"description": "read 与 eval 的 dsm 命名空间里分析选择器的后端；裸可执行文件读取只显示元数据。Auto 在装了 IDA Pro 时用它，否则用 Ghidra（首次分析时下载）；Binary Ninja 仅在选中时使用"
 	},
 	"disassembler.idleCloseSec": {
 		"label": "空闲关闭超时",
-		"description": "Save and close unreferenced databases idle longer than this many seconds (0 = never); retained dsm handles stay open. The exec namespace resets on reopen"
+		"description": "空闲超过这么多秒的未引用数据库会保存并关闭（0 = 从不）；保留的 dsm 句柄仍保持打开。重新打开时 exec 命名空间会重置"
 	},
 	"disassembler.maxOpen": {
 		"label": "最大打开数据库数",
-		"description": "Most databases open at once per project (each is a disasm unit in omp ps, labelled with its backend and binary); opening another evicts an unreferenced idle one. Close retained dsm handles when done"
+		"description": "每个项目同时打开的最大数据库数（每个在 omp ps 里是一个反汇编单元，标注其后端与二进制）；再开一个会驱逐一个未引用的空闲库。用完后关闭保留的 dsm 句柄"
 	},
 	"display.advisorCollapsedLines": {
 		"label": "顾问折叠行数",
-		"description": "Maximum note lines a collapsed advisor card shows below its header (0 keeps the full preview; expand with the tool-output toggle)"
+		"description": "折叠的顾问卡片在标题下显示的最大笔记行数（0 保留完整预览；用工具输出开关展开）"
 	},
 	"display.cacheMissMarker": {
 		"label": "缓存未命中标记",
@@ -433,11 +433,11 @@
 	},
 	"display.collapseCompacted": {
 		"label": "折叠已压缩历史",
-		"description": "Collapse pre-compaction history behind the summary divider on the live transcript; disable to keep the full transcript inline with dividers at each compaction point"
+		"description": "在实时对话记录里把压缩前的历史折叠到摘要分隔线之后；关闭则保留完整对话记录，并在每个压缩点插入分隔线"
 	},
 	"display.pinnedAgents": {
 		"label": "固定的代理",
-		"description": "Pinned live-agent jump list above the editor (off hides it; collapsed shows a few rows with an expander; full lists all)"
+		"description": "编辑器上方固定的实时代理跳转列表（off 隐藏；collapsed 显示几行加展开器；full 全部列出）"
 	},
 	"display.shellVisualization": {
 		"label": "Shell 可视化",
@@ -457,7 +457,7 @@
 	},
 	"display.smoothStreaming": {
 		"label": "平滑流式",
-		"description": "Reveal assistant text and streamed tool input smoothly while chunks arrive (Tern types assistant text out itself)"
+		"description": "分块到达时平滑呈现助手文本与流式工具输入（Tern 会自己逐字打出助手文本）"
 	},
 	"display.subagentLivePreview": {
 		"label": "子代理实时预览",
