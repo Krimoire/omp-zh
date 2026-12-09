@@ -75,10 +75,6 @@
 		"label": "已恢复的提供方",
 		"description": "把已暂停的提供方恢复：登录、令牌刷新与已存凭据重新可用。每次暂停都会标明你接受的账号风险。项目设置无法设置此项"
 	},
-	"autoResume": {
-		"label": "自动恢复",
-		"description": "自动恢复当前目录最近一次会话。若其模型无法恢复且模型回退已关闭，交互式启动会给出警告并在没有已存历史的情况下开始新会话"
-	},
 	"autocompleteMaxVisible": {
 		"label": "补全条目数",
 		"description": "补全下拉框最大可见条目数（3-20）"
@@ -90,6 +86,10 @@
 	"autolearn.enabled": {
 		"label": "自动学习（实验性）",
 		"description": "代理停止后，促使它把经验教训写入记忆，并创建/增强隔离的受管技能"
+	},
+	"autoResume": {
+		"label": "自动恢复",
+		"description": "自动恢复当前目录最近一次会话。若其模型无法恢复且模型回退已关闭，交互式启动会给出警告并在没有已存历史的情况下开始新会话"
 	},
 	"bash.allowCompoundCommands": {
 		"label": "允许复合命令",
