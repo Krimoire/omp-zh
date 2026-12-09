@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 import { loadCatalog } from "./i18n/catalog";
 import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
 import { Diagnostics, formatDiagnostics } from "./diagnostics";
-import { formatDoctor, loadSnapshot, runDoctor, type DoctorReport } from "./doctor";
+import { formatDoctor, loadSnapshot, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
 import { ChromePatch, createCompletionFactory, type ChromeStats, type UiLike } from "./patches/chrome";
 import { CommandsPatch, type CommandsStats } from "./patches/commands";
 import { SettingsPatch, type SettingsStats } from "./patches/settings";
@@ -64,6 +64,7 @@ interface Runtime {
 	faces: Record<FaceName, FaceState>;
 	completionInstalled: WeakSet<object>;
 	lastDoctor?: DoctorReport;
+	upstream: UpstreamLists;
 	announced: boolean;
 	host: { registry: boolean; settingsDefs: boolean; slashCommands: boolean; agentDir: boolean };
 }
@@ -87,6 +88,8 @@ const runtime: Runtime = {
 		catalog: { ok: false, error: "未加载" },
 	},
 	completionInstalled: new WeakSet(),
+	lastDoctor: undefined,
+	upstream: { settingIds: [], uiSettingIds: [], groups: [], tabs: [], commandNames: [], subNames: [] },
 	announced: false,
 	host: { registry: false, settingsDefs: false, slashCommands: false, agentDir: false },
 };
@@ -115,11 +118,24 @@ function hostAgentDir(): string | undefined {
 	}
 }
 
+/** 读取上游清单（供 doctor 与 status 比对）。 */
+function refreshUpstream(): void {
+	const settings = SettingsPatch.upstream();
+	runtime.upstream = {
+		settingIds: settings.settingIds,
+		uiSettingIds: SettingsPatch.upstreamUiIds(),
+		groups: settings.groups,
+		tabs: settings.tabs,
+		commandNames: CommandsPatch.upstream().names,
+		subNames: CommandsPatch.upstream().subNames,
+	};
+}
+
 /** 启动自检：四个静态 import 的宿主入口是否可用。 */
 function checkHost(): void {
 	runtime.host = {
 		registry: runtime.settings.available,
-		settingsDefs: SettingsPatch.upstream().groups.length > 0,
+		settingsDefs: runtime.upstream.groups.length > 0,
 		slashCommands: runtime.commands.available,
 		agentDir: hostAgentDir() !== undefined,
 	};
@@ -278,7 +294,7 @@ function statusText(): string {
 }
 
 function doctorText(): string {
-	const report = runDoctor(runtime.catalog, runtime.diagnostics);
+	const report = runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
 	runtime.lastDoctor = report;
 	const stats = runtime.translator.stats;
 	const lines = [
@@ -425,6 +441,7 @@ export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.config = readConfig(runtime.configFile);
 
 	// 加载期只注册与纯对象改写：不调用任何 session 运行时动作。
+	refreshUpstream();
 	checkHost();
 	refreshCatalog();
 	loadSnapshot(runtime.diagnostics);
@@ -435,6 +452,7 @@ export default function ompZh(pi: ExtensionApiLike): void {
 	pi.registerCommand("zhcn", { description: "中文界面开关（/zh-cn 的简写）", handler: handleCommand });
 
 	pi.on("session_start", (_event, ctx) => {
+		refreshUpstream();
 		checkHost();
 		loadSnapshot(runtime.diagnostics);
 		installChrome(ctx);
@@ -445,7 +463,7 @@ export default function ompZh(pi: ExtensionApiLike): void {
 		if (runtime.config.enabled && scopeIncludes(runtime.config, "commands") && !runtime.commands.applied) {
 			applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
 		}
-		runDoctor(runtime.catalog, runtime.diagnostics);
+		runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
 		if (runtime.announced) return;
 		runtime.announced = true;
 		const stats = runtime.translator.stats;

@@ -13,8 +13,6 @@ import { join } from "node:path";
 import type { Diagnostics } from "./diagnostics";
 import type { Catalog } from "./i18n/engine";
 import { PACKAGE_ROOT } from "./i18n/catalog";
-import { CommandsPatch } from "./patches/commands";
-import { SettingsPatch } from "./patches/settings";
 
 export interface CountCheck {
 	label: string;
@@ -51,7 +49,23 @@ export interface SnapshotCounts {
 	groupNames: Set<string>;
 }
 
-const SNAPSHOT_PATH = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+export const SNAPSHOT_PATH = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+
+/** 上游清单；由 index.ts 从宿主模块取出后传入，doctor 本身不依赖宿主包（便于测试）。 */
+export interface UpstreamLists {
+	/** 全部设置项 id。 */
+	settingIds: string[];
+	/** 带 ui.label 或 ui.description 的设置项 id（与快照口径一致）。 */
+	uiSettingIds: string[];
+	/** TAB_GROUPS 里的分组标题（去重）。 */
+	groups: string[];
+	/** SETTING_TABS 顺序。 */
+	tabs: string[];
+	/** 命令名。 */
+	commandNames: string[];
+	/** "name:sub" 形式的子命令键。 */
+	subNames: string[];
+}
 
 interface SnapshotShape {
 	settings?: Array<{ id?: unknown }>;
@@ -62,19 +76,19 @@ interface SnapshotShape {
 let cachedSnapshot: SnapshotCounts | undefined;
 
 /** 读快照；缺失或损坏时返回 undefined 并给出原因。 */
-export function loadSnapshot(diagnostics?: Diagnostics): { counts?: SnapshotCounts; error?: string } {
+export function loadSnapshot(diagnostics?: Diagnostics, path = SNAPSHOT_PATH): { counts?: SnapshotCounts; error?: string } {
 	if (cachedSnapshot) return { counts: cachedSnapshot };
-	if (!existsSync(SNAPSHOT_PATH)) {
-		const error = `快照不存在：${SNAPSHOT_PATH}`;
-		diagnostics?.error({ area: "doctor", field: "snapshot", key: SNAPSHOT_PATH, reason: error });
+	if (!existsSync(path)) {
+		const error = `快照不存在：${path}`;
+		diagnostics?.error({ area: "doctor", field: "snapshot", key: path, reason: error });
 		return { error };
 	}
 	let parsed: SnapshotShape;
 	try {
-		parsed = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8")) as SnapshotShape;
+		parsed = JSON.parse(readFileSync(path, "utf8")) as SnapshotShape;
 	} catch (error) {
 		const reason = `快照解析失败：${error instanceof Error ? error.message : String(error)}`;
-		diagnostics?.error({ area: "doctor", field: "snapshot", key: SNAPSHOT_PATH, reason });
+		diagnostics?.error({ area: "doctor", field: "snapshot", key: path, reason });
 		return { error: reason };
 	}
 
@@ -132,16 +146,13 @@ function diff(actual: Iterable<string>, expected: ReadonlySet<string>): string[]
 	return out.sort();
 }
 
-export function runDoctor(catalog: Catalog, diagnostics: Diagnostics): DoctorReport {
-	const upstreamSettings = SettingsPatch.upstream();
-	const upstreamCommands = CommandsPatch.upstream();
-	const uiSettingIds = SettingsPatch.upstreamUiIds();
+export function runDoctor(catalog: Catalog, diagnostics: Diagnostics, upstream: UpstreamLists): DoctorReport {
 	const actual = {
-		settings: uiSettingIds.length,
-		commands: upstreamCommands.names.length,
-		subcommands: upstreamCommands.subNames.length,
-		groups: upstreamSettings.groups.length,
-		tabs: upstreamSettings.tabs.length,
+		settings: upstream.uiSettingIds.length,
+		commands: upstream.commandNames.length,
+		subcommands: upstream.subNames.length,
+		groups: upstream.groups.length,
+		tabs: upstream.tabs.length,
 	};
 
 	const { counts, error } = loadSnapshot(diagnostics);
@@ -165,21 +176,23 @@ export function runDoctor(catalog: Catalog, diagnostics: Diagnostics): DoctorRep
 		}
 	};
 
-	compare("settings.ui 条目", counts?.settings, uiSettingIds.length, diff(uiSettingIds, counts?.settingIds ?? new Set()));
-	compare("BUILTIN_SLASH_COMMANDS_INTERNAL 命令", counts?.commands, actual.commands, diff(upstreamCommands.names, counts?.commandKeys ?? new Set()));
+	compare("settings.ui 条目", counts?.settings, actual.settings, diff(upstream.uiSettingIds, counts?.settingIds ?? new Set()));
 	compare(
-		"子命令",
-		counts?.subcommands,
-		actual.subcommands,
-		diff(upstreamCommands.subNames, counts?.commandKeys ?? new Set()),
+		"BUILTIN_SLASH_COMMANDS_INTERNAL 命令",
+		counts?.commands,
+		actual.commands,
+		diff(upstream.commandNames, counts?.commandKeys ?? new Set()),
 	);
-	compare("TAB_GROUPS 分组", counts?.groups, actual.groups, diff(upstreamSettings.groups, counts?.groupNames ?? new Set()));
+	compare("子命令", counts?.subcommands, actual.subcommands, diff(upstream.subNames, counts?.commandKeys ?? new Set()));
+	compare("TAB_GROUPS 分组", counts?.groups, actual.groups, diff(upstream.groups, counts?.groupNames ?? new Set()));
 	compare("SETTING_TABS 标签页", counts?.tabs, actual.tabs, []);
 
 	// 孤儿词条：词表里有、上游清单里没有。
-	const settingOrphans = Object.keys(catalog.settings).filter(id => !counts?.settingIds.has(id) && !uiSettingIds.includes(id));
+	const liveSettingIds = new Set([...upstream.settingIds, ...upstream.uiSettingIds]);
+	const settingOrphans = Object.keys(catalog.settings).filter(id => !counts?.settingIds.has(id) && !liveSettingIds.has(id));
 	const commandOrphans = Object.keys(catalog.commands).filter(key => !counts?.commandKeys.has(key));
-	const groupOrphans = Object.keys(catalog.groups).filter(name => !counts?.groupNames.has(name) && !upstreamSettings.groups.includes(name));
+	const liveGroups = new Set(upstream.groups);
+	const groupOrphans = Object.keys(catalog.groups).filter(name => !counts?.groupNames.has(name) && !liveGroups.has(name));
 	if (settingOrphans.length > 0) orphans.push({ area: "settings", keys: settingOrphans });
 	if (commandOrphans.length > 0) orphans.push({ area: "commands", keys: commandOrphans });
 	if (groupOrphans.length > 0) orphans.push({ area: "groups", keys: groupOrphans });

@@ -9,6 +9,8 @@
  *
  * 每处改写都保存属性描述符快照；失败时记录具体 key + 字段 + 原因，不静默跳过。
  */
+// 根包的副作用会注册全部设置项；不先加载它，registry.all() 会返回空数组。
+import "@oh-my-pi/pi-coding-agent";
 import * as defsMod from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import * as registryMod from "@oh-my-pi/pi-coding-agent/config/registry";
 import type { Diagnostics } from "../diagnostics";
