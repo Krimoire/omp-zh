@@ -1,0 +1,471 @@
+/**
+ * omp-zh —— oh-my-pi 19.4.9 简体中文汉化扩展。
+ *
+ * 覆盖：
+ *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
+ *  - 斜杠命令：命令与子命令说明、动态说明（commands 面）
+ *  - 补全提示：description / nativeDetail / hint / state
+ *  - 界面文案：本扩展经手的 ctx.ui 文案（chrome 面）
+ *
+ * 不翻译：命令名、配置键名、代码标识符、文件路径、产品专名、模型输出、工具原始输出、助手正文、
+ * 枚举 value 与 ui.tab/ui.condition。
+ *
+ * 开关：/zh-cn [status|on|off|toggle|scope|reload|capture|doctor|help]
+ *
+ * 诊断：所有失败都写 pi.logger.error、进内存列表、在 status 摘要、在 doctor 全量；
+ * 不允许空 catch 静默。
+ */
+import * as root from "@oh-my-pi/pi-coding-agent";
+import { dirname, join } from "node:path";
+import { loadCatalog } from "./i18n/catalog";
+import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
+import { Diagnostics, formatDiagnostics } from "./diagnostics";
+import { formatDoctor, loadSnapshot, runDoctor, type DoctorReport } from "./doctor";
+import { ChromePatch, createCompletionFactory, type ChromeStats, type UiLike } from "./patches/chrome";
+import { CommandsPatch, type CommandsStats } from "./patches/commands";
+import { SettingsPatch, type SettingsStats } from "./patches/settings";
+import { configPath, DEFAULT_CONFIG, parseScope, parseToggle, readConfig, scopeIncludes, writeConfig, type ZhConfig } from "./state";
+
+interface ExtensionContextLike {
+	ui?: UiLike;
+	mode?: string;
+	hasUI?: boolean;
+}
+
+interface LoggerLike {
+	error?: (message: string, ...args: unknown[]) => unknown;
+	warn?: (message: string, ...args: unknown[]) => unknown;
+}
+
+interface ExtensionApiLike {
+	logger?: LoggerLike;
+	registerCommand(name: string, spec: { description?: string; handler: (args: string, ctx: ExtensionContextLike) => unknown }): void;
+	on(event: string, handler: (event: unknown, ctx: ExtensionContextLike) => unknown): void;
+}
+
+type FaceName = "settings" | "commands" | "chrome" | "completion" | "catalog";
+
+interface FaceState {
+	ok: boolean;
+	error?: string;
+}
+
+interface Runtime {
+	translator: Translator;
+	catalog: Catalog;
+	files: number;
+	config: ZhConfig;
+	configFile: string;
+	missingLog: string;
+	settings: SettingsPatch;
+	commands: CommandsPatch;
+	chrome: ChromePatch;
+	diagnostics: Diagnostics;
+	faces: Record<FaceName, FaceState>;
+	completionInstalled: WeakSet<object>;
+	lastDoctor?: DoctorReport;
+	announced: boolean;
+	host: { registry: boolean; settingsDefs: boolean; slashCommands: boolean; agentDir: boolean };
+}
+
+const runtime: Runtime = {
+	translator: new Translator(),
+	catalog: emptyCatalog(),
+	files: 0,
+	config: { ...DEFAULT_CONFIG },
+	configFile: "",
+	missingLog: "",
+	settings: new SettingsPatch(),
+	commands: new CommandsPatch(),
+	chrome: new ChromePatch(),
+	diagnostics: new Diagnostics(),
+	faces: {
+		settings: { ok: false, error: "未应用" },
+		commands: { ok: false, error: "未应用" },
+		chrome: { ok: false, error: "未安装" },
+		completion: { ok: false, error: "未注册" },
+		catalog: { ok: false, error: "未加载" },
+	},
+	completionInstalled: new WeakSet(),
+	announced: false,
+	host: { registry: false, settingsDefs: false, slashCommands: false, agentDir: false },
+};
+
+/** `addAutocompleteProvider` 在 print/RPC 里是空实现，必须探测，不能只看 typeof。 */
+function isNoopFunction(fn: unknown): boolean {
+	if (typeof fn !== "function") return true;
+	const source = Function.prototype.toString.call(fn).replace(/\s+/g, "");
+	return /^(?:function(?:[A-Za-z_$][\w$]*)?\([^)]*\)|\([^)]*\)=>|[A-Za-z_$][\w$]*=>)\{\}$/.test(source);
+}
+
+function hostAgentDir(): string | undefined {
+	const get = (root as { getAgentDir?: unknown }).getAgentDir;
+	if (typeof get !== "function") return undefined;
+	try {
+		const value = (get as () => unknown)();
+		return typeof value === "string" && value.length > 0 ? value : undefined;
+	} catch (error) {
+		runtime.diagnostics.error({
+			area: "host",
+			symbol: "@oh-my-pi/pi-coding-agent",
+			field: "getAgentDir()",
+			reason: `调用抛错：${error instanceof Error ? error.message : String(error)}`,
+		});
+		return undefined;
+	}
+}
+
+/** 启动自检：四个静态 import 的宿主入口是否可用。 */
+function checkHost(): void {
+	runtime.host = {
+		registry: runtime.settings.available,
+		settingsDefs: SettingsPatch.upstream().groups.length > 0,
+		slashCommands: runtime.commands.available,
+		agentDir: hostAgentDir() !== undefined,
+	};
+	const entries: Array<[keyof Runtime["host"], string, string]> = [
+		["registry", "config/registry", "all() 不可用"],
+		["settingsDefs", "config/settings-defs", "TAB_GROUPS 为空或不可读"],
+		["slashCommands", "slash-commands/builtin-registry", "BUILTIN_SLASH_COMMANDS_INTERNAL 为空或不可读"],
+		["agentDir", "@oh-my-pi/pi-coding-agent", "getAgentDir() 不可用"],
+	];
+	for (const [key, symbol, reason] of entries) {
+		if (runtime.host[key]) continue;
+		runtime.diagnostics.error({ area: "host", symbol, reason });
+	}
+}
+
+function refreshCatalog(): void {
+	runtime.diagnostics.clear("catalog");
+	const loaded = loadCatalog();
+	runtime.catalog = loaded.catalog;
+	runtime.files = loaded.files.length;
+	runtime.translator.replace(loaded.catalog);
+	for (const issue of loaded.issues) {
+		runtime.diagnostics.error({
+			area: "catalog",
+			key: issue.line === undefined ? issue.file : `${issue.file}:${issue.line}`,
+			reason: issue.reason,
+		});
+	}
+	runtime.faces.catalog = loaded.issues.length === 0 ? { ok: true } : { ok: false, error: `${loaded.issues.length} 个词表问题` };
+}
+
+function revertFaces(): void {
+	try {
+		runtime.settings.revert(runtime.diagnostics);
+	} catch (error) {
+		runtime.diagnostics.error({ area: "settings", field: "revert", reason: error instanceof Error ? error.message : String(error) });
+	}
+	try {
+		runtime.commands.revert(runtime.diagnostics);
+	} catch (error) {
+		runtime.diagnostics.error({ area: "commands", field: "revert", reason: error instanceof Error ? error.message : String(error) });
+	}
+	try {
+		runtime.chrome.revert();
+	} catch (error) {
+		runtime.diagnostics.error({ area: "chrome", field: "revert", reason: error instanceof Error ? error.message : String(error) });
+	}
+	runtime.faces.settings = { ok: false, error: "未应用" };
+	runtime.faces.commands = { ok: false, error: "未应用" };
+	runtime.faces.chrome = { ok: false, error: "未安装" };
+}
+
+/** 应用一个注入面；异常只让该面降级，但必须记录具体原因。 */
+function applyFace(name: "settings" | "commands", fn: () => void): void {
+	runtime.diagnostics.clear(name);
+	try {
+		fn();
+		const failed = name === "settings" ? runtime.settings.stats.failed : runtime.commands.stats.failed;
+		runtime.faces[name] = failed.length === 0 ? { ok: true } : { ok: false, error: `${failed.length} 处改写失败` };
+	} catch (error) {
+		runtime.faces[name] = { ok: false, error: error instanceof Error ? error.message : String(error) };
+	}
+}
+
+function applyAll(): void {
+	revertFaces();
+	if (scopeIncludes(runtime.config, "settings")) applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
+	if (scopeIncludes(runtime.config, "commands")) applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
+}
+
+function installChrome(ctx: ExtensionContextLike | undefined): void {
+	runtime.diagnostics.clear("chrome");
+	try {
+		const stats: ChromeStats = runtime.chrome.install(
+			ctx?.ui,
+			runtime.translator,
+			{
+				isActive: () => scopeIncludes(runtime.config, "chrome"),
+				capture: () => runtime.config.capture,
+				logFile: runtime.missingLog || undefined,
+			},
+			runtime.diagnostics,
+		);
+		runtime.faces.chrome = stats.active ? { ok: true } : { ok: false, error: "ctx.ui 没有可包装的方法" };
+	} catch (error) {
+		runtime.faces.chrome = { ok: false, error: error instanceof Error ? error.message : String(error) };
+		runtime.diagnostics.error({ area: "chrome", field: "install", reason: runtime.faces.chrome.error! });
+	}
+}
+
+function installCompletion(ctx: ExtensionContextLike | undefined): void {
+	runtime.diagnostics.clear("completion");
+	const ui = ctx?.ui;
+	const add = ui?.addAutocompleteProvider;
+	if (!ui || typeof add !== "function" || isNoopFunction(add)) {
+		runtime.faces.completion = { ok: false, error: "当前模式不支持补全 provider" };
+		return;
+	}
+	if (runtime.completionInstalled.has(ui)) {
+		runtime.faces.completion = { ok: true };
+		return;
+	}
+	try {
+		add.call(ui, createCompletionFactory(runtime.translator, () => scopeIncludes(runtime.config, "commands")));
+		runtime.completionInstalled.add(ui);
+		runtime.faces.completion = { ok: true };
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		runtime.faces.completion = { ok: false, error: reason };
+		runtime.diagnostics.error({ area: "completion", symbol: "ctx.ui.addAutocompleteProvider", reason });
+	}
+}
+
+const SCOPE_LABEL: Record<string, string> = {
+	all: "全部",
+	settings: "仅设置面板",
+	commands: "仅命令与补全",
+	chrome: "仅界面文案",
+};
+
+function faceLine(name: string, state: FaceState, detail: string): string {
+	return state.ok ? `${name}：${detail}` : `${name}：降级（${state.error ?? "未知原因"}）`;
+}
+
+function settingsDetail(): string {
+	const s: SettingsStats = runtime.settings.stats;
+	return `条目 ${s.settings}，选项 ${s.options}，分组 ${s.groups}/${s.groupTitles}，失败 ${s.failed.length}`;
+}
+
+function commandsDetail(): string {
+	const s: CommandsStats = runtime.commands.stats;
+	return `命令 ${s.commands}，子命令 ${s.subcommands}，动态 ${s.dynamic}，失败 ${s.failed.length}`;
+}
+
+function chromeDetail(): string {
+	const s = runtime.chrome.stats;
+	return `已接管 ${s.wrapped} 个方法，已译 ${s.translated} 条，缺词 ${s.captured} 条`;
+}
+
+function statusText(): string {
+	const config = runtime.config;
+	const stats = runtime.translator.stats;
+	return [
+		`中文界面：${config.enabled ? "已启用" : "已关闭"}`,
+		`范围：${SCOPE_LABEL[config.scope] ?? config.scope}`,
+		`缺词收集：${config.capture ? `开启（${runtime.missingLog}）` : "关闭"}`,
+		`配置文件：${runtime.configFile}`,
+		`词表：${runtime.files} 个文件，${stats.total} 条（设置项 ${stats.settings} / 选项 ${stats.options} / 分组 ${stats.groups} / 命令 ${stats.commands} / 界面文案 ${stats.exact + stats.prefix + stats.regex + stats.span}）`,
+		faceLine("设置面板", runtime.faces.settings, settingsDetail()),
+		faceLine("斜杠命令", runtime.faces.commands, commandsDetail()),
+		faceLine("补全说明", runtime.faces.completion, "已注册"),
+		faceLine("界面文案", runtime.faces.chrome, chromeDetail()),
+		"标签页名/导语：不支持（上游无注入面）",
+		runtime.diagnostics.summary(),
+	].join("\n");
+}
+
+function doctorText(): string {
+	const report = runDoctor(runtime.catalog, runtime.diagnostics);
+	runtime.lastDoctor = report;
+	const stats = runtime.translator.stats;
+	const lines = [
+		"【宿主入口】",
+		`  ${runtime.host.registry ? "✓" : "✗"} config/registry all()`,
+		`  ${runtime.host.settingsDefs ? "✓" : "✗"} config/settings-defs TAB_GROUPS`,
+		`  ${runtime.host.slashCommands ? "✓" : "✗"} slash-commands/builtin-registry`,
+		`  ${runtime.host.agentDir ? "✓" : "✗"} @oh-my-pi/pi-coding-agent getAgentDir()`,
+		"【注入面】",
+		`  settings: applied=${runtime.settings.applied} rewritten=${runtime.settings.stats.settings + runtime.settings.stats.options + runtime.settings.stats.groups + runtime.settings.stats.groupTitles} skipped=${runtime.settings.stats.skipped} failed=${runtime.settings.stats.failed.length}`,
+		...runtime.settings.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
+		`  commands: applied=${runtime.commands.applied} rewritten=${runtime.commands.stats.commands + runtime.commands.stats.subcommands} skipped=${runtime.commands.stats.skipped} failed=${runtime.commands.stats.failed.length}`,
+		...runtime.commands.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
+		`  chrome: active=${runtime.chrome.active} wrapped=${runtime.chrome.stats.wrapped}`,
+		`  completion: ok=${runtime.faces.completion.ok}`,
+		`  catalog: files=${runtime.files} entries=${stats.total}`,
+		formatDoctor(report),
+		"【诊断】",
+		runtime.diagnostics.items.length === 0 ? "  无" : formatDiagnostics(runtime.diagnostics.items, 40),
+	];
+	return lines.join("\n");
+}
+
+const HELP = [
+	"用法：/zh-cn [子命令]",
+	"  status              查看状态与各面统计（默认）",
+	"  doctor              全量自检：宿主入口、各面改写明细、孤儿/缺失词条、诊断",
+	"  on | enable         启用中文界面",
+	"  off | disable       关闭并还原为英文",
+	"  toggle              切换开关",
+	"  scope <范围>        all | settings | commands | chrome",
+	"  reload              重新读取词表（先还原再应用）",
+	"  capture [on|off]    收集未翻译的界面文案（无参切换）",
+	"  help                显示本帮助",
+].join("\n");
+
+function persistConfig(): string {
+	return writeConfig(runtime.configFile, runtime.config) ? "" : "（配置未能写入磁盘，仅本次会话生效）";
+}
+
+async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<void> {
+	const raw = (args ?? "").trim();
+	const [action = "status", ...rest] = raw.split(/\s+/);
+	const verb = action.toLowerCase();
+	let message: string;
+	let level: "info" | "warning" | "error" = "info";
+
+	switch (verb) {
+		case "on":
+		case "enable":
+			runtime.config.enabled = true;
+			applyAll();
+			installChrome(ctx);
+			installCompletion(ctx);
+			message = `中文界面已启用。\n${statusText()}`;
+			if (runtime.diagnostics.errors > 0) level = "warning";
+			message += persistConfig();
+			break;
+		case "off":
+		case "disable":
+			runtime.config.enabled = false;
+			revertFaces();
+			message = "已恢复 omp 原始英文界面（设置项、命令说明、界面文案均已还原）。";
+			message += persistConfig();
+			break;
+		case "toggle":
+			runtime.config.enabled = !runtime.config.enabled;
+			if (runtime.config.enabled) {
+				applyAll();
+				installChrome(ctx);
+				installCompletion(ctx);
+				message = `中文界面已启用。\n${statusText()}`;
+				if (runtime.diagnostics.errors > 0) level = "warning";
+			} else {
+				revertFaces();
+				message = "已恢复 omp 原始英文界面。";
+			}
+			message += persistConfig();
+			break;
+		case "scope": {
+			const scope = parseScope(rest[0]);
+			if (!scope) {
+				level = "error";
+				message = "范围只能是 all / settings / commands / chrome。";
+				break;
+			}
+			runtime.config.scope = scope;
+			applyAll();
+			installChrome(ctx);
+			installCompletion(ctx);
+			message = `汉化范围已设为：${SCOPE_LABEL[scope]}。设置面板需重新打开 /settings 才生效。`;
+			message += persistConfig();
+			break;
+		}
+		case "reload":
+			refreshCatalog();
+			applyAll();
+			installChrome(ctx);
+			installCompletion(ctx);
+			message = `词表已重新加载。\n${statusText()}`;
+			if (runtime.faces.catalog.ok === false) level = "error";
+			break;
+		case "capture":
+			runtime.config.capture = parseToggle(rest[0], runtime.config.capture);
+			message = runtime.config.capture
+				? `缺词收集已开启，未翻译的界面文案会写入 ${runtime.missingLog}。`
+				: "缺词收集已关闭。";
+			message += persistConfig();
+			break;
+		case "doctor":
+			message = doctorText();
+			if (runtime.diagnostics.errors > 0) level = "error";
+			break;
+		case "status":
+			message = statusText();
+			if (runtime.diagnostics.errors > 0) level = "warning";
+			break;
+		case "help":
+			message = HELP;
+			break;
+		default:
+			level = "warning";
+			message = `未知子命令：${action}\n${HELP}`;
+			break;
+	}
+
+	try {
+		ctx?.ui?.requestRender?.();
+	} catch (error) {
+		runtime.diagnostics.warning({
+			area: "chrome",
+			symbol: "ctx.ui.requestRender",
+			reason: `重绘失败：${error instanceof Error ? error.message : String(error)}`,
+		});
+	}
+	ctx?.ui?.notify?.(message, level);
+}
+
+export default function ompZh(pi: ExtensionApiLike): void {
+	runtime.diagnostics.setLogger(pi.logger);
+	const agentDir = hostAgentDir();
+	runtime.configFile = configPath(agentDir);
+	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
+	runtime.config = readConfig(runtime.configFile);
+
+	// 加载期只注册与纯对象改写：不调用任何 session 运行时动作。
+	checkHost();
+	refreshCatalog();
+	loadSnapshot(runtime.diagnostics);
+	if (runtime.config.enabled) applyAll();
+
+	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";
+	pi.registerCommand("zh-cn", { description, handler: handleCommand });
+	pi.registerCommand("zhcn", { description: "中文界面开关（/zh-cn 的简写）", handler: handleCommand });
+
+	pi.on("session_start", (_event, ctx) => {
+		checkHost();
+		loadSnapshot(runtime.diagnostics);
+		installChrome(ctx);
+		installCompletion(ctx);
+		if (runtime.config.enabled && scopeIncludes(runtime.config, "settings") && !runtime.settings.applied) {
+			applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
+		}
+		if (runtime.config.enabled && scopeIncludes(runtime.config, "commands") && !runtime.commands.applied) {
+			applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
+		}
+		runDoctor(runtime.catalog, runtime.diagnostics);
+		if (runtime.announced) return;
+		runtime.announced = true;
+		const stats = runtime.translator.stats;
+		const text = runtime.config.enabled
+			? `omp-zh：中文界面已启用（词表 ${stats.total} 条）。输入 /zh-cn help 查看用法。`
+			: "omp-zh：当前为英文界面。输入 /zh-cn on 启用中文。";
+		ctx?.ui?.notify?.(text, runtime.config.enabled ? "info" : "warning");
+		if (runtime.diagnostics.errors > 0) {
+			ctx?.ui?.notify(
+				`omp-zh 自检发现 ${runtime.diagnostics.errors} 个错误：\n${formatDiagnostics(
+					runtime.diagnostics.items.filter(item => item.level === "error"),
+					5,
+				)}\n输入 /zh-cn doctor 查看全量。`,
+				"error",
+			);
+		}
+	});
+
+	pi.on("session_shutdown", () => {
+		// 进程可能被复用：保留补丁，只清渲染缓存。
+		runtime.translator.replace(runtime.catalog);
+	});
+}

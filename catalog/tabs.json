@@ -1,0 +1,54 @@
+{
+	"pages": [
+		{
+			"id": "appearance",
+			"label": "Appearance",
+			"lead": "Theme, composer, status line and how the transcript renders."
+		},
+		{
+			"id": "model",
+			"label": "Model",
+			"lead": "Thinking, sampling, the system prompt, retries and the helper models."
+		},
+		{
+			"id": "interaction",
+			"label": "Interaction",
+			"lead": "Input, approvals, notifications, speech and what happens at startup."
+		},
+		{
+			"id": "context",
+			"label": "Context",
+			"lead": "What the model sees, and when and how the conversation compacts."
+		},
+		{
+			"id": "memory",
+			"label": "Memory",
+			"lead": "What omp remembers across sessions and where it keeps it."
+		},
+		{
+			"id": "files",
+			"label": "Files",
+			"lead": "How files are read, summarized and edited, and the language servers."
+		},
+		{
+			"id": "shell",
+			"label": "Shell",
+			"lead": "The bash tool and the eval runtimes."
+		},
+		{
+			"id": "tools",
+			"label": "Tools",
+			"lead": "Which tools the model has, their limits and the external integrations."
+		},
+		{
+			"id": "tasks",
+			"label": "Tasks",
+			"lead": "Modes, subagents, isolation and custom commands."
+		},
+		{
+			"id": "providers",
+			"label": "Providers",
+			"lead": "Services, provider protocols, timeouts and privacy."
+		}
+	]
+}

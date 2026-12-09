@@ -271,20 +271,29 @@ export interface PropertySnapshot {
 	descriptor: PropertyDescriptor | undefined;
 }
 
+export type PatchOutcome = { ok: true; snapshot: PropertySnapshot } | { ok: false; reason: string };
+
 export function snapshotProperty(target: object, key: string): PropertySnapshot {
 	return { target: target as Record<string, unknown>, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
 }
 
-/** 改写一个属性，返回快照；不可写、不可配置或对象不可扩展时返回 undefined。 */
-export function patchProperty(target: object, key: string, value: unknown): PropertySnapshot | undefined {
-	if (!target || typeof target !== "object") return undefined;
+/**
+ * 改写一个属性。失败时返回具体原因（不可写 / 不可配置 / 对象不可扩展 / defineProperty 抛错），
+ * 调用方必须把原因记进诊断，不得静默跳过。
+ */
+export function patchProperty(target: object, key: string, value: unknown): PatchOutcome {
+	if (!target || typeof target !== "object") return { ok: false, reason: "目标不是对象" };
 	const snapshot = snapshotProperty(target, key);
 	const descriptor = snapshot.descriptor;
 	if (descriptor) {
-		if (!descriptor.configurable && !("value" in descriptor)) return undefined;
-		if (!descriptor.configurable && "value" in descriptor && !descriptor.writable) return undefined;
+		if (!descriptor.configurable && !("value" in descriptor)) {
+			return { ok: false, reason: "属性是不可配置的 getter（configurable: false）" };
+		}
+		if (!descriptor.configurable && "value" in descriptor && !descriptor.writable) {
+			return { ok: false, reason: "属性不可写且不可配置（writable: false, configurable: false）" };
+		}
 	} else if (!Object.isExtensible(target)) {
-		return undefined;
+		return { ok: false, reason: "对象不可扩展（Object.isExtensible = false）" };
 	}
 	try {
 		Object.defineProperty(target, key, {
@@ -293,18 +302,19 @@ export function patchProperty(target: object, key: string, value: unknown): Prop
 			enumerable: descriptor?.enumerable ?? true,
 			writable: descriptor ? ("value" in descriptor ? descriptor.writable : true) : true,
 		});
-		return snapshot;
-	} catch {
-		return undefined;
+		return { ok: true, snapshot };
+	} catch (error) {
+		return { ok: false, reason: `defineProperty 抛错：${error instanceof Error ? error.message : String(error)}` };
 	}
 }
 
-/** 按快照原样还原（值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。 */
-export function restoreProperty(snapshot: PropertySnapshot): void {
+/** 按快照原样还原（值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。失败返回原因。 */
+export function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 	try {
 		if (snapshot.descriptor) Object.defineProperty(snapshot.target, snapshot.key, snapshot.descriptor);
 		else delete snapshot.target[snapshot.key];
-	} catch {
-		// 还原失败（对象被下游冻结等）时留给 /zh-cn status 报告。
+		return undefined;
+	} catch (error) {
+		return `还原失败：${error instanceof Error ? error.message : String(error)}`;
 	}
 }

@@ -40,12 +40,35 @@ const BY_FILE: Record<string, "settings" | "options" | "groups" | "commands"> = 
 	commands: "commands",
 };
 
-function readJson(path: string): Json | undefined {
+interface ReadResult {
+	data?: Json;
+	error?: string;
+	/** 出错时的 1-based 行号（能从 JSON 报错里定位时）。 */
+	line?: number;
+}
+
+/** JSON.parse 的报错形如 `... at position 123 (line 4 column 5)`；取出 line。 */
+function lineFromMessage(message: string): number | undefined {
+	const match = /line (\d+)/.exec(message);
+	return match ? Number(match[1]) : undefined;
+}
+
+function readJson(path: string): ReadResult {
+	let text: string;
 	try {
-		const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
-		return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Json) : undefined;
-	} catch {
-		return undefined;
+		text = readFileSync(path, "utf8");
+	} catch (error) {
+		return { error: `读取失败：${error instanceof Error ? error.message : String(error)}` };
+	}
+	try {
+		const parsed: unknown = JSON.parse(text);
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+			return { error: `顶层必须是 JSON 对象，实际是 ${Array.isArray(parsed) ? "数组" : typeof parsed}` };
+		}
+		return { data: parsed as Json };
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		return { error: `JSON 解析失败：${message}`, line: lineFromMessage(message) };
 	}
 }
 
@@ -53,12 +76,15 @@ function isPlainObject(value: unknown): value is Json {
 	return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-function pairs(input: unknown, file: string, field: string, warn: (msg: string) => void): Array<[string, string]> {
-	if (!Array.isArray(input)) return [];
+function pairs(input: unknown, file: string, field: string, report: (issue: CatalogIssue) => void): Array<[string, string]> {
+	if (!Array.isArray(input)) {
+		report({ file, reason: `${field} 必须是数组，实际是 ${typeof input}` });
+		return [];
+	}
 	const out: Array<[string, string]> = [];
 	for (const pair of input) {
 		if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "string" || typeof pair[1] !== "string") {
-			warn(`[omp-zh] ${file}: ${field} 条目格式错误，已跳过：${JSON.stringify(pair)}`);
+			report({ file, reason: `${field} 条目必须是 [英文, 中文] 两个字符串，已跳过：${JSON.stringify(pair)}` });
 			continue;
 		}
 		out.push([pair[0], pair[1]]);
@@ -66,75 +92,98 @@ function pairs(input: unknown, file: string, field: string, warn: (msg: string) 
 	return out;
 }
 
-function addSetting(catalog: Catalog, id: string, entry: unknown): void {
-	if (!isPlainObject(entry)) return;
+function addSetting(catalog: Catalog, id: string, entry: unknown, file: string, report: (issue: CatalogIssue) => void): void {
+	if (!isPlainObject(entry)) {
+		report({ file, reason: `设置项 ${id} 的值必须是对象，实际是 ${Array.isArray(entry) ? "数组" : typeof entry}` });
+		return;
+	}
 	const target = catalog.settings[id] ?? {};
 	if (typeof entry.label === "string" && entry.label.length > 0) target.label = entry.label;
 	if (typeof entry.description === "string" && entry.description.length > 0) target.description = entry.description;
 	catalog.settings[id] = target;
 }
 
-function addStrings(catalog: Catalog, section: "exact" | "options" | "groups" | "commands", entries: Json): void {
+function addStrings(
+	catalog: Catalog,
+	section: "exact" | "options" | "groups" | "commands",
+	entries: Json,
+	file: string,
+	report: (issue: CatalogIssue) => void,
+): void {
 	for (const [en, zh] of Object.entries(entries)) {
-		if (typeof zh === "string" && zh.length > 0) catalog[section][en] = zh;
+		if (typeof zh !== "string" || zh.length === 0) {
+			report({ file, reason: `${section} 的 ${JSON.stringify(en)} 必须是中文字符串，实际是 ${typeof zh}` });
+			continue;
+		}
+		catalog[section][en] = zh;
 	}
 }
 
-function absorb(catalog: Catalog, file: string, data: Json, shard: string, warn: (msg: string) => void): void {
+function absorb(catalog: Catalog, file: string, data: Json, shard: string, report: (issue: CatalogIssue) => void): void {
 	const direct = BY_FILE[shard];
+	// 有同名分片时一律按直挂解析：命令名可能恰好叫 `settings`/`groups`，不能被当成 section 键。
 	for (const [key, value] of Object.entries(data)) {
-		if (SECTIONS[key]) {
+		if (!direct && SECTIONS[key]) {
 			if (key === "prefix" || key === "regex" || key === "span") {
-				catalog[key].push(...pairs(value, file, key, warn));
+				catalog[key].push(...pairs(value, file, key, report));
 				continue;
 			}
 			if (!isPlainObject(value)) continue;
 			if (key === "settings") {
-				for (const [id, entry] of Object.entries(value)) addSetting(catalog, id, entry);
+				for (const [id, entry] of Object.entries(value)) addSetting(catalog, id, entry, file, report);
 			} else if (key === "exact" || key === "options" || key === "groups" || key === "commands") {
-				addStrings(catalog, key, value);
+				addStrings(catalog, key, value, file, report);
 			}
 			continue;
 		}
 		// 直挂写法：按分片类型解释。
 		if (!direct) continue;
-		if (direct === "settings") addSetting(catalog, key, value);
+		if (direct === "settings") addSetting(catalog, key, value, file, report);
 		else if (typeof value === "string" && value.length > 0) catalog[direct][key] = value;
 	}
+}
+
+export interface CatalogIssue {
+	file: string;
+	line?: number;
+	reason: string;
 }
 
 export interface LoadedCatalog {
 	catalog: Catalog;
 	files: string[];
-	/** 加载过程中被跳过的坏文件/坏条目说明。 */
-	warnings: string[];
+	/** 加载失败或降级的文件/条目；调用方必须作为 error 上报，不得忽略。 */
+	issues: CatalogIssue[];
 }
 
-export function loadCatalog(dir = CATALOG_DIR, warn: (msg: string) => void = console.warn): LoadedCatalog {
+export function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 	const catalog = emptyCatalog();
-	const warnings: string[] = [];
+	const issues: CatalogIssue[] = [];
 	const files: string[] = [];
-	const report = (msg: string) => {
-		warnings.push(msg);
-		warn(msg);
-	};
+	const report = (issue: CatalogIssue) => issues.push(issue);
 
+	if (!existsSync(dir)) {
+		report({ file: dir, reason: "词表目录不存在" });
+		return { catalog, files, issues };
+	}
 	let names: string[] = [];
 	try {
-		names = existsSync(dir) ? readdirSync(dir).filter(name => name.endsWith(".json")).sort() : [];
-	} catch {
-		names = [];
+		names = readdirSync(dir).filter(name => name.endsWith(".json")).sort();
+	} catch (error) {
+		report({ file: dir, reason: `目录读取失败：${error instanceof Error ? error.message : String(error)}` });
+		return { catalog, files, issues };
 	}
+	if (names.length === 0) report({ file: dir, reason: "词表目录里没有任何 *.json" });
 
 	for (const name of names) {
 		const path = join(dir, name);
-		const data = readJson(path);
-		if (!data) {
-			report(`[omp-zh] ${name}：无法解析，已跳过`);
+		const result = readJson(path);
+		if (!result.data) {
+			report({ file: path, line: result.line, reason: result.error ?? "未知解析错误" });
 			continue;
 		}
-		absorb(catalog, name, data, name.slice(0, -".json".length), report);
+		absorb(catalog, path, result.data, name.slice(0, -".json".length), report);
 		files.push(path);
 	}
-	return { catalog, files, warnings };
+	return { catalog, files, issues };
 }

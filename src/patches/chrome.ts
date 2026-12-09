@@ -10,6 +10,7 @@
  * 助手正文、工具原始输出、模型输出不在本面范围：它们不经过这些入口。
  */
 import { appendFileSync } from "node:fs";
+import type { Diagnostics } from "../diagnostics";
 import { type Translator, stripAnsi } from "../i18n/engine";
 
 export interface UiLike {
@@ -122,6 +123,7 @@ export class ChromePatch {
 	#stats: ChromeStats = { active: false, wrapped: 0, translated: 0, captured: 0 };
 	#translator: Translator | undefined;
 	#options: ChromeOptions | undefined;
+	#diagnostics: Diagnostics | undefined;
 	#seen = new Set<string>();
 
 	get stats(): ChromeStats {
@@ -133,10 +135,14 @@ export class ChromePatch {
 	}
 
 	/** 在 session_start 拿到 ctx.ui 后调用；每个 ui 实例只包一次。 */
-	install(ui: UiLike | undefined, translator: Translator, options: ChromeOptions): ChromeStats {
-		if (!ui || typeof ui !== "object") return this.stats;
+	install(ui: UiLike | undefined, translator: Translator, options: ChromeOptions, diagnostics: Diagnostics): ChromeStats {
+		if (!ui || typeof ui !== "object") {
+			diagnostics.error({ area: "chrome", symbol: "ctx.ui", reason: "当前模式没有 ctx.ui，界面文案面不可用" });
+			return this.stats;
+		}
 		this.#translator = translator;
 		this.#options = options;
+		this.#diagnostics = diagnostics;
 		if (this.#ui === ui) return this.stats;
 		this.revert();
 		this.#ui = ui;
@@ -163,6 +169,14 @@ export class ChromePatch {
 			ui[key] = wrapper as UiLike[typeof key];
 			this.#stats.wrapped++;
 		}
+		if (this.#stats.wrapped === 0) {
+			diagnostics.error({
+				area: "chrome",
+				symbol: "ctx.ui",
+				field: "notify/confirm/select/input",
+				reason: "ctx.ui 上没有任何可包装的方法，界面文案面不可用",
+			});
+		}
 		this.#stats.active = this.#stats.wrapped > 0;
 		return this.stats;
 	}
@@ -184,8 +198,13 @@ export class ChromePatch {
 		this.#stats.captured++;
 		try {
 			appendFileSync(options.logFile, `${JSON.stringify({ at: new Date().toISOString(), text: plain })}\n`, "utf8");
-		} catch {
-			// 写日志失败不影响使用。
+		} catch (error) {
+			this.#diagnostics?.error({
+				area: "chrome",
+				field: "capture",
+				key: options.logFile,
+				reason: `缺词日志写入失败：${error instanceof Error ? error.message : String(error)}`,
+			});
 		}
 		return text;
 	}

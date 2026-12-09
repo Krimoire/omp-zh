@@ -9,7 +9,7 @@ function tempDir(): string {
 	return mkdtempSync(join(tmpdir(), "omp-zh-test-"));
 }
 
-const silent = () => {};
+
 
 describe("loadCatalog", () => {
 	test("合并全部 *.json 分片", () => {
@@ -23,7 +23,7 @@ describe("loadCatalog", () => {
 			JSON.stringify({ exact: { Hello: "你好" }, prefix: [["Done", "完成"]], regex: [["^(\\d+)$", "$1 个"]], span: [["Job", "任务"]] }),
 		);
 		writeFileSync(join(dir, "README.txt"), "ignored");
-		const { catalog, files } = loadCatalog(dir, silent);
+		const { catalog, files, issues } = loadCatalog(dir);
 		expect(files.length).toBe(5);
 		expect(catalog.settings.a).toEqual({ label: "甲" });
 		expect(catalog.settings.b).toEqual({ description: "乙" });
@@ -34,6 +34,7 @@ describe("loadCatalog", () => {
 		expect(catalog.prefix).toEqual([["Done", "完成"]]);
 		expect(catalog.regex).toEqual([["^(\\d+)$", "$1 个"]]);
 		expect(catalog.span).toEqual([["Job", "任务"]]);
+		expect(issues).toEqual([]);
 	});
 
 	test("新增分片无需改代码，同名条目按文件名顺序覆盖、同 id 设置项按字段合并", () => {
@@ -41,25 +42,29 @@ describe("loadCatalog", () => {
 		writeFileSync(join(dir, "commands.json"), JSON.stringify({ model: "旧" }));
 		writeFileSync(join(dir, "zz-extra.json"), JSON.stringify({ commands: { model: "新" }, settings: { "s.x": { label: "名" } } }));
 		writeFileSync(join(dir, "zz-broken.json"), "{ not json");
-		const warnings: string[] = [];
-		const { catalog } = loadCatalog(dir, msg => warnings.push(msg));
+		const { catalog, issues } = loadCatalog(dir);
 		expect(catalog.commands.model).toBe("新");
 		expect(catalog.settings["s.x"]).toEqual({ label: "名" });
-		expect(warnings.length).toBe(1);
+		expect(issues.length).toBe(1);
+		expect(issues[0].file).toContain("zz-broken.json");
+		expect(issues[0].reason).toContain("JSON 解析失败");
 	});
 
 	test("坏分片与坏条目不影响其余部分", () => {
 		const dir = tempDir();
-		writeFileSync(join(dir, "ui.json"), JSON.stringify({ prefix: [["only-one"], 5], exact: { Ok: "好" } }));
-		const { catalog } = loadCatalog(dir, silent);
+		writeFileSync(join(dir, "ui.json"), JSON.stringify({ prefix: [["only-one"], 5], exact: { Ok: "好", Bad: 7 } }));
+		const { catalog, issues } = loadCatalog(dir);
 		expect(catalog.prefix).toEqual([]);
 		expect(catalog.exact.Ok).toBe("好");
+		expect(catalog.exact).not.toHaveProperty("Bad");
+		expect(issues.length).toBe(3);
 	});
 
 	test("目录不存在时返回空词表", () => {
-		const { catalog, files } = loadCatalog(join(tempDir(), "missing"), silent);
+		const { catalog, files, issues } = loadCatalog(join(tempDir(), "missing"));
 		expect(files).toEqual([]);
 		expect(catalog.settings).toEqual({});
+		expect(issues[0].reason).toContain("目录不存在");
 	});
 });
 
