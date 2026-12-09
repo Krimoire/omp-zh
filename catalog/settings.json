@@ -201,51 +201,51 @@
 	},
 	"claudeResets.autoRedeem5h": {
 		"label": "Claude 自动兑换已存重置（5 小时）",
-		"description": "Spend Claude Cedar or Juniper resets on 5-hour-only blocks and on expiring grants whose fullest covered limit is 5h. unset asks before spending and never spends without a prompt; yes spends without asking; no never spends."
+		"description": "把 Claude Cedar 或 Juniper 重置用在仅 5 小时受限的阻塞，以及覆盖上限最宽为 5h 的即将过期配额上。未设置：消费前询问，且绝不在无提示时消费；yes：不问直接消费；no：从不消费"
 	},
 	"claudeResets.autoRedeemFable": {
 		"label": "Claude 自动兑换 Fable 重置",
-		"description": "Spend Claude Fable launch resets, which restore Fable weekly usage plus the 5h window. Only this setting governs them. unset asks before spending and never spends without a prompt; yes spends without asking; no never spends."
+		"description": "消费 Claude Fable 启动重置，它会恢复 Fable 每周用量加 5h 窗口。只有本设置项管辖它们。未设置：消费前询问，且绝不在无提示时消费；yes：不问直接消费；no：从不消费"
 	},
 	"claudeResets.autoRedeemWeekly": {
 		"label": "Claude 自动兑换已存重置（每周）",
-		"description": "Spend Claude Cedar resets on weekly or model-scoped blocks and on expiring grants whose fullest covered limit is weekly. unset asks before spending and never spends without a prompt; yes spends without asking; no never spends."
+		"description": "把 Claude Cedar 重置用在每周或模型级阻塞，以及覆盖上限最宽为每周的即将过期配额上。未设置：消费前询问，且绝不在无提示时消费；yes：不问直接消费；no：从不消费"
 	},
 	"claudeResets.keepCredits": {
 		"label": "Claude 自动兑换预留",
-		"description": "Keep at least this many Claude resets banked (0 allows the last eligible reset to be spent automatically). The reserve applies to early salvage, but not to eligible resets expiring within 5 minutes."
+		"description": "至少保留这么多 Claude 重置不花（0 允许自动花掉最后一个可用重置）。预留适用于提前挽救，但不适用于 5 分钟内到期的可用重置"
 	},
 	"claudeResets.minBlockedMinutes": {
 		"label": "Claude 自动兑换最短阻塞",
-		"description": "Only auto-redeem when the natural unblock — the latest reset among the exhausted covered windows — is at least this many minutes away. A 5-hour-only reset is never used for a weekly or model-scoped block."
+		"description": "只有当自然解除（已耗尽窗口中最晚的一次重置）至少还有这么多分钟时才自动兑换。仅 5 小时的重置绝不用于每周或模型级阻塞"
 	},
 	"claudeResets.salvageHorizonHours": {
 		"label": "Claude 重置挽救窗口",
-		"description": "With auto-redeem enabled, use a server-selected Cedar reset within this many hours of expiry when its covered windows have meaningful usage. 0 disables early salvage; eligible Cedar or Juniper resets expiring within 5 minutes are still attempted regardless of usage or reserve. Provider limit requirements still apply."
+		"description": "启用自动兑换后，在其覆盖窗口有实际用量的前提下，于到期前这么多小时内使用服务器选定的 Cedar 重置。0 关闭提前挽救；5 分钟内到期的可用 Cedar 或 Juniper 重置仍会尝试，与用量或预留无关。提供方限额要求仍然适用"
 	},
 	"codexResets.autoRedeem5h": {
 		"label": "Codex 自动兑换已存重置（5 小时）",
-		"description": "Spend saved Codex resets on 5-hour-only blocks and on expiring credits whose fullest chat window is 5h. unset asks before spending and never spends without a prompt; yes spends without asking; no never spends."
+		"description": "把已存 Codex 重置用在仅 5 小时受限的阻塞，以及最宽聊天窗口为 5h 的即将过期配额上。未设置：消费前询问，且绝不在无提示时消费；yes：不问直接消费；no：从不消费"
 	},
 	"codexResets.autoRedeemWeekly": {
 		"label": "Codex 自动兑换已存重置（每周）",
-		"description": "Spend saved Codex resets on weekly blocks and on expiring credits whose fullest chat window is weekly. A block known only from a short 429 wait needs both Codex windows. unset asks before spending and never spends without a prompt; yes spends without asking; no never spends."
+		"description": "把已存 Codex 重置用在每周阻塞，以及最宽聊天窗口为每周的即将过期配额上。仅凭一次短暂 429 等待判断的阻塞需要两个 Codex 窗口都耗尽。未设置：消费前询问，且绝不在无提示时消费；yes：不问直接消费；no：从不消费"
 	},
 	"codexResets.expirySalvage": {
 		"label": "Codex 重置过期挽救",
-		"description": "Spend saved Codex resets that are about to expire, even when no chat window is exhausted (a full reset forfeits any remaining weekly headroom and restarts the window). Off: auto-redeem only restores an exhausted, blocked account, and expiring credits are left to lapse, including the 5-minute last chance."
+		"description": "花掉即将过期的已存 Codex 重置，即使没有聊天窗口耗尽（完整重置会放弃剩余每周余量并重启窗口）。关闭：自动兑换只恢复已耗尽、被阻塞的账号，即将过期的配额任其失效，包括最后 5 分钟的机会"
 	},
 	"codexResets.keepCredits": {
 		"label": "Codex 自动兑换预留",
-		"description": "Never auto-spend below this many saved resets (0 = the last credit may be spent automatically). Credits about to expire are exempt — a reserved credit that expires preserves nothing."
+		"description": "绝不把已存重置花到低于这个数量（0 = 最后一个也可以自动花）。即将过期的配额不受限——保留的配额过期了什么也留不下"
 	},
 	"codexResets.minBlockedMinutes": {
 		"label": "Codex 自动兑换最短阻塞",
-		"description": "Only auto-redeem when the natural unblock — the latest reset among the exhausted 5h/weekly windows — is at least this many minutes away (don't spend a scarce credit to save a short wait). Raise it (e.g. 360) to ignore 5h-only blocks."
+		"description": "只有当自然解除（已耗尽的 5h/每周窗口中最晚的一次重置）至少还有这么多分钟时才自动兑换（别为省一小段等待花掉稀缺配额）。调大它（例如 360）可忽略仅 5 小时的阻塞"
 	},
 	"codexResets.salvageHorizonHours": {
 		"label": "Codex 重置挽救窗口",
-		"description": "With auto-redeem enabled, spend a saved Codex reset within this many hours of expiry when either chat window has meaningful usage. 0 disables early salvage; credits expiring within 5 minutes are still attempted regardless of usage."
+		"description": "启用自动兑换后，在任一聊天窗口有实际用量的前提下，于到期前这么多小时内花掉已存 Codex 重置。0 关闭提前挽救；5 分钟内到期的配额仍会尝试，与用量无关"
 	},
 	"collab.autoStart": {
 		"label": "自动启动",
@@ -889,15 +889,15 @@
 	},
 	"lsp.shared": {
 		"label": "共享语言服务器",
-		"description": "Start language servers through the per-project daemon broker. Each connection gets its own server. While another omp instance in the project is running, a released server stays warm and the next connection reuses it instead of cold-starting (falls back to private servers when unavailable)"
+		"description": "通过按项目的守护进程 broker 启动语言服务器。每个连接得到自己的服务器。项目里还有其他 omp 实例运行时，已释放的服务器保持热态，下一个连接复用它而不是冷启动（不可用时回退到私有服务器）"
 	},
 	"lsp.workspaceDiagnostics": {
 		"label": "工作区诊断",
-		"description": "Let lsp diagnostics with file \"*\" run the project's checkers (cargo check, npx tsc --noEmit, go build, pyright), which execute project-controlled code and config. Project settings cannot set this"
+		"description": "允许 file 为 \"*\" 的 lsp 诊断运行项目检查器（cargo check、npx tsc --noEmit、go build、pyright），它们会执行项目控制的代码与配置。项目设置无法设置此项"
 	},
 	"magicKeywords.chillax": {
 		"label": "Chillax 关键词",
-		"description": "Let standalone chillax drop thinking to the model's lowest effort (models with per-message effort, even mid-turn) and append its hidden notice"
+		"description": "允许单独的 chillax 把思考降到模型的最低强度（支持逐消息强度的模型，甚至轮中）并追加其隐藏提示"
 	},
 	"magicKeywords.enabled": {
 		"label": "魔法关键词",
@@ -925,7 +925,7 @@
 	},
 	"mcp.builtinTransforms": {
 		"label": "MCP 内置转换",
-		"description": "Skip recognized MCP servers that omp's own tools replace (Codex's node_repl while eval runs JavaScript)"
+		"description": "跳过已被 omp 自有工具取代的已知 MCP 服务器（eval 运行 JavaScript 时的 Codex node_repl）"
 	},
 	"mcp.enableProjectConfig": {
 		"label": "MCP 项目配置",
@@ -933,7 +933,7 @@
 	},
 	"mcp.evalNamespaces": {
 		"label": "MCP Eval 命名空间",
-		"description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands"
+		"description": "把每个 MCP 服务器暴露为 eval 全局（github.create_issue(...)），而不是顶层工具或工具命令"
 	},
 	"mcp.idleStopMinutes": {
 		"label": "MCP 空闲停止",
@@ -953,7 +953,7 @@
 	},
 	"mcp.shared": {
 		"label": "共享 MCP 服务器",
-		"description": "Run MCP servers through the daemon so every omp instance shares one process per server and a cached tool catalog. Servers that hold a session keep one process per instance (falls back to private servers when unavailable)"
+		"description": "通过守护进程运行 MCP 服务器，使每个 omp 实例共享每个服务器的一个进程与缓存工具目录。持有会话的服务器每个实例仍保留一个进程（不可用时回退到私有服务器）"
 	},
 	"mcp.startupTimeoutMs": {
 		"label": "MCP 启动窗口",
@@ -981,7 +981,7 @@
 	},
 	"mnemopi.dbPath": {
 		"label": "Mnemopi 数据库路径",
-		"description": "Optional SQLite DB path; a leading ~ is the home directory. Defaults to the agent memories directory."
+		"description": "可选的 SQLite 数据库路径；开头的 ~ 表示主目录。默认在代理记忆目录下"
 	},
 	"mnemopi.embeddingApiKey": {
 		"label": "Mnemopi 向量 API 密钥",
@@ -993,23 +993,23 @@
 	},
 	"mnemopi.embeddingInputType": {
 		"label": "Mnemopi 向量输入类型",
-		"description": "Send input_type (query for recall, passage for stored memories) with embedding API requests; NVIDIA NIM asymmetric embedders require it"
+		"description": "在向量 API 请求里发送 input_type（召回用 query，已存记忆用 passage）；NVIDIA NIM 非对称嵌入器需要它"
 	},
 	"mnemopi.embeddingModel": {
 		"label": "Mnemopi 向量模型",
-		"description": "Advanced: explicit embedding model id that overrides the variant. Leave empty to use mnemopi.embeddingVariant."
+		"description": "高级：显式指定覆盖变体的向量模型 id。留空则使用 mnemopi.embeddingVariant"
 	},
 	"mnemopi.embeddingQueryPrefix": {
 		"label": "Mnemopi 向量查询前缀",
-		"description": "Text prepended to recall queries before embedding, for instruction-tuned embedders (Qwen3-Embedding, E5); stored memories are embedded unchanged"
+		"description": "向量化前加在召回查询前的文本，用于指令微调的嵌入器（Qwen3-Embedding、E5）；已存记忆原样向量化"
 	},
 	"mnemopi.embeddingVariant": {
 		"label": "向量变体",
-		"description": "Local embedding model family. en = stronger English model; multilingual = cross-language model. Changing this rebuilds existing memory embeddings on next start."
+		"description": "本地向量模型族。en = 更强的英文模型；multilingual = 跨语言模型。更改会在下次启动时重建已有记忆的向量"
 	},
 	"mnemopi.enhancedRecall": {
 		"label": "Mnemopi 增强召回",
-		"description": "Cache recall results for repeated and similar queries with identical options; any memory write clears it"
+		"description": "为重复与相似的查询（选项相同）缓存召回结果；任何记忆写入都会清除它"
 	},
 	"mnemopi.llmApiKey": {
 		"label": "Mnemopi LLM API 密钥",
@@ -1021,7 +1021,7 @@
 	},
 	"mnemopi.llmMode": {
 		"label": "Mnemopi LLM 模式",
-		"description": "Use no LLM, an online model (the MEMORY role from /models, else TINY, else @smol), or a remote OpenAI-compatible endpoint"
+		"description": "不用 LLM、使用在线模型（/models 里的 MEMORY 角色，否则 TINY，再否则 @smol），或远程 OpenAI 兼容端点"
 	},
 	"mnemopi.llmModel": {
 		"label": "Mnemopi LLM 模式l",
@@ -1033,19 +1033,19 @@
 	},
 	"mnemopi.polyphonicRecall": {
 		"label": "Mnemopi 多路召回",
-		"description": "Fuse recall with graph, fact, vector and temporal voices so linked memories surface without a keyword match"
+		"description": "把召回与图、事实、向量和时间四路声音融合，让关联记忆即使没有关键词匹配也能浮现"
 	},
 	"mnemopi.proactiveLinking": {
 		"label": "Mnemopi 主动关联",
-		"description": "Ingest new memories into the episodic graph as they are stored, linking them to related entities and memories"
+		"description": "新记忆入库时即进入情节图，与相关实体和记忆建立关联"
 	},
 	"mnemopi.recallRelevance": {
 		"label": "Mnemopi 召回相关度",
-		"description": "Ask the judge model role whether each automatically recalled memory is relevant to the task before injecting it"
+		"description": "注入前请 judge 模型角色判断每条自动召回的记忆是否与任务相关"
 	},
 	"mnemopi.scoping": {
 		"label": "Mnemopi 作用域",
-		"description": "global = one shared bank; per-project = isolated bank per cwd; per-project-tagged = project-local writes plus global recall visibility"
+		"description": "global = 一个共享记忆库；per-project = 每个 cwd 独立记忆库；per-project-tagged = 写入项目本地，但召回可见全局"
 	},
 	"model.loopGuard.checkAssistantContent": {
 		"label": "循环守卫扫描正文",
@@ -1057,7 +1057,7 @@
 	},
 	"model.loopGuard.toolCallReminder": {
 		"label": "循环守卫工具调用提醒",
-		"description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)"
+		"description": "Gemini 推理流连续输出大量计划标题却不调用工具时，截断推理并继续，提醒它发起工具调用（需循环守卫）"
 	},
 	"model.toolCallLoopGuard.enabled": {
 		"label": "Tool-Call 循环守卫",
@@ -1065,7 +1065,7 @@
 	},
 	"model.toolCallLoopGuard.exemptTools": {
 		"label": "工具调用循环豁免工具",
-		"description": "Tool names, including tools run as commands through bash (for example mcp__peers_wait), that may repeat consecutively without triggering the cross-turn loop guard"
+		"description": "允许连续重复而不触发跨轮循环守卫的工具名，包括通过 bash 以命令形式运行的工具（例如 mcp__peers_wait）"
 	},
 	"model.toolCallLoopGuard.threshold": {
 		"label": "工具调用循环阈值",
@@ -1081,15 +1081,15 @@
 	},
 	"out.enabled": {
 		"label": "Out",
-		"description": "Let the agent reply mid-task by writing to out://, shown like a response without ending its turn. Unset: on in the interactive TUI, off in print, RPC, and ACP"
+		"description": "允许代理在任务中途通过写 out:// 回复，像响应一样显示但不结束回合。未设置：交互式 TUI 开启，print、RPC、ACP 关闭"
 	},
 	"ovnfs.path": {
 		"label": "ovnfs 二进制",
-		"description": "ovnfs executable; unset looks for `ovnfs` on PATH. When it is found, ovnfs checkouts (copy-on-write views of a folder, ready in about a second at any size) serve every separate copy: the system prompt tells agents to open checkouts instead of git worktrees or copies, and with `isolation.backend` on auto, isolated subagents (when allowed) run in checkouts instead of native clones and `/wt` moves the session into a checkout instead of a linked worktree"
+		"description": "ovnfs 可执行文件；未设置则在 PATH 上找 `ovnfs`。找到后，ovnfs 检出（文件夹的写时复制视图，任意大小约一秒就绪）服务于每一份独立副本：系统提示词让代理打开检出而不是 git 工作树或副本；且当 `isolation.backend` 为 auto 时，隔离子代理（在允许时）在检出中运行而不是原生克隆，`/wt` 会把会话移入检出而不是链接工作树"
 	},
 	"paste.largeMenuThreshold": {
 		"label": "大段粘贴菜单",
-		"description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip)."
+		"description": "粘贴达到这么多行时，提供菜单选择：包进代码块、包进 XML 标签，或存成文件。0 关闭菜单（大段粘贴仍会折叠成芯片）"
 	},
 	"personality": {
 		"label": "人格",
@@ -1101,7 +1101,7 @@
 	},
 	"plan.autosaveDir": {
 		"label": "自动保存目录",
-		"description": "Directory for autosaved plans. Supports ~, absolute, and cwd-relative paths. Empty uses <project>/.omp/plans/."
+		"description": "自动保存计划的目录。支持 ~、绝对路径与相对 cwd 的路径。留空用 <project>/.omp/plans/"
 	},
 	"plan.defaultOnStartup": {
 		"label": "启动时进入计划模式",
@@ -1113,7 +1113,7 @@
 	},
 	"power.sleepPrevention": {
 		"label": "防休眠",
-		"description": "Prevent the system sleeping while the agent is running a turn; an idle session, including one waiting on background jobs, does not hold it. Each level is cumulative — it adds the flags of all lower levels."
+		"description": "代理运行回合时阻止系统睡眠；空闲会话（包括等待后台任务的）不占用。每一级是累积的——会加上所有更低级别的标志"
 	},
 	"presencePenalty": {
 		"label": "存在惩罚",
@@ -1121,27 +1121,27 @@
 	},
 	"prewalk.auto": {
 		"label": "自动预走",
-		"description": "Ask the native judge resolved through the 'judge' role whether each new top-level user task front-loads its hard reasoning. Needs a native judge; without one nothing is classified. Independent of Enable Prewalk."
+		"description": "请经 'judge' 角色解析的原生 judge 判断每个新的顶层用户任务是否前置了困难推理。需要原生 judge；没有则不做分类。与启用预走相互独立"
 	},
 	"prewalk.autoTarget": {
 		"label": "自动预走目标",
-		"description": "Model or role (default '@smol') auto-prewalk hands off to at the first edit/write. '@initial' (Escalate only) hands back to the model and thinking level the task started on."
+		"description": "自动预走在第一次编辑/写入时交接到的模型或角色（默认 '@smol'）。'@initial'（仅 Escalate）交回任务开始时的模型与思考等级"
 	},
 	"prewalk.enabled": {
 		"label": "启用预走",
-		"description": "Start on the active model, then switch to a fast/cheap model (default the 'smol' role) at the first edit/write after the plan nudge's todo list exists — the strong model plans, commits the todos, and starts the implementation before handing off. Overridable per session with --prewalk / --no-prewalk."
+		"description": "先用当前模型开始，在计划提示的待办列表出现后的第一次编辑/写入时切到快/便宜模型（默认 'smol' 角色）——强模型负责规划、提交待办并开始实现，然后交接。可用 --prewalk / --no-prewalk 逐会话覆盖"
 	},
 	"prewalk.escalateTimeoutMs": {
 		"label": "升级裁判超时",
-		"description": "Milliseconds (default 1000) Auto Prewalk's Escalate mode waits for the judge before setup; a slower answer leaves the task on the active model. Raise it for a judge that routinely answers in more than a second."
+		"description": "自动预走的 Escalate 模式在初始化前等待 judge 的毫秒数（默认 1000）；回答更慢则任务留在当前模型。judge 经常超过一秒时调大"
 	},
 	"prewalk.from": {
 		"label": "预走规划模型",
-		"description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and Auto Prewalk's Escalate mode moves a front-loaded task to it before planning."
+		"description": "用于规划的模型或角色（默认 '@default'）：/prewalk restart 会回到它，自动预走的 Escalate 模式会把前置困难推理的任务先移到它再规划"
 	},
 	"prewalk.into": {
 		"label": "预走目标",
-		"description": "Model or role (default '@smol') that prewalk hands off to at the first edit/write: /prewalk, /prewalk restart, Enable Prewalk, and --prewalk. Auto-prewalk uses its own target."
+		"description": "预走在第一次编辑/写入时交接到的模型或角色（默认 '@smol'）：/prewalk、/prewalk restart、启用预走与 --prewalk 都用它。自动预走使用自己的目标"
 	},
 	"proseOnlyThinking": {
 		"label": "仅正文思考",
@@ -1149,15 +1149,15 @@
 	},
 	"provider.appendOnlyContext": {
 		"label": "只追加上下文",
-		"description": "Cache system prompt + tool specs and keep an append-only message log so provider prefix caches (DeepSeek, Xiaomi/SGLang, Anthropic) hit at maximum rate. Auto enables for known prefix-cache providers."
+		"description": "缓存系统提示词 + 工具规格，并保持只追加的消息日志，让提供方前缀缓存（DeepSeek、Xiaomi/SGLang、Anthropic）以最高命中率生效。Auto 对已知前缀缓存提供方启用"
 	},
 	"providers.anthropic.cacheKeepalive": {
 		"label": "Anthropic 缓存保活",
-		"description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request."
+		"description": "你活跃时保持 Claude 订阅会话的 1 小时提示词缓存热态，每 30 秒续期（Anthropic `cache-keepalive-2026-09-03` beta，账号支持时）。续期期间缓存约在最后一次续期后 5 分钟过期，而不是最后一次请求后 1 小时"
 	},
 	"providers.anthropic.serverSideFallback": {
 		"label": "Anthropic 服务端回退 (Fable 5)",
-		"description": "When a Claude Fable 5 / Mythos 5 request is blocked by Anthropic's safety classifier, retry it on Claude Opus 5 server-side (Anthropic `server-side-fallback-2026-06-01` beta). Opt-in — leaving this off preserves the pre-fallback behavior for every request."
+		"description": "Claude Fable 5 / Mythos 5 请求被 Anthropic 安全分类器拦截时，在服务端改用 Claude Opus 5 重试（Anthropic `server-side-fallback-2026-06-01` beta）。需显式开启——保持关闭会为所有请求保留回退前的行为"
 	},
 	"providers.autoThinkingMaxEffort": {
 		"label": "自动思考上限",
