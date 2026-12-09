@@ -9,8 +9,6 @@ function tempDir(): string {
 	return mkdtempSync(join(tmpdir(), "omp-zh-test-"));
 }
 
-
-
 describe("loadCatalog", () => {
 	test("合并全部 *.json 分片", () => {
 		const dir = tempDir();

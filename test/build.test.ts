@@ -40,7 +40,12 @@ describe("dist/omp-zh.extension.ts", () => {
 		expect(source).toMatch(/^export default ompZh;$/m);
 	});
 
-	test("不残留 node:url 目录推导以外的 import.meta.url", () => {
-		expect([...source.matchAll(/import\.meta\.url/g)].length).toBe(0);
+	test("PACKAGE_ROOT 由 import.meta.url 推导，产物里没有硬编码绝对路径", () => {
+		expect(source).toMatch(/resolveLayout\(import\.meta\.url\)/);
+		expect(source).toMatch(/const url = new URL\(loadUrl\);/);
+		expect(source).toMatch(/url\.search = "";/);
+		for (const pattern of [/\/disk\//, /\/home\//, /\/tmp\//, /[A-Za-z]:\\\\/]) {
+			expect(source).not.toMatch(pattern);
+		}
 	});
 });

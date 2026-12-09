@@ -17,7 +17,7 @@
  */
 import * as root from "@oh-my-pi/pi-coding-agent";
 import { dirname, join } from "node:path";
-import { loadCatalog } from "./i18n/catalog";
+import { assertLayout, type LayoutCheck, loadCatalog } from "./i18n/catalog";
 import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
 import { Diagnostics, formatDiagnostics } from "./diagnostics";
 import { formatDoctor, loadSnapshot, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
@@ -35,6 +35,7 @@ interface ExtensionContextLike {
 interface LoggerLike {
 	error?: (message: string, ...args: unknown[]) => unknown;
 	warn?: (message: string, ...args: unknown[]) => unknown;
+	info?: (message: string, ...args: unknown[]) => unknown;
 }
 
 interface ExtensionApiLike {
@@ -64,6 +65,8 @@ interface Runtime {
 	faces: Record<FaceName, FaceState>;
 	completionInstalled: WeakSet<object>;
 	lastDoctor?: DoctorReport;
+	/** 路径自检成功的说明，写进 doctor 输出。 */
+	layoutNote?: string;
 	upstream: UpstreamLists;
 	announced: boolean;
 	host: { registry: boolean; settingsDefs: boolean; slashCommands: boolean; agentDir: boolean };
@@ -148,6 +151,23 @@ function checkHost(): void {
 	for (const [key, symbol, reason] of entries) {
 		if (runtime.host[key]) continue;
 		runtime.diagnostics.error({ area: "host", symbol, reason });
+	}
+}
+
+/**
+ * 加载期路径校验：定位不到词表/快照时显式抛错（带 import.meta.url 原值、推导路径、期望文件），
+ * 不静默当空词表跑下去；成功时把定位结果记进 runtime 供 doctor 展示。
+ */
+function verifyLayout(pi: ExtensionApiLike): LayoutCheck {
+	try {
+		const layout = assertLayout();
+		runtime.layoutNote = `词表目录已定位：${layout.catalogDir}（import.meta.url=${layout.loadUrl}，PACKAGE_ROOT=${layout.packageRoot}）`;
+		return layout;
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		runtime.diagnostics.error({ area: "catalog", field: "layout", key: "PACKAGE_ROOT", reason });
+		pi.logger?.error?.(`[omp-zh] catalog layout: ${reason}`);
+		throw new Error(reason);
 	}
 }
 
@@ -310,7 +330,7 @@ function doctorText(): string {
 		...runtime.commands.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
 		`  chrome: active=${runtime.chrome.active} wrapped=${runtime.chrome.stats.wrapped}`,
 		`  completion: ok=${runtime.faces.completion.ok}`,
-		`  catalog: files=${runtime.files} entries=${stats.total}`,
+		`  catalog: files=${runtime.files} entries=${stats.total}${runtime.layoutNote ? `\n      ${runtime.layoutNote}` : ""}`,
 		formatDoctor(report),
 		"【诊断】",
 		runtime.diagnostics.items.length === 0 ? "  无" : formatDiagnostics(runtime.diagnostics.items, 40),
@@ -444,7 +464,11 @@ export default function ompZh(pi: ExtensionApiLike): void {
 	refreshUpstream();
 	checkHost();
 	refreshCatalog();
+	const layout = verifyLayout(pi);
 	loadSnapshot(runtime.diagnostics);
+	pi.logger?.info?.(
+		`[omp-zh] catalog files=${runtime.files} entries=${runtime.translator.stats.total} root=${layout.packageRoot} catalog=${layout.catalogDir} issues=${runtime.diagnostics.items.filter(item => item.area === "catalog").length}`,
+	);
 	if (runtime.config.enabled) applyAll();
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";

@@ -11,12 +11,83 @@
  * 新增分片无需改代码；同名条目后加载者覆盖（按文件名排序），设置项按字段合并。
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Catalog, emptyCatalog } from "./engine";
 
-export const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+/**
+ * 仓库根。
+ *
+ * 入口 `dist/omp-zh.extension.ts` 在仓根下一级，`import.meta.url` 就是它。
+ * 推导结果由 `assertLayout()` 校验；找不到词表/快照时显式报错，不静默降级。
+ */
+export interface LayoutCheck {
+	ok: boolean;
+	/** 当前加载文件（import.meta.url 原值，含宿主附加的查询串）。 */
+	loadUrl: string;
+	/** 去掉查询串后的文件路径。 */
+	path: string;
+	/** 入口文件名（`omp-zh.extension.ts` / `index.ts`）。 */
+	entry: string;
+	dirname: string;
+	/** 依次尝试的目录（入口所在目录、上一级、上两级）。 */
+	candidates: string[];
+	packageRoot: string;
+	catalogDir: string;
+	snapshotFile: string;
+	missing: string[];
+	/** 失败时的完整说明；成功为空。 */
+	error?: string;
+}
+
+export const PACKAGE_ROOT = resolveLayout(import.meta.url).packageRoot;
 export const CATALOG_DIR = join(PACKAGE_ROOT, "catalog");
+export const SNAPSHOT_FILE = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+
+/**
+ * 路径推导：入口既可能是 `dist/omp-zh.extension.ts`（仓根下一级），也可能是 `src/index.ts`（仓根下两级）。
+ * 两种都从 `import.meta.url` 推导候选目录，取第一个含 `catalog/` 的；推导失败时结果里带完整说明。
+ */
+export function resolveLayout(loadUrl: string = import.meta.url, options: { needSnapshot?: boolean } = {}): LayoutCheck {
+	// 宿主以 `file:///path.ts?mtime=…` 形式提供 import.meta.url，查询串必须剥掉。
+	const url = new URL(loadUrl);
+	url.search = "";
+	url.hash = "";
+	const sourcePath = fileURLToPath(url);
+	const here = dirname(sourcePath);
+	const base = basename(sourcePath);
+	const candidates = [here, resolve(here, ".."), resolve(here, "../..")];
+	const catalogDir = candidates.map(dir => join(dir, "catalog")).find(dir => existsSync(dir));
+	const packageRoot = catalogDir ? dirname(catalogDir) : resolve(here, "..");
+	const snapshotFile = join(packageRoot, "scripts/snapshot-19.4.9.json");
+	const missing: string[] = [];
+	if (!catalogDir) missing.push(...[...new Set(candidates.map(dir => join(dir, "catalog")))]);
+	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(snapshotFile);
+	return {
+		ok: missing.length === 0,
+		loadUrl,
+		path: sourcePath,
+		entry: base,
+		dirname: here,
+		candidates,
+		packageRoot,
+		catalogDir: catalogDir ?? join(packageRoot, "catalog"),
+		snapshotFile,
+		missing,
+		error:
+			missing.length === 0
+				? undefined
+				: `omp-zh 路径解析失败：import.meta.url=${loadUrl}（文件 ${sourcePath}），dirname=${here}，PACKAGE_ROOT=${packageRoot}；` +
+					`期望存在但找不到：${missing.join("、")}。入口应为 dist/omp-zh.extension.ts（bun scripts/build.ts）或 src/index.ts`,
+	};
+}
+
+/** 启动期路径自检：推导失败时抛错（带 import.meta.url 原值、推导路径、期望文件），不静默降级。 */
+export function assertLayout(loadUrl: string = import.meta.url, options: { needSnapshot?: boolean } = {}): LayoutCheck {
+	const check = resolveLayout(loadUrl, options);
+	if (!check.ok) throw new Error(check.error);
+	return check;
+}
 
 type Json = Record<string, unknown>;
 
@@ -163,7 +234,7 @@ export function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 	const report = (issue: CatalogIssue) => issues.push(issue);
 
 	if (!existsSync(dir)) {
-		report({ file: dir, reason: "词表目录不存在" });
+		report({ file: dir, reason: `词表目录不存在（import.meta.url=${import.meta.url}，CATALOG_DIR=${CATALOG_DIR}）` });
 		return { catalog, files, issues };
 	}
 	let names: string[] = [];

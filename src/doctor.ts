@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Diagnostics } from "./diagnostics";
 import type { Catalog } from "./i18n/engine";
-import { PACKAGE_ROOT } from "./i18n/catalog";
+import { SNAPSHOT_FILE } from "./i18n/catalog";
 
 export interface CountCheck {
 	label: string;
@@ -49,7 +49,7 @@ export interface SnapshotCounts {
 	groupNames: Set<string>;
 }
 
-export const SNAPSHOT_PATH = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+export const SNAPSHOT_PATH = SNAPSHOT_FILE;
 
 /** 上游清单；由 index.ts 从宿主模块取出后传入，doctor 本身不依赖宿主包（便于测试）。 */
 export interface UpstreamLists {

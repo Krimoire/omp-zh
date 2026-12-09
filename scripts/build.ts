@@ -10,15 +10,17 @@
  *  - 深度优先按 import 顺序展开 `.ts` 相对依赖；每个模块只内联一次（等同 ES 模块求值一次）。
  *  - 宿主包（`@...`）与 `node:` 内建一律原样保留在入口顶层，顺序即首次出现顺序。
  *  - 命名冲突时给后出现的绑定加 `__<模块>_` 前缀，并同步改写该模块体内的标识符引用。
- *  - 相对路径推导用 `__srcDir` 替换 `import.meta.url` 的目录（catalog.ts 依赖它定位仓库根）。
+ *  - 不注入任何绝对路径：`import.meta.url` 原样保留，产物按自身位置（仓根下一级）推导仓库根。
  *  - 不支持 `export default`（入口由本脚本生成）。
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { PACKAGE_ROOT } from "../src/i18n/catalog";
+import { fileURLToPath } from "node:url";
 
-const SRC = join(PACKAGE_ROOT, "src");
-const OUT_DIR = join(PACKAGE_ROOT, "dist");
+// 本脚本自身在 scripts/ 下：不导入 src/ 的任何模块（否则会被内联进产物），按自身位置定位仓库。
+const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(PKG_ROOT, "src"); // 分模块源码目录，只用于内联与相对路径展示
+const OUT_DIR = join(PKG_ROOT, "dist");
 const OUT = join(OUT_DIR, "omp-zh.extension.ts");
 
 interface HostImport {
@@ -108,7 +110,8 @@ function stripTypeSpecifiers(specifiers: string): string {
 }
 
 function rewriteMetaImports(source: string): string {
-	return source.replace(/dirname\(\s*fileURLToPath\(\s*import\.meta\.url\s*\)\s*\)/g, "__srcDir");
+	// 保留 import.meta.url：宿主加载时它就是 dist 入口文件的真实 URL（仓根下一级）。
+	return source;
 }
 
 const modules = new Map<string, ModuleInfo>();
@@ -138,7 +141,7 @@ for (const path of order) {
 	for (const match of info.source.matchAll(/^(?:export\s+)?(?:const|let|var|function|class|interface|type)\s+([A-Za-z_$][\w$]*)/gm)) {
 		const name = match[1];
 		const owner = bindingOwner.get(name);
-		if (name === "__srcDir" || name === "__hostWarning") throw new Error(`保留名冲突：${name}（${path}）`);
+		if (name === "__hostWarning") throw new Error(`保留名冲突：${name}（${path}）`);
 		if (owner && owner !== path) {
 			const fresh = `__${moduleTag}_${name}`;
 			local.set(name, fresh);
@@ -208,7 +211,9 @@ const hasEntryFileURL = order.some(path => /import\.meta\.url/.test(modules.get(
 const chunks: string[] = [];
 chunks.push(`// 由 scripts/build.ts 生成，请勿手改。源文件：src/（${order.length} 个模块）。`);
 chunks.push(`// 宿主只重写扩展入口里的裸包名，所以全部 @oh-my-pi/* 与 node:* import 都集中在这里。`);
-chunks.push(`const __srcDir = ${JSON.stringify(SRC)};`);
+// 不注入任何绝对路径：catalog.ts 的 `dirname(fileURLToPath(import.meta.url))` 原样保留。
+// 源码里它在 src/i18n/ 下，`..` 只到 src —— 因此源码加载只支持经由构建产物（见 README）。
+// dist 入口在仓根下一级，`resolve(dirname(fileURLToPath(import.meta.url)), "..")` 即仓根。
 for (const [spec, slot] of merged) {
 	if (slot.namespaces.length > 0) chunks.push(`import * as ${slot.namespaces[0]} from ${JSON.stringify(spec)};`);
 	else if (slot.named.size > 0) chunks.push(`import { ${[...slot.named].join(", ")} } from ${JSON.stringify(spec)};`);
@@ -249,4 +254,4 @@ if (!/^import \{ fileURLToPath \} from "node:url";$/m.test(output)) throw new Er
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT, output, "utf8");
-console.log(`已生成 ${relative(PACKAGE_ROOT, OUT)}（${order.length} 个模块，${merged.size} 条宿主 import，${output.split("\n").length} 行）`);
+console.log(`已生成 ${relative(PKG_ROOT, OUT)}（${order.length} 个模块，${merged.size} 条宿主 import，${output.split("\n").length} 行）`);

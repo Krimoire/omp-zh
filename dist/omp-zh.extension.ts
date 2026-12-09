@@ -1,8 +1,7 @@
 // 由 scripts/build.ts 生成，请勿手改。源文件：src/（9 个模块）。
 // 宿主只重写扩展入口里的裸包名，所以全部 @oh-my-pi/* 与 node:* import 都集中在这里。
-const __srcDir = "/disk/Tobeaup/PublicRepo/omp-zh/src";
 import { existsSync, readdirSync, readFileSync, appendFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as slashMod from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 import * as defsMod from "@oh-my-pi/pi-coding-agent/config/settings-defs";
@@ -349,8 +348,79 @@ function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 
 
 
-const PACKAGE_ROOT = resolve(__srcDir, "../..");
+/**
+ * 仓库根。
+ *
+ * 入口 `dist/omp-zh.extension.ts` 在仓根下一级，`import.meta.url` 就是它。
+ * 推导结果由 `assertLayout()` 校验；找不到词表/快照时显式报错，不静默降级。
+ */
+interface LayoutCheck {
+	ok: boolean;
+	/** 当前加载文件（import.meta.url 原值，含宿主附加的查询串）。 */
+	loadUrl: string;
+	/** 去掉查询串后的文件路径。 */
+	path: string;
+	/** 入口文件名（`omp-zh.extension.ts` / `index.ts`）。 */
+	entry: string;
+	dirname: string;
+	/** 依次尝试的目录（入口所在目录、上一级、上两级）。 */
+	candidates: string[];
+	packageRoot: string;
+	catalogDir: string;
+	snapshotFile: string;
+	missing: string[];
+	/** 失败时的完整说明；成功为空。 */
+	error?: string;
+}
+
+const PACKAGE_ROOT = resolveLayout(import.meta.url).packageRoot;
 const CATALOG_DIR = join(PACKAGE_ROOT, "catalog");
+const SNAPSHOT_FILE = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+
+/**
+ * 路径推导：入口既可能是 `dist/omp-zh.extension.ts`（仓根下一级），也可能是 `src/index.ts`（仓根下两级）。
+ * 两种都从 `import.meta.url` 推导候选目录，取第一个含 `catalog/` 的；推导失败时结果里带完整说明。
+ */
+function resolveLayout(loadUrl: string = import.meta.url, options: { needSnapshot?: boolean } = {}): LayoutCheck {
+	// 宿主以 `file:///path.ts?mtime=…` 形式提供 import.meta.url，查询串必须剥掉。
+	const url = new URL(loadUrl);
+	url.search = "";
+	url.hash = "";
+	const sourcePath = fileURLToPath(url);
+	const here = dirname(sourcePath);
+	const base = basename(sourcePath);
+	const candidates = [here, resolve(here, ".."), resolve(here, "../..")];
+	const catalogDir = candidates.map(dir => join(dir, "catalog")).find(dir => existsSync(dir));
+	const packageRoot = catalogDir ? dirname(catalogDir) : resolve(here, "..");
+	const snapshotFile = join(packageRoot, "scripts/snapshot-19.4.9.json");
+	const missing: string[] = [];
+	if (!catalogDir) missing.push(...[...new Set(candidates.map(dir => join(dir, "catalog")))]);
+	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(snapshotFile);
+	return {
+		ok: missing.length === 0,
+		loadUrl,
+		path: sourcePath,
+		entry: base,
+		dirname: here,
+		candidates,
+		packageRoot,
+		catalogDir: catalogDir ?? join(packageRoot, "catalog"),
+		snapshotFile,
+		missing,
+		error:
+			missing.length === 0
+				? undefined
+				: `omp-zh 路径解析失败：import.meta.url=${loadUrl}（文件 ${sourcePath}），dirname=${here}，PACKAGE_ROOT=${packageRoot}；` +
+					`期望存在但找不到：${missing.join("、")}。入口应为 dist/omp-zh.extension.ts（bun scripts/build.ts）或 src/index.ts`,
+	};
+}
+
+/** 启动期路径自检：推导失败时抛错（带 import.meta.url 原值、推导路径、期望文件），不静默降级。 */
+function assertLayout(loadUrl: string = import.meta.url, options: { needSnapshot?: boolean } = {}): LayoutCheck {
+	const check = resolveLayout(loadUrl, options);
+	if (!check.ok) throw new Error(check.error);
+	return check;
+}
 
 type Json = Record<string, unknown>;
 
@@ -497,7 +567,7 @@ function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 	const report = (issue: CatalogIssue) => issues.push(issue);
 
 	if (!existsSync(dir)) {
-		report({ file: dir, reason: "词表目录不存在" });
+		report({ file: dir, reason: `词表目录不存在（import.meta.url=${import.meta.url}，CATALOG_DIR=${CATALOG_DIR}）` });
 		return { catalog, files, issues };
 	}
 	let names: string[] = [];
@@ -676,7 +746,7 @@ interface SnapshotCounts {
 	groupNames: Set<string>;
 }
 
-const SNAPSHOT_PATH = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+const SNAPSHOT_PATH = SNAPSHOT_FILE;
 
 /** 上游清单；由 index.ts 从宿主模块取出后传入，doctor 本身不依赖宿主包（便于测试）。 */
 interface UpstreamLists {
@@ -1615,6 +1685,7 @@ interface ExtensionContextLike {
 interface __index_LoggerLike {
 	error?: (message: string, ...args: unknown[]) => unknown;
 	warn?: (message: string, ...args: unknown[]) => unknown;
+	info?: (message: string, ...args: unknown[]) => unknown;
 }
 
 interface ExtensionApiLike {
@@ -1644,6 +1715,8 @@ interface Runtime {
 	faces: Record<FaceName, FaceState>;
 	completionInstalled: WeakSet<object>;
 	lastDoctor?: DoctorReport;
+	/** 路径自检成功的说明，写进 doctor 输出。 */
+	layoutNote?: string;
 	upstream: UpstreamLists;
 	announced: boolean;
 	host: { registry: boolean; settingsDefs: boolean; slashCommands: boolean; agentDir: boolean };
@@ -1728,6 +1801,23 @@ function checkHost(): void {
 	for (const [key, symbol, reason] of entries) {
 		if (runtime.host[key]) continue;
 		runtime.diagnostics.error({ area: "host", symbol, reason });
+	}
+}
+
+/**
+ * 加载期路径校验：定位不到词表/快照时显式抛错（带 import.meta.url 原值、推导路径、期望文件），
+ * 不静默当空词表跑下去；成功时把定位结果记进 runtime 供 doctor 展示。
+ */
+function verifyLayout(pi: ExtensionApiLike): LayoutCheck {
+	try {
+		const layout = assertLayout();
+		runtime.layoutNote = `词表目录已定位：${layout.catalogDir}（import.meta.url=${layout.loadUrl}，PACKAGE_ROOT=${layout.packageRoot}）`;
+		return layout;
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		runtime.diagnostics.error({ area: "catalog", field: "layout", key: "PACKAGE_ROOT", reason });
+		pi.logger?.error?.(`[omp-zh] catalog layout: ${reason}`);
+		throw new Error(reason);
 	}
 }
 
@@ -1890,7 +1980,7 @@ function doctorText(): string {
 		...runtime.commands.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
 		`  chrome: active=${runtime.chrome.active} wrapped=${runtime.chrome.stats.wrapped}`,
 		`  completion: ok=${runtime.faces.completion.ok}`,
-		`  catalog: files=${runtime.files} entries=${stats.total}`,
+		`  catalog: files=${runtime.files} entries=${stats.total}${runtime.layoutNote ? `\n      ${runtime.layoutNote}` : ""}`,
 		formatDoctor(report),
 		"【诊断】",
 		runtime.diagnostics.items.length === 0 ? "  无" : formatDiagnostics(runtime.diagnostics.items, 40),
@@ -2024,7 +2114,11 @@ function ompZh(pi: ExtensionApiLike): void {
 	refreshUpstream();
 	checkHost();
 	refreshCatalog();
+	const layout = verifyLayout(pi);
 	loadSnapshot(runtime.diagnostics);
+	pi.logger?.info?.(
+		`[omp-zh] catalog files=${runtime.files} entries=${runtime.translator.stats.total} root=${layout.packageRoot} catalog=${layout.catalogDir} issues=${runtime.diagnostics.items.filter(item => item.area === "catalog").length}`,
+	);
 	if (runtime.config.enabled) applyAll();
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";

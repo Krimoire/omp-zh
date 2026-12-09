@@ -8,10 +8,10 @@
  *
  * 有缺口时退出码为 1，便于 CI 拦住“少翻一条”的提交；`--allow-gaps` 只统计不失败。
  */
-import { existsSync, readFileSync } from "node:fs";
+import { accessSync, constants, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CATALOG_DIR, PACKAGE_ROOT } from "../src/i18n/catalog";
-import { loadCatalog } from "../src/i18n/catalog";
+import { pathToFileURL } from "node:url";
+import { CATALOG_DIR, loadCatalog, PACKAGE_ROOT, resolveLayout } from "../src/i18n/catalog";
 
 interface Snapshot {
 	settings: Array<{ id: string; label: string | null; description: string | null }>;
@@ -27,6 +27,38 @@ function readJson<T>(path: string, fallback: T): T {
 	if (!existsSync(path)) return fallback;
 	return JSON.parse(readFileSync(path, "utf8")) as T;
 }
+
+// dist 产物布局校验：以产物内的 PACKAGE_ROOT 推导逻辑为准，确认 catalog/ 与快照真实可读。
+const DIST = join(PACKAGE_ROOT, "dist/omp-zh.extension.ts");
+const layoutProblems: string[] = [];
+if (!existsSync(DIST)) {
+	layoutProblems.push(`产物不存在：${DIST}（先运行 bun scripts/build.ts）`);
+} else {
+	const distSource = readFileSync(DIST, "utf8");
+	if (!/resolveLayout\(import\.meta\.url\)/.test(distSource) || !/new URL\(loadUrl\)/.test(distSource)) {
+		layoutProblems.push("产物里的 PACKAGE_ROOT 不是由 import.meta.url 推导（缺 resolveLayout/fileURLToPath）");
+	}
+	if (/\/disk\/|\/home\/|\/tmp\//.test(distSource)) layoutProblems.push("产物含硬编码绝对路径");
+	// 产物的 import.meta.url 就是产物文件本身；用同一套推导规则复算一遍。
+	const layout = resolveLayout(pathToFileURL(DIST).href, { needSnapshot: true });
+	if (!layout.ok) layoutProblems.push(layout.error ?? "布局校验失败");
+	if (layout.packageRoot !== PACKAGE_ROOT) {
+		layoutProblems.push(`PACKAGE_ROOT 推导不一致：产物解析为 ${layout.packageRoot}，期望 ${PACKAGE_ROOT}`);
+	}
+	for (const path of [join(layout.packageRoot, "catalog"), layout.snapshotFile]) {
+		try {
+			accessSync(path, constants.R_OK);
+		} catch (error) {
+			layoutProblems.push(`不可读：${path}（${error instanceof Error ? error.message : String(error)}）`);
+		}
+	}
+}
+console.log(
+	layoutProblems.length === 0
+		? `dist 产物布局：PACKAGE_ROOT=${PACKAGE_ROOT}，catalog/ 与快照均可读`
+		: `dist 产物布局：${layoutProblems.length} 个问题`,
+);
+for (const problem of layoutProblems) console.log(`  ! ${problem}`);
 
 const snapshot = readJson<Snapshot>(SNAPSHOT, { settings: [], commands: [], tabs: { pages: [], groups: {} }, uiStrings: { exact: {} } });
 const { catalog, files, issues } = loadCatalog();
@@ -104,7 +136,7 @@ rows.push({ area: "界面文案", total: exactTargets.length, done: exactDone })
 console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、界面文案 ${skipExact.size}）`);
 for (const issue of issues) console.log(`  ! ${issue.file}${issue.line ? `:${issue.line}` : ""}：${issue.reason}`);
 console.log("覆盖率：");
-let gaps = 0;
+let gaps = layoutProblems.length;
 for (const row of rows) {
 	const pct = row.total === 0 ? 100 : Math.round((row.done / row.total) * 100);
 	gaps += row.total - row.done;
@@ -112,7 +144,7 @@ for (const row of rows) {
 }
 
 if (gaps > 0 && !allowGaps) {
-	console.log(`存在 ${gaps} 条未译缺口（退出码 1）。`);
+	console.log(`存在 ${gaps} 个问题（未译缺口 + 布局问题，退出码 1）。`);
 	process.exit(1);
 }
 console.log(gaps > 0 ? `存在 ${gaps} 条未译缺口（--allow-gaps 不失败）。` : "全部覆盖。");
