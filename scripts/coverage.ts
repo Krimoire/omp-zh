@@ -35,7 +35,7 @@ function latestSnapshot(dir: string): { path: string; version: string } | undefi
 
 const snapshotDirPath = join(PACKAGE_ROOT, "scripts");
 const snapshotEntry = latestSnapshot(snapshotDirPath);
-const SNAPSHOT = snapshotEntry?.path ?? join(snapshotDirPath, "snapshot-19.4.10.json");
+const SNAPSHOT = snapshotEntry?.path ?? join(snapshotDirPath, "snapshot-19.5.0.json");
 const PROPER_NOUNS = join(PACKAGE_ROOT, "scripts/proper-nouns.json");
 
 function readJson<T>(path: string, fallback: T): T {
@@ -60,7 +60,7 @@ if (!existsSync(DIST)) {
 	if (layout.packageRoot !== PACKAGE_ROOT) {
 		layoutProblems.push(`PACKAGE_ROOT 推导不一致：产物解析为 ${layout.packageRoot}，期望 ${PACKAGE_ROOT}`);
 	}
-	for (const path of [join(layout.packageRoot, "catalog"), layout.snapshotFile]) {
+	for (const path of [join(layout.packageRoot, "catalog"), SNAPSHOT]) {
 		try {
 			accessSync(path, constants.R_OK);
 		} catch (error) {

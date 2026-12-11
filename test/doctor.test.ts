@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { PACKAGE_ROOT } from "../src/i18n/catalog";
@@ -11,7 +11,13 @@ function catalogWith(extra: Partial<Catalog>): Catalog {
 	return { ...emptyCatalog(), ...extra };
 }
 
-/** 注释：这里的 “上游” 用 19.4.10 快照里的真实条目，只核对其中的几条与判定口径。 */
+/** 随包快照的版本（`scripts/snapshot-<版本>.json` 取最大）。 */
+const exactVersion = readdirSync(join(PACKAGE_ROOT, "scripts"))
+	.filter(entry => /^snapshot-\d+\.\d+\.\d+\.json$/.test(entry))
+	.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0]
+	.slice("snapshot-".length, -".json".length);
+
+/** 夹具用的“上游清单”：只几条假条目，与仓库快照无关，用来验证判定口径。 */
 const upstream: UpstreamLists = {
 	settingIds: ["theme.dark", "theme.light"],
 	uiSettingIds: ["theme.dark", "theme.light"],
@@ -19,7 +25,8 @@ const upstream: UpstreamLists = {
 	tabs: ["appearance", "model"],
 	commandNames: ["model", "settings"],
 	subNames: ["model:list"],
-	ompVersion: "19.4.10",
+	// 与随包快照同版本：夹具里的条目对不上正式快照，走“实时清单为准”的路径。
+	ompVersion: String(exactVersion),
 	// 主路径：带实时上游清单，缺词/译文变更/条数比对都走实时数据。
 	source: {
 		settings: [
@@ -53,7 +60,12 @@ const aligned: Catalog = catalogWith({
 
 /** 实时清单与仓库快照完全一致的“上游”：只有它才能验证“无缺口”。 */
 const exact: UpstreamLists = (() => {
-	const snapshot = JSON.parse(readFileSync(join(PACKAGE_ROOT, "scripts/snapshot-19.4.10.json"), "utf8"));
+	// 取 scripts/ 下版本号最大的快照：夹具跟着随包发的那份走，换版本时这里不用改。
+	const scriptDir = join(PACKAGE_ROOT, "scripts");
+	const name = readdirSync(scriptDir)
+		.filter(entry => /^snapshot-\d+\.\d+\.\d+\.json$/.test(entry))
+		.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+	const snapshot = JSON.parse(readFileSync(join(scriptDir, name), "utf8"));
 	return {
 		settingIds: snapshot.settings.map((setting: { id: string }) => setting.id),
 		uiSettingIds: snapshot.settings.filter((setting: { label?: string; description?: string }) => setting.label || setting.description).map((setting: { id: string }) => setting.id),
@@ -97,14 +109,14 @@ describe("doctor 告警链路", () => {
 		expect(report.notes).toEqual([]);
 	});
 
-	test("按宿主版本读快照：19.4.10 的条数与仓库快照一致", () => {
+	test("按宿主版本读快照：随包快照的条数可读", () => {
 		resetSnapshotCache();
-		const { counts, error } = loadSnapshot(undefined, "19.4.10");
+		const { counts, error } = loadSnapshot(undefined, String(exact.ompVersion));
 		expect(error).toBeUndefined();
-		expect(counts?.settings).toBe(524);
-		expect(counts?.commands).toBe(94);
-		expect(counts?.subcommands).toBe(160);
-		expect(counts?.tabs).toBe(10);
+		expect(counts?.settings).toBe(exact.uiSettingIds.length);
+		expect(counts?.commands).toBe(exact.commandNames.length);
+		expect(counts?.subcommands).toBe(exact.subNames.length);
+		expect(counts?.tabs).toBe(exact.tabs.length);
 	});
 
 	test("没有该版本的快照时报错；拿到原始清单就落成待写盘快照", () => {
@@ -173,13 +185,18 @@ describe("doctor 告警链路", () => {
 		const diagnostics = new Diagnostics();
 		const knownIssues: Catalog["knownIssues"] = [
 			{ area: "commands", key: "model", kind: "stale", reason: "上游改过描述", source: "Old wording" },
-			{ area: "settings", key: "theme.gone", kind: "keep", reason: "免译" },
+			{ area: "settings", key: "ghost.setting", kind: "keep", reason: "免译" },
+			{ area: "settings", key: "act.enabled.description", kind: "stale", reason: "字段级申报", source: "旧原文" },
 		];
-		const report = runDoctor(catalogWith({ knownIssues, commands: { model: "切换模型" }, settings: { "theme.gone": { label: "幽灵" } } }), diagnostics, exact);
+		const report = runDoctor(catalogWith({ knownIssues, commands: { model: "切换模型" }, settings: { "act.enabled": { label: "动作" } } }), diagnostics, exact);
 		const expired = report.issues.find(item => item.key === "model");
-		const notResolved = report.issues.find(item => item.key === "theme.gone");
+		const resolved = report.issues.find(item => item.key === "ghost.setting");
+		const fieldLevel = report.issues.find(item => item.key === "act.enabled.description");
 		expect(expired?.expired).toBe(true);
-		expect(notResolved?.resolved).toBe(false);
+		// 词表里没有这条设置项 → 已清理；词表里有、但该字段原文对不上 → 声明过期。
+		expect(resolved?.resolved).toBe(true);
+		expect(fieldLevel?.resolved).toBe(false);
+		expect(fieldLevel?.expired).toBe(true);
 		expect(formatDoctor(report)).toContain("声明过期 commands:model");
 	});
 

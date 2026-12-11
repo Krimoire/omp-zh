@@ -1,15 +1,15 @@
 {
-	"ompVersion": "19.4.10",
-	"generatedAt": null,
-	"source": "runtime-probe (omp -p \"ok\" -e scripts/extract.ts 探针)；uiStrings 沿用 19.4.9 抽取结果",
+	"ompVersion": "19.5.0",
+	"generatedAt": "2026-12-11T16:21:21.949Z",
+	"source": "runtime-probe（bun scripts/extract.ts 探针）；uiStrings 沿用 19.4.9 的 strings 抽取结果（宿主没有可导出的注入面）",
 	"stats": {
-		"settings": 694,
-		"settingsWithUi": 524,
+		"settings": 697,
+		"settingsWithUi": 526,
 		"settingsWithOptions": 165,
 		"optionsTotal": 841,
 		"settingsWithWarning": 1,
 		"commands": 94,
-		"commandsWithDynamicDescription": 27,
+		"commandsWithDynamicDescription": 0,
 		"subcommands": 160
 	},
 	"settings": [
@@ -19,7 +19,8 @@
 			"group": "Isolation",
 			"label": "Allow Isolated Subagents",
 			"description": "Allow per-task isolation with `isolated: true`; tasks without it run in the shared checkout",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "isolation.backend",
@@ -82,7 +83,8 @@
 			"group": "Isolation",
 			"label": "Clone Checkout into Worktrees",
 			"description": "New worktrees from `github pr_checkout` and `git worktree add` in bash start as a copy-on-write clone of the current checkout so ignored files carry over: build artifacts (node_modules, target) and also ignored secrets such as .env files and signing keys; falls back to a plain checkout when the filesystem cannot clone",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "worktree.cleanSource",
@@ -90,7 +92,8 @@
 			"group": "Isolation",
 			"label": "Clean Source Checkout on /wt",
 			"description": "When creating a worktree with `/wt`, reset tracked changes and remove untracked files from the original checkout after carrying them over",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "worktree.onStart",
@@ -153,7 +156,8 @@
 			"group": "Isolation",
 			"label": "Apply Isolated Changes",
 			"description": "Automatically apply successful isolated task changes to the parent checkout; disable to retain patch or branch artifacts",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ovnfs.path",
@@ -161,7 +165,8 @@
 			"group": "Isolation",
 			"label": "ovnfs Binary",
 			"description": "ovnfs executable; unset looks for `ovnfs` on PATH. When it is found, ovnfs checkouts (copy-on-write views of a folder, ready in about a second at any size) serve every separate copy: the system prompt tells agents to open checkouts instead of git worktrees or copies, and with `isolation.backend` on auto, isolated subagents (when allowed) run in checkouts instead of native clones and `/wt` moves the session into a checkout instead of a linked worktree",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.isolation.merge",
@@ -209,7 +214,8 @@
 			"group": "Isolation",
 			"label": "Worktree Base Directory",
 			"description": "Base directory for agent-managed worktrees — task-isolation copies, `github` PR checkouts, and `omp worktree` cleanup all live here. Unset uses ~/.omp/wt. Must be an absolute or ~-relative path; relative paths are ignored. The OMP_WORKTREE_DIR env var overrides this.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.eager",
@@ -267,7 +273,8 @@
 			"group": "Subagents",
 			"label": "Batch Task Calls",
 			"description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. Nonblocking agents return job IDs; blocking agents return inline. Disable to restore the flat single-spawn schema.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.steps",
@@ -275,7 +282,8 @@
 			"group": "Subagents",
 			"label": "Sequential Task Steps",
 			"description": "Spawns take ordered `steps` instead of one `task`: the subagent gets the first step, then each next one once it finishes the previous; past 4 steps, earlier messages carry two or more. The last step's result is the task's result.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.structured",
@@ -283,7 +291,8 @@
 			"group": "Subagents",
 			"label": "Structured Task Results",
 			"description": "Expose outputSchema/schemaMode on the task tool and honor agent output schemas; a subagent with a schema returns its result through the yield tool, validated against it. Off: task subagents ignore schemas, except agents whose definition sets structured: true. A subagent without a schema has no yield tool and returns its final message. Eval agent()/workpool spawns always honor schemas.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.speculativeLaunch",
@@ -291,7 +300,8 @@
 			"group": "Subagents",
 			"label": "Speculative Task Launch",
 			"description": "Start each batch subagent as soon as its tasks[] item finishes streaming instead of waiting for the whole task call. Launched agents are aborted if the finished call fails validation, is blocked, or its arguments change. Requires auto-allowed task approval and no extension tool lifecycle handlers.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.enableEffort",
@@ -299,7 +309,8 @@
 			"group": "Subagents",
 			"label": "Per-Task Effort",
 			"description": "Expose the optional effort parameter on task spawns, allowing callers to override each subagent's thinking level",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.perCallModel",
@@ -332,7 +343,8 @@
 			"group": "Subagents",
 			"label": "Per-Call Model Allowlist",
 			"description": "Exact selectors: `provider/model-id`, including `@upstream` only for a pinned OpenRouter/Vercel route (e.g. `openrouter/x@y`). When set, a per-call model must also be listed here. Empty: every model the configuration grants. A project list can only narrow this one.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.maxConcurrency",
@@ -425,7 +437,8 @@
 			"group": "Subagents",
 			"label": "LSP Edit Checks in Subagents",
 			"description": "Run LSP formatting and diagnostics on subagent edits. Off by default to keep subagents cheap; the lsp tool stays available to them either way.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.crossInstance",
@@ -433,7 +446,8 @@
 			"group": "Subagents",
 			"label": "Cross-Instance Agent Messaging",
 			"description": "Let other omp instances on this machine read agent outputs and send messages that can wake agents",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.peerMessaging",
@@ -441,7 +455,8 @@
 			"group": "Subagents",
 			"label": "Subagent Messaging",
 			"description": "Let subagents message peers and the main agent. Off, subagents get no peer roster and can only report through their final result",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.maxRecursionDepth",
@@ -539,7 +554,8 @@
 			"group": "Subagents",
 			"label": "Subagent Completion Probe",
 			"description": "Ask a working subagent, through a cached side request like /btw, to estimate how complete its task is: after 2, 5, 10 and 30 more minutes, then hourly. The estimate shows next to the subagent in wait and task views. Only subagents spawned by the main agent of an interactive session are asked; print, RPC, ACP and SDK runs never probe.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentIdleTtlMs",
@@ -547,7 +563,8 @@
 			"group": "Subagents",
 			"label": "Agent Idle TTL",
 			"description": "How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 turns the timer off; Max Idle Agents still applies.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.maxIdleAgents",
@@ -555,7 +572,8 @@
 			"group": "Subagents",
 			"label": "Max Idle Agents",
 			"description": "How many finished subagents stay live in memory at once. Beyond this, the ones idle longest are parked to disk right away, even before their idle TTL; they are revived automatically when messaged or resumed. 0 removes the limit.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.softRequestBudget",
@@ -593,7 +611,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.softRequestBudgetNotice",
@@ -601,7 +620,8 @@
 			"group": "Subagents",
 			"label": "Soft Request Budget Notice",
 			"description": "Inject one steering notice when a subagent crosses its soft request budget, asking it to wrap up before the 1.5x forced-yield stop.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.maxEffort",
@@ -649,7 +669,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.disabledAgents",
@@ -657,7 +678,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentModelOverrides",
@@ -665,7 +687,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentServiceTierOverrides",
@@ -673,7 +696,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentCompactionThresholdOverrides",
@@ -681,7 +705,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentCacheRetentionOverrides",
@@ -689,7 +714,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentAccountPools",
@@ -697,7 +723,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentPrewalk",
@@ -705,7 +732,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentMcp",
@@ -713,7 +741,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentPrewalkAuto",
@@ -721,7 +750,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.agentAdvisor",
@@ -729,7 +759,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.prewalk",
@@ -737,7 +768,8 @@
 			"group": "Subagents",
 			"label": "Generic Task Prewalk",
 			"description": "Arm prewalk for the bundled generic `task` subagent: it starts on its resolved model, plans and begins the implementation, then hands off to the 'smol' role at its first edit/write. Per-agent overrides (task.agentPrewalk, configured from the /agents hub) and user agent `prewalk` frontmatter apply regardless of this toggle.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "task.showResolvedModelBadge",
@@ -745,7 +777,8 @@
 			"group": "Display",
 			"label": "Show Resolved Model Badge",
 			"description": "Display the actual model ID used by each subagent in the task widget status line",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extensions",
@@ -753,7 +786,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "disabledExtensions",
@@ -761,7 +795,17 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "enabledExtensions",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.registryUrl",
@@ -769,7 +813,8 @@
 			"group": "Skills",
 			"label": "Skill Registry",
 			"description": "Skillshare registry used by `omp skill` to install, search, and publish skills (https://host[:port])",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enabled",
@@ -777,7 +822,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enableSkillCommands",
@@ -785,7 +831,8 @@
 			"group": "Commands & Skills",
 			"label": "Skill Commands",
 			"description": "Register skills as /skill:name commands",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enableClaudeProject",
@@ -793,7 +840,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enablePiUser",
@@ -801,7 +849,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enablePiProject",
@@ -809,7 +858,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enableAgentsUser",
@@ -817,7 +867,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.enableAgentsProject",
@@ -825,7 +876,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.customDirectories",
@@ -833,7 +885,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.ignoredSkills",
@@ -841,7 +894,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.manualSkills",
@@ -849,7 +903,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skills.includeSkills",
@@ -857,7 +912,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commands.enableClaudeProject",
@@ -865,7 +921,8 @@
 			"group": "Commands & Skills",
 			"label": "Claude Project Commands",
 			"description": "Load commands from .claude/commands/",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commands.enableOpencodeProject",
@@ -873,7 +930,8 @@
 			"group": "Commands & Skills",
 			"label": "OpenCode Project Commands",
 			"description": "Load commands from .opencode/commands/",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extensionHandlers.toolCallTimeoutMs",
@@ -881,7 +939,8 @@
 			"group": "Extensions",
 			"label": "Tool Call Handler Timeout (ms)",
 			"description": "Positive finite active-work timeout for extension tool_call handlers; invalid values use 30000ms, and time awaiting OMP-owned dialogs does not count",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extensionHandlers.modeControl",
@@ -889,7 +948,8 @@
 			"group": "Extensions",
 			"label": "Extension Mode Control",
 			"description": "Let extensions enter and exit plan, vibe, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extensionRenderers.assistantText",
@@ -897,7 +957,8 @@
 			"group": "Extensions",
 			"label": "Extension Reply Renderers",
 			"description": "Let extensions change how assistant replies are drawn, redraw a reply in place, and receive clicks on their own links; the session, exports and model context keep the reply as written",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extensionRenderers.transcriptPresenters",
@@ -905,7 +966,8 @@
 			"group": "Extensions",
 			"label": "Extension Transcript Presenters",
 			"description": "Let extensions draw transcript blocks such as tool calls in full, as one compact row, or hidden; the session, exports and model context are unchanged",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "auth.broker.url",
@@ -913,7 +975,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "auth.broker.token",
@@ -921,7 +984,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "auth.encrypt",
@@ -929,7 +993,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "auth.accountPolicies",
@@ -937,7 +1002,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "auth.unpausedProviders",
@@ -984,7 +1050,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "disabledProviders",
@@ -992,7 +1059,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "modelRoleStorage",
@@ -1020,7 +1088,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "judgment.attemptTimeoutMs",
@@ -1028,7 +1097,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "modelPresets",
@@ -1036,7 +1106,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "modelTags",
@@ -1044,7 +1115,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "modelProviderOrder",
@@ -1052,7 +1124,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "cycleOrder",
@@ -1060,7 +1133,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "workspace.additionalDirectories",
@@ -1068,7 +1142,8 @@
 			"group": "General",
 			"label": "Additional Workspace Dirs",
 			"description": "Extra workspace directories added to every session as additional roots (multi-root workspace). Managed live via /add-dir and /remove-dir. Paths resolve relative to cwd; absolute paths recommended. The agent is told these roots exist and can read/grep/glob them.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "contextFiles.extra",
@@ -1076,7 +1151,8 @@
 			"group": "General",
 			"label": "Extra Context Files",
 			"description": "Extra instruction filenames loaded beside AGENTS.md. Use a JSON list of names, not paths, e.g. [\"AGENTS.local.md\"]; [] disables extras. Start a new session to load them.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "contextPromotion.enabled",
@@ -1084,7 +1160,8 @@
 			"group": "General",
 			"label": "Auto-Promote Context",
 			"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by Retry Model Fallback",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "extendedContext",
@@ -1092,7 +1169,8 @@
 			"group": "General",
 			"label": "Extended Context",
 			"description": "Use larger context windows where supported; may incur premium pricing. Off keeps default or standard-pricing windows",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.enabled",
@@ -1100,7 +1178,8 @@
 			"group": "Compaction",
 			"label": "Auto-Compact",
 			"description": "Automatically compact context when it gets too large",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.experimentalContextManagement",
@@ -1108,7 +1187,8 @@
 			"group": "Compaction",
 			"label": "Notes-backed context windows (experimental)",
 			"description": "Keep persistent notes and searchable raw history across context windows.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.midTurnEnabled",
@@ -1116,7 +1196,8 @@
 			"group": "Compaction",
 			"label": "Mid-Turn Compaction",
 			"description": "Check thresholds at safe mid-turn tool-loop boundaries before the next provider request; subagents always check, since their whole assignment is one turn",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.methodOrder",
@@ -1294,7 +1375,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.modelThresholdsEnabled",
@@ -1302,7 +1384,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.handoffSaveToDisk",
@@ -1310,7 +1393,8 @@
 			"group": "Compaction",
 			"label": "Save Handoff Docs",
 			"description": "Save generated handoff documents to markdown files for the auto-handoff flow",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.handoffTimeoutSeconds",
@@ -1348,7 +1432,8 @@
 			"group": "Compaction",
 			"label": "Remote Compaction V2",
 			"description": "Use Responses streaming compaction for compatible remote compaction models",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.asyncEnabled",
@@ -1356,7 +1441,8 @@
 			"group": "Compaction",
 			"label": "Async Compaction",
 			"description": "Speculatively summarize in the background as context nears the compaction threshold, then splice the ready result in when the threshold is crossed",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.reserveTokens",
@@ -1364,7 +1450,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.summaryMaxTokens",
@@ -1372,7 +1459,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.keepRecentTokens",
@@ -1380,7 +1468,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.autoContinue",
@@ -1388,7 +1477,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.remoteEndpoint",
@@ -1396,7 +1486,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.v2RetainedMessageBudget",
@@ -1404,7 +1495,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.idleEnabled",
@@ -1412,7 +1504,8 @@
 			"group": "Compaction",
 			"label": "Idle Compaction",
 			"description": "Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.idleMethodOrder",
@@ -1560,7 +1653,8 @@
 			"group": "Compaction",
 			"label": "Supersede Stale Reads",
 			"description": "Prune older read results when the same file is read again (cache-aware, runs every turn)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.dropUseless",
@@ -1568,7 +1662,8 @@
 			"group": "Compaction",
 			"label": "Elide Uneventful Results",
 			"description": "Prune tool results flagged contextually useless (no matches, timed-out waits) once consumed (cache-aware)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "compaction.spotlightTargetTokens",
@@ -1636,7 +1731,8 @@
 			"group": "Experimental",
 			"label": "Snapcompact Tool Results",
 			"description": "Experimental: render large tool results, the newest one included, as dense PNG image(s) instead of text (vision models only). Saves tokens on accumulated search and command output; read results stay text unless the model is known to edit exactly from images.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.format",
@@ -1819,7 +1915,8 @@
 			"group": "General",
 			"label": "Branch Summaries",
 			"description": "Prompt to summarize when leaving a branch",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "branchSummary.reserveTokens",
@@ -1827,7 +1924,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "session.worktreeScope",
@@ -1885,7 +1983,8 @@
 			"group": "Prewalk",
 			"label": "Enable Prewalk",
 			"description": "Start on the active model, then switch to a fast/cheap model (default the 'smol' role) at the first edit/write after the plan nudge's todo list exists — the strong model plans, commits the todos, and starts the implementation before handing off. Overridable per session with --prewalk / --no-prewalk.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "prewalk.from",
@@ -1893,7 +1992,8 @@
 			"group": "Prewalk",
 			"label": "Prewalk planning model",
 			"description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and Auto Prewalk's Escalate mode moves a front-loaded task to it before planning.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "prewalk.into",
@@ -1901,7 +2001,8 @@
 			"group": "Prewalk",
 			"label": "Prewalk target",
 			"description": "Model or role (default '@smol') that prewalk hands off to at the first edit/write: /prewalk, /prewalk restart, Enable Prewalk, and --prewalk. Auto-prewalk uses its own target.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "prewalk.auto",
@@ -1939,7 +2040,8 @@
 			"group": "Prewalk",
 			"label": "Auto-prewalk target",
 			"description": "Model or role (default '@smol') auto-prewalk hands off to at the first edit/write. '@initial' (Escalate only) hands back to the model and thinking level the task started on.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "prewalk.escalateTimeoutMs",
@@ -1947,7 +2049,8 @@
 			"group": "Prewalk",
 			"label": "Escalate judge timeout",
 			"description": "Milliseconds (default 1000) Auto Prewalk's Escalate mode waits for the judge before setup; a slower answer leaves the task on the active model. Raise it for a judge that routinely answers in more than a second.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.maxInFlightRequests",
@@ -1955,7 +2058,8 @@
 			"group": "Services",
 			"label": "Max In-Flight Requests",
 			"description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers are unlimited.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.describeForTextModels",
@@ -1963,7 +2067,8 @@
 			"group": "Vision",
 			"label": "Describe Images for Text Models",
 			"description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "defaultThinkingLevel",
@@ -2016,7 +2121,8 @@
 			"group": "Thinking",
 			"label": "Hide Thinking Blocks",
 			"description": "Hide thinking blocks in assistant responses",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "expandThinkingBlocks",
@@ -2024,7 +2130,8 @@
 			"group": "Thinking",
 			"label": "Expand Thinking Blocks",
 			"description": "Keep finished thinking blocks expanded instead of collapsing them when the turn ends",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "proseOnlyThinking",
@@ -2032,7 +2139,8 @@
 			"group": "Thinking",
 			"label": "Prose Only Thinking",
 			"description": "Omit code blocks from thinking summaries and replace them with an ellipsis",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "omitThinking",
@@ -2040,7 +2148,8 @@
 			"group": "Thinking",
 			"label": "Omit Thinking summaries",
 			"description": "Instruct upstream providers to completely omit thinking summaries from responses (where supported)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingProgressUpdates",
@@ -2048,15 +2157,8 @@
 			"group": "Thinking",
 			"label": "Progress updates instead of summaries",
 			"description": "Show the short progress notes a model writes between tool calls instead of thinking summaries (Claude Fable 5, Mythos 5.1+, Opus 5.5, Sonnet 5.5)",
-			"warning": null
-		},
-		{
-			"id": "relocateForeignReasoning",
-			"tab": "model",
-			"group": "Thinking",
-			"label": "Carry Foreign Reasoning to Claude",
-			"description": "After switching to Claude, keep code blocks and technical notes from other models' reasoning in their tool results instead of dropping that reasoning",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "externalThinking",
@@ -2064,7 +2166,8 @@
 			"group": "Thinking",
 			"label": "External Thinking",
 			"description": "Private scratchpad; not shown to user. Disables supported GPT, Claude, and Gemini reasoning",
-			"warning": "At your own risk: providers have flagged this request shape as abuse, up to account-level enforcement"
+			"warning": "At your own risk: providers have flagged this request shape as abuse, up to account-level enforcement",
+			"options": null
 		},
 		{
 			"id": "model.loopGuard.enabled",
@@ -2072,7 +2175,8 @@
 			"group": "Thinking",
 			"label": "Loop Guard",
 			"description": "Enable automatic stream loop detection for model reasoning and prose",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "model.loopGuard.checkAssistantContent",
@@ -2080,7 +2184,8 @@
 			"group": "Thinking",
 			"label": "Loop Guard Scan Prose",
 			"description": "Apply loop guard to assistant prose messages in addition to thinking logs",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "model.loopGuard.toolCallReminder",
@@ -2088,7 +2193,8 @@
 			"group": "Thinking",
 			"label": "Loop Guard Tool-Call Reminder",
 			"description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "model.toolCallLoopGuard.enabled",
@@ -2096,7 +2202,8 @@
 			"group": "Thinking",
 			"label": "Tool-Call Loop Guard",
 			"description": "Detect repeated tool-call patterns across turns and inject a corrective steer",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "model.toolCallLoopGuard.threshold",
@@ -2104,7 +2211,8 @@
 			"group": "Thinking",
 			"label": "Tool-Call Loop Threshold",
 			"description": "Consecutive repeated tool-call patterns required before the corrective steer is injected",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "model.toolCallLoopGuard.exemptTools",
@@ -2112,7 +2220,8 @@
 			"group": "Thinking",
 			"label": "Tool-Call Loop Exempt Tools",
 			"description": "Tool names, including tools run as commands through bash (for example mcp__peers_wait), that may repeat consecutively without triggering the cross-turn loop guard",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "inlineToolDescriptors",
@@ -2145,7 +2254,8 @@
 			"group": "Prompt",
 			"label": "Include Model in Prompt",
 			"description": "Surface the active model identifier in the system prompt so the agent knows which model it is",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "systemPromptTemplates",
@@ -2153,7 +2263,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "includeWorkspaceTree",
@@ -2161,7 +2272,8 @@
 			"group": "Prompt",
 			"label": "Include Workspace Tree",
 			"description": "Render the workspace directory tree in the system prompt. WARNING: This can bust prompt caching across sessions when files are modified.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "skillful",
@@ -2169,7 +2281,8 @@
 			"group": "Prompt",
 			"label": "List Skills in Prompt",
 			"description": "List available skills in the system prompt; disable to save context and toggle per-session with /skillful",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "personality",
@@ -2662,7 +2775,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.maxRetries",
@@ -2705,7 +2819,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.maxDelayMs",
@@ -2713,7 +2828,8 @@
 			"group": "Retry & Fallback",
 			"label": "Max Retry Delay",
 			"description": "Maximum wait between retries, in ms. When the retry would wait longer and no credential or model fallback succeeds, the request fails fast instead of sleeping (e.g. 3-hour Anthropic rate-limit windows). 0 disables the ceiling.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.waitForUsageReset",
@@ -2721,7 +2837,8 @@
 			"group": "Retry & Fallback",
 			"label": "Wait For Usage Reset",
 			"description": "Usage-limit waits within retry.maxDelayMs are already allowed. Enable this to also wait past that cap when the provider reports a reset time, such as a 5-hour or weekly quota window. Waits are abortable (󱊷) but also hold subagents, so leave off for unattended runs.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.modelFallback",
@@ -2729,7 +2846,8 @@
 			"group": "Retry & Fallback",
 			"label": "Retry Model Fallback",
 			"description": "Allow retry recovery to switch to models in retry.fallbackChains after provider errors. Independent of Auto-Promote Context",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.fallbackOn",
@@ -2762,7 +2880,8 @@
 			"group": "Retry & Fallback",
 			"label": "Rate Limit Walks Chain",
 			"description": "On a rate limit, do not hold the retry.fallbackChains walk for a turn whose thinking is signed by the failing model. Off (the default), such a turn keeps retrying the rate-limited model until retry.maxRetries is spent before the chain is reached.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.usageAwareFallback",
@@ -2770,7 +2889,8 @@
 			"group": "Retry & Fallback",
 			"label": "Usage-Aware Fallback",
 			"description": "Use reliable coding-plan quota reports to prefer same-provider accounts, then configured fallback models, before a hard usage limit. Ordinary configured API keys are excluded.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.usageReservePct",
@@ -2838,7 +2958,8 @@
 			"group": "Retry & Fallback",
 			"label": "Retry Fallback Chains",
 			"description": "JSON object mapping model roles, model selectors (\"provider/model-id\"), or provider wildcards (\"provider/*\") to ordered fallback selectors, e.g. {\"default\":[\"openai/gpt-4o-mini\"],\"google/*\":[\"google-vertex/*\"]}. Model-oriented keys apply whenever that model/provider is active, regardless of role; a \"provider/*\" entry keeps the failing model's id and swaps the provider. An id-prefixed wildcard (\"openrouter/google/*\") re-prefixes the failing model's bare id (google/gemini-x -> openrouter/google/gemini-x) and, used as a key, matches only that provider's ids under the prefix. A fallback entry may carry an explicit thinking suffix (\"provider/model:low\", \":high\", \":max\", \":off\"); a bare entry inherits the failing turn's effort, and \"provider/*\" entries always inherit.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "retry.fallbackRevertPolicy",
@@ -2866,7 +2987,17 @@
 			"group": "Retry & Fallback",
 			"label": "Anthropic Server-Side Fallback (Fable 5)",
 			"description": "When a Claude Fable 5 / Mythos 5 request is blocked by Anthropic's safety classifier, retry it on Claude Opus 5 server-side (Anthropic `server-side-fallback-2026-06-01` beta). Opt-in — leaving this off preserves the pre-fallback behavior for every request.",
-			"warning": null
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "providers.anthropic.dumpRefusals",
+			"tab": "providers",
+			"group": "Privacy",
+			"label": "Save Refused Requests",
+			"description": "When Claude refuses a request, save the request and the reply streamed before the refusal to ~/.omp/logs/http-400-requests/ (kept 7 days, 64 MB total); the error names the file",
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.anthropic.cacheKeepalive",
@@ -2874,7 +3005,8 @@
 			"group": "Retry & Fallback",
 			"label": "Anthropic Cache Keepalive",
 			"description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.anthropic.slowMode",
@@ -2882,7 +3014,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.ollama-cloud.maxConcurrency",
@@ -2890,7 +3023,8 @@
 			"group": "Services",
 			"label": "Ollama Cloud Max Concurrency",
 			"description": "Maximum concurrent Ollama Cloud subagent runs per process; 0 disables the provider-specific limit",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.webSearchTimeoutSeconds",
@@ -2933,7 +3067,8 @@
 			"group": "Services",
 			"label": "OpenAI Live Web Search",
 			"description": "Let OpenAI API web search fetch live pages. Off, it searches only OpenAI's cached index; healthcare models search only their clinical index.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.fireworksTier",
@@ -3221,7 +3356,8 @@
 			"group": "Protocol",
 			"label": "OpenAI Responses WebSockets",
 			"description": "Opt in for catalog-supported standard Responses models; model or request false disables it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.openaiLiveSteering",
@@ -3229,7 +3365,8 @@
 			"group": "Protocol",
 			"label": "OpenAI Live Steering",
 			"description": "Deliver messages typed while a GPT-6 response streams into that response over the Codex WebSocket, instead of waiting for the next tool boundary",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.muse-code.storeResponses",
@@ -3237,7 +3374,8 @@
 			"group": "Protocol",
 			"label": "Muse Code Stored Responses",
 			"description": "Store Muse Code results on Meta's servers so a turn whose connection drops is recovered instead of re-run. Stored runs keep prompts and outputs on Meta's side.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.openai-codex.daybreak",
@@ -3245,7 +3383,8 @@
 			"group": "Protocol",
 			"label": "Codex Daybreak Blue",
 			"description": "Automatically request the Daybreak Blue cyber access program on ChatGPT accounts eligible for it. OpenAI may use content from Daybreak Blue sessions to improve its models. Does not cover dedicated Daybreak Blue models (gpt-daybreak-blue-*), which may still run as Daybreak sessions.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "providers.cacheRetention",
@@ -3538,12 +3677,22 @@
 			]
 		},
 		{
+			"id": "providers.webSearchProviderChoice",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Model Picks Search Engine",
+			"description": "Let the model pick one engine from your web search chain per request. A picked engine does not fall back to the rest of the chain.",
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "providers.webKeyless",
 			"tab": "providers",
 			"group": "Services",
 			"label": "Keyless Web Services",
 			"description": "Let web search and URL reading use third-party services without your credential: keyless Parallel, Exa, Firecrawl, Keenable, and Perplexity, the Jina reader, and scraped engines (Startpage, DuckDuckGo, Ecosia, Google, Mojeek, Hacker News). Off, only services you configured run.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "codexResets.autoRedeem5h",
@@ -3601,7 +3750,8 @@
 			"group": "Services",
 			"label": "Codex Auto-Redeem Min Block",
 			"description": "Only auto-redeem when the natural unblock — the latest reset among the exhausted 5h/weekly windows — is at least this many minutes away (don't spend a scarce credit to save a short wait). Raise it (e.g. 360) to ignore 5h-only blocks.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "codexResets.keepCredits",
@@ -3609,7 +3759,8 @@
 			"group": "Services",
 			"label": "Codex Auto-Redeem Reserve",
 			"description": "Never auto-spend below this many saved resets (0 = the last credit may be spent automatically). Credits about to expire are exempt — a reserved credit that expires preserves nothing.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "codexResets.salvageHorizonHours",
@@ -3617,7 +3768,8 @@
 			"group": "Services",
 			"label": "Codex Reset Salvage Horizon",
 			"description": "With auto-redeem enabled, spend a saved Codex reset within this many hours of expiry when either chat window has meaningful usage. 0 disables early salvage; credits expiring within 5 minutes are still attempted regardless of usage.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "codexResets.expirySalvage",
@@ -3625,7 +3777,8 @@
 			"group": "Services",
 			"label": "Codex Reset Expiry Salvage",
 			"description": "Spend saved Codex resets that are about to expire, even when no chat window is exhausted (a full reset forfeits any remaining weekly headroom and restarts the window). Off: auto-redeem only restores an exhausted, blocked account, and expiring credits are left to lapse, including the 5-minute last chance.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "claudeResets.autoRedeem5h",
@@ -3708,7 +3861,8 @@
 			"group": "Services",
 			"label": "Claude Auto-Redeem Min Block",
 			"description": "Only auto-redeem when the natural unblock — the latest reset among the exhausted covered windows — is at least this many minutes away. A 5-hour-only reset is never used for a weekly or model-scoped block.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "claudeResets.keepCredits",
@@ -3716,7 +3870,8 @@
 			"group": "Services",
 			"label": "Claude Auto-Redeem Reserve",
 			"description": "Keep at least this many Claude resets banked (0 allows the last eligible reset to be spent automatically). The reserve applies to early salvage, but not to eligible resets expiring within 5 minutes.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "claudeResets.salvageHorizonHours",
@@ -3724,7 +3879,8 @@
 			"group": "Services",
 			"label": "Claude Reset Salvage Horizon",
 			"description": "With auto-redeem enabled, use a server-selected Cedar reset within this many hours of expiry when its covered windows have meaningful usage. 0 disables early salvage; eligible Cedar or Juniper resets expiring within 5 minutes are still attempted regardless of usage or reserve. Provider limit requirements still apply.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "provider.appendOnlyContext",
@@ -3757,7 +3913,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingBudgets.low",
@@ -3765,7 +3922,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingBudgets.medium",
@@ -3773,7 +3931,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingBudgets.high",
@@ -3781,7 +3940,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingBudgets.xhigh",
@@ -3789,7 +3949,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "thinkingBudgets.max",
@@ -3797,7 +3958,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "session.warnCost",
@@ -3805,7 +3967,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "session.maxCost",
@@ -3813,7 +3976,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "setupVersion",
@@ -3821,7 +3985,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autoResume",
@@ -3829,7 +3994,8 @@
 			"group": "Startup & Updates",
 			"label": "Auto Resume",
 			"description": "Automatically resume the most recent session in the current directory. If its model cannot be restored and model fallback is disabled, interactive startup warns and starts a new session without the saved history",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "git.enabled",
@@ -3837,7 +4003,8 @@
 			"group": "Git",
 			"label": "Enable Git Integration",
 			"description": "Show git branch, status, and PR information in the TUI and watch repository metadata.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "git.childRepoDiscovery",
@@ -3845,7 +4012,8 @@
 			"group": "Git",
 			"label": "Discover Child Repository",
 			"description": "Outside a repository, scan direct child directories and adopt a single child checkout for the status line, git/PR lookup, and prompt context.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "theme.dark",
@@ -3853,7 +4021,8 @@
 			"group": "Theme",
 			"label": "Dark Theme",
 			"description": "Theme used when the terminal has a dark background",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "theme.light",
@@ -3861,7 +4030,8 @@
 			"group": "Theme",
 			"label": "Light Theme",
 			"description": "Theme used when the terminal has a light background",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "symbolPreset",
@@ -3894,7 +4064,8 @@
 			"group": "Theme",
 			"label": "Color-Blind Mode",
 			"description": "Use blue instead of green for diff additions",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "composer.shape",
@@ -3902,7 +4073,8 @@
 			"group": "Composer",
 			"label": "Composer Shape",
 			"description": "Visual layout of the input editor and status line",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "composer.tokenRate",
@@ -3910,7 +4082,8 @@
 			"group": "Composer",
 			"label": "Generation Rate",
 			"description": "Show a live generation tok/s readout: on the working row next to the session title, or in the native composer bar right after the thinking level, where the last reading stays between turns. Estimated from streamed deltas and corrected by the provider's billed output count as each message completes.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "composer.providerIcon",
@@ -3918,7 +4091,8 @@
 			"group": "Composer",
 			"label": "Provider Icon",
 			"description": "In the native composer bar, lead the model name with the provider's icon: the one set in the /model hub (`providerIcons` in models.yml), else Tern's logo for it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.preset",
@@ -4046,7 +4220,8 @@
 			"group": "Status Line",
 			"label": "Session Accent",
 			"description": "Use the session name color for the editor border and status line gap",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.transparent",
@@ -4054,7 +4229,8 @@
 			"group": "Status Line",
 			"label": "Transparent Status Line",
 			"description": "Use the terminal's default background for the status line instead of the theme's `statusLineBg`. Powerline end caps are dropped because they need a contrasting fill to bridge into the surrounding terminal.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.compactThinkingLevel",
@@ -4062,7 +4238,8 @@
 			"group": "Status Line",
 			"label": "Compact Thinking Level",
 			"description": "Show the thinking level as a single icon on the model name instead of a separate ` · <level>` suffix; in Tern's composer, as the model chip's icon instead of a separate chip (click the icon to cycle it).",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.showHookStatus",
@@ -4070,7 +4247,8 @@
 			"group": "Status Line",
 			"label": "Show Hook Status",
 			"description": "Display hook status messages below the status line",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.leftSegments",
@@ -4078,7 +4256,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.rightSegments",
@@ -4086,7 +4265,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "statusLine.segmentOptions",
@@ -4094,7 +4274,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "terminal.showImages",
@@ -4102,7 +4283,8 @@
 			"group": "Images",
 			"label": "Show Inline Images",
 			"description": "Render images inline in the terminal",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.noAutoResize",
@@ -4110,7 +4292,8 @@
 			"group": "Images",
 			"label": "Keep Original Image Size",
 			"description": "Stop resizing large images to 1568px max for model compatibility: attached and @file images keep their original size, which a provider may reject. Images from extension before_agent_start payloads and custom messages stay capped either way. Images that extension context hooks add are not resized, except WebP a model cannot decode, which is re-encoded at full size when on.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.blockImages",
@@ -4118,7 +4301,8 @@
 			"group": "Images",
 			"label": "Block Images",
 			"description": "Prevent images from being sent to LLM providers",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.maxInlineImageColumns",
@@ -4126,7 +4310,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.maxInlineImageRows",
@@ -4134,7 +4319,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.maxInlineImages",
@@ -4142,7 +4328,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.resizeScrollback",
@@ -4195,7 +4382,8 @@
 			"group": "Display",
 			"label": "Fullscreen Copy on Select",
 			"description": "Copy a fullscreen text selection on release (default true).",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.wheelLines",
@@ -4203,7 +4391,8 @@
 			"group": "Display",
 			"label": "Fullscreen Wheel Lines",
 			"description": "Fullscreen wheel rows per report; zero follows gesture velocity.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.fullscreenMouse",
@@ -4211,7 +4400,8 @@
 			"group": "Display",
 			"label": "Fullscreen Mouse",
 			"description": "Use the mouse for transcript selection, scrollbar and wheel. Off leaves selection to the terminal; use keyboard scrolling instead.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.exitTranscript",
@@ -4219,7 +4409,8 @@
 			"group": "Display",
 			"label": "Fullscreen Exit Transcript",
 			"description": "Write the transcript to the normal screen on exit. Off restores the original screen without appending it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.scrollbar",
@@ -4227,7 +4418,8 @@
 			"group": "Display",
 			"label": "Fullscreen Scrollbar",
 			"description": "Show the fullscreen scrollbar when there is overflow (default true).",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "terminal.showProgress",
@@ -4235,7 +4427,8 @@
 			"group": "Display",
 			"label": "Native Terminal Progress",
 			"description": "Emit OSC 9;4 indeterminate progress while the agent or context maintenance is running (always on in Tern)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "terminal.programStatus",
@@ -4243,7 +4436,8 @@
 			"group": "Display",
 			"label": "Program Status (OSC 7501)",
 			"description": "Report whether the agent is working, waiting on you, done, or failed over OSC 7501, for terminal tab indicators and agent inboxes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.textSizing",
@@ -4251,7 +4445,8 @@
 			"group": "Display",
 			"label": "Large Headings (Kitty)",
 			"description": "Render Markdown H1 headings at 2x scale using Kitty's OSC 66 text-sizing protocol. Only takes effect on Kitty terminals; ignored everywhere else. Off by default.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.colorfulMarkdown",
@@ -4259,7 +4454,8 @@
 			"group": "Display",
 			"label": "Colorful Markdown",
 			"description": "Color headings by level, bold and italic text, inline code, and table headers from the theme's ANSI palette. Off uses one heading color and plain bold/italic.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.renderMermaid",
@@ -4267,7 +4463,8 @@
 			"group": "Display",
 			"label": "Render Mermaid Diagrams",
 			"description": "Render Mermaid fenced code blocks as ASCII diagrams",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.codeFrame",
@@ -4275,7 +4472,8 @@
 			"group": "Display",
 			"label": "Frame Code Blocks",
 			"description": "Draw code blocks between a dashed hairline carrying the language and a bare one, instead of literal ``` rows (indented blocks included). Selecting the code rows copies the same text; selecting the whole block copies the hairlines, not ``` fences. Plain terminal only; the native view ignores it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.renderSvg",
@@ -4283,7 +4481,8 @@
 			"group": "Display",
 			"label": "Render SVG Figures",
 			"description": "Invite the agent to draw diagrams and charts as SVG, rendered inline as images on terminals that show graphics",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.renderEmbeds",
@@ -4291,7 +4490,8 @@
 			"group": "Display",
 			"label": "Render Embedded Images and Pages",
 			"description": "Invite the agent to show pictures with <img> and web pages with <iframe>, loading them (remote addresses included) to draw inline on terminals that show graphics",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.autoGraph",
@@ -4329,7 +4529,8 @@
 			"group": "Display",
 			"label": "Agent Reactions",
 			"description": "Invite the agent to react to your message with an emoji badge on its bubble",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.codexResetFireworks",
@@ -4337,7 +4538,8 @@
 			"group": "Display",
 			"label": "Codex Reset Fireworks",
 			"description": "Celebrate unscheduled Codex weekly usage resets and newly banked saved resets with a top-third fireworks overlay that remains until 󱊷",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.titleState",
@@ -4345,7 +4547,8 @@
 			"group": "Display",
 			"label": "Terminal Title Run State",
 			"description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL and VS Code), '>' when it's your turn, '!' when the agent is waiting on you",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.titlePrefix",
@@ -4353,7 +4556,8 @@
 			"group": "Display",
 			"label": "Terminal Title Prefix",
 			"description": "Text put before omp's terminal title (e.g. an emoji per profile, '🔵 π > project'); empty for none. An extension's own title is shown as is",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.titleSpinner",
@@ -4456,7 +4660,8 @@
 			"group": "Display",
 			"label": "Link URLs",
 			"description": "Show the target URL in parentheses after named markdown links; off only hides it where terminal hyperlinks make the label clickable",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.hyperlinks",
@@ -4464,7 +4669,8 @@
 			"group": "Display",
 			"label": "Terminal Hyperlinks",
 			"description": "Wrap paths and URLs in OSC 8 hyperlinks for terminal-native click-to-open (auto: detect support; off: never; always: unconditional)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.mouse",
@@ -4472,7 +4678,8 @@
 			"group": "Display",
 			"label": "Mouse Click-to-Focus",
 			"description": "Capture mouse clicks in the main session so live subagent cards and HUD rows focus on click, with a hover highlight on the target, and clicks on extension-owned links reach their extension (the link-hint key picks them without the mouse). Native text selection becomes 󰘶+drag while on, and in inline mode mouse capture stops native wheel scrolling — the terminal reports wheel ticks to omp instead — so scroll with the terminal's keyboard scrollback keys, or turn this off",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.tight",
@@ -4480,7 +4687,8 @@
 			"group": "Display",
 			"label": "Tight Layout",
 			"description": "Remove the standard one-cell horizontal inset from terminal output; message bubbles and tool frames keep their padding",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.shimmer",
@@ -4563,7 +4771,8 @@
 			"group": "Display",
 			"label": "Subagent Live Preview",
 			"description": "Show each pinned subagent's current (or most recent) tool call beneath its row",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.smoothStreaming",
@@ -4571,7 +4780,8 @@
 			"group": "Display",
 			"label": "Smooth Streaming",
 			"description": "Reveal assistant text and streamed tool input smoothly while chunks arrive (Tern types assistant text out itself)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.toolActivity",
@@ -4604,7 +4814,8 @@
 			"group": "Display",
 			"label": "Show Token Usage",
 			"description": "Show per-turn token usage on assistant messages",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.showTurnTime",
@@ -4612,7 +4823,17 @@
 			"group": "Display",
 			"label": "Show Turn Time",
 			"description": "Show the total prompt-to-yield time (including tool calls) on assistant message usage rows",
-			"warning": null
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "display.stepSummaries",
+			"tab": "appearance",
+			"group": "Display",
+			"label": "Step Summaries",
+			"description": "Caption each tool-calling step in plain English above its usage row; a step of reads folded into a read group has no row of its own and stays uncaptioned. Each caption sends a small request to the tiny role's model, which may be another provider unless models.offline is on. The request carries the step's text and its tool calls and results, but not your request or the model's thinking.",
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.cacheMissMarker",
@@ -4620,7 +4841,8 @@
 			"group": "Display",
 			"label": "Cache Miss Marker",
 			"description": "Show a divider after an assistant turn whose request lost (missed) the prompt cache",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.shellVisualization",
@@ -4628,7 +4850,8 @@
 			"group": "Display",
 			"label": "Shell Visualization",
 			"description": "Show bash commands as an interactive execution visualization instead of plain shell commands",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "display.advisorCollapsedLines",
@@ -4671,7 +4894,8 @@
 			"group": "Display",
 			"label": "Collapse Compacted History",
 			"description": "Collapse pre-compaction history behind the summary divider on the live transcript; disable to keep the full transcript inline with dividers at each compaction point",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "showHardwareCursor",
@@ -4679,7 +4903,8 @@
 			"group": "Display",
 			"label": "Show Hardware Cursor",
 			"description": "Show terminal cursor for IME support",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.imeSafeCursor",
@@ -4687,7 +4912,8 @@
 			"group": "Display",
 			"label": "IME-Safe Prompt Layout",
 			"description": "Move the prompt's bottom border to a separate row so macOS IME preedit cannot displace it. Requires Show Hardware Cursor.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "steeringMode",
@@ -4695,7 +4921,8 @@
 			"group": "Input",
 			"label": "Steering Mode",
 			"description": "How to process queued messages while agent is working",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "followUpMode",
@@ -4703,7 +4930,8 @@
 			"group": "Input",
 			"label": "Follow-Up Mode",
 			"description": "How to drain follow-up messages after a turn completes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "interruptMode",
@@ -4711,7 +4939,8 @@
 			"group": "Input",
 			"label": "Interrupt Mode",
 			"description": "When steering messages interrupt tool execution",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "btw.inject",
@@ -4719,7 +4948,8 @@
 			"group": "Input",
 			"label": "/btw Steering Inject",
 			"description": "When you ask /btw for a steering prompt, it drafts one in <inject> tags, highlighted in the answer; Alt+I (app.btw.inject) sends it to the main session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.vimMode",
@@ -4727,7 +4957,8 @@
 			"group": "Input",
 			"label": "Vim Editing Mode",
 			"description": "Modal prompt editing. 󱊷 leaves Insert mode; Normal mode has hjkl, 0, $, ^, w, b, e, gg, G, counts, x/D/C, dd/yy, p and u; operators take motions or text objects (diw, ca(, dap); v/V start a Visual selection that y copies and d deletes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.vimModeDisplay",
@@ -4760,7 +4991,8 @@
 			"group": "Input",
 			"label": "Vim Show Command",
 			"description": "Show the command being typed in the status line, like Vim's showcmd: 15d before its last d. Shows even when the mode indicator is hidden",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.vimYankToClipboard",
@@ -4768,7 +5000,8 @@
 			"group": "Input",
 			"label": "Vim Yanks Copy to Clipboard",
 			"description": "Every Vim yank also copies to the system clipboard, as in Vim with clipboard=unnamed. Off: only \"+y and \"*y do",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tui.vimStartMode",
@@ -4851,7 +5084,8 @@
 			"group": "Input",
 			"label": "Recall Cleared Drafts",
 			"description": "Keep drafts cleared with Ctrl+C in local ↑/↓ history until exit; disabling affects future clears",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "doubleEscapeAction",
@@ -4859,7 +5093,8 @@
 			"group": "Input",
 			"label": "Double-Escape Action",
 			"description": "What pressing 󱊷 twice with an empty editor does: open the transcript rewind selector, open the session tree, or nothing",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.bareExitOnEmptySession",
@@ -4867,7 +5102,8 @@
 			"group": "Input",
 			"label": "Bare Exit on Empty Session",
 			"description": "Submitting exactly `exit`, `quit`, or `q` (any case) before the first message quits instead of prompting the model",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.confirmExit",
@@ -4875,7 +5111,8 @@
 			"group": "Input",
 			"label": "Exit Confirmation",
 			"description": "What Ctrl+D on an empty editor does before quitting: nothing (quit at once), require a second press within a moment, or ask for confirmation",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.confirmClear",
@@ -4883,7 +5120,8 @@
 			"group": "Input",
 			"label": "Clear Confirmation",
 			"description": "What Ctrl+C on a non-empty prompt does before clearing it: nothing (clear at once), require a second press within a moment, or ask for confirmation",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.confirmInterrupt",
@@ -4891,7 +5129,8 @@
 			"group": "Input",
 			"label": "Confirm Stopping a Turn",
 			"description": "󱊷 on a running main-agent turn asks before stopping it; the stop control still stops at once",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.bareSlashCommands",
@@ -4899,7 +5138,8 @@
 			"group": "Input",
 			"label": "Bare Slash Commands",
 			"description": "Submitting exactly a command name without the leading `/` (e.g. `model`, `compact`) runs that slash command; once the session has messages, press Enter twice to confirm",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "input.continueShortcuts",
@@ -4927,7 +5167,8 @@
 			"group": "Input",
 			"label": "Session Tree Filter",
 			"description": "Default filter mode when opening the session tree",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autocompleteMaxVisible",
@@ -4975,7 +5216,8 @@
 			"group": "Input",
 			"label": "Typo Detection (macOS)",
 			"description": "Mark misspelled prompt words with the active macOS dictionaries",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spelling.autocomplete",
@@ -5013,7 +5255,8 @@
 			"group": "Input",
 			"label": "Composer Predictions",
 			"description": "After a completed turn, ask the active model to predict your next message and show it as ghost text in the empty composer; 󰌒 or → inserts it without sending. Extra usage: every completed turn sends one more billed request over the whole conversation (counted in /stats)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "composer.predictionAlternatives",
@@ -5021,7 +5264,8 @@
 			"group": "Input",
 			"label": "Prediction Alternatives",
 			"description": "Ask for up to four distinct predictions instead of one, most likely first. The ghost text shows the first one your draft matches; after inserting one, press 󰌒 again to pick another. The same single request returns a few more output tokens",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "composer.predictionTimeoutMs",
@@ -5059,7 +5303,8 @@
 			"group": "Input",
 			"label": "Autocorrect (macOS)",
 			"description": "Apply confident macOS spelling corrections after completed words",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "emojiAutocomplete",
@@ -5067,7 +5312,8 @@
 			"group": "Input",
 			"label": "Emoji Autocomplete",
 			"description": "Suggest emojis from `:name:` shortcodes and expand text emoticons like `:D` or `:-)`",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "paste.largeMenuThreshold",
@@ -5110,7 +5356,8 @@
 			"group": "Startup & Updates",
 			"label": "Quiet Startup",
 			"description": "Skip welcome screen and startup status messages",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "startup.modelScopeNotice",
@@ -5118,7 +5365,8 @@
 			"group": "Startup & Updates",
 			"label": "Model Scope Notice",
 			"description": "On startup, list the models Ctrl+P cycles through when --models or enabledModels scopes them. Quiet Startup still suppresses it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "startup.showSplash",
@@ -5126,7 +5374,8 @@
 			"group": "Startup & Updates",
 			"label": "Show Startup Splash",
 			"description": "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup and reduced or no Motion still suppress it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "startup.setupWizard",
@@ -5134,7 +5383,8 @@
 			"group": "Startup & Updates",
 			"label": "Setup Wizard",
 			"description": "Show newly added onboarding steps once per setup version",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "startup.checkUpdate",
@@ -5142,7 +5392,8 @@
 			"group": "Startup & Updates",
 			"label": "Check for Updates",
 			"description": "Check for omp updates on startup",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "update.channel",
@@ -5170,7 +5421,8 @@
 			"group": "Startup & Updates",
 			"label": "Auto Update",
 			"description": "Install omp updates in the background on startup; the next launch runs the new version",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "marketplace.autoUpdate",
@@ -5228,7 +5480,8 @@
 			"group": "Magic Keywords",
 			"label": "Magic Keywords",
 			"description": "Enable hidden notices for standalone ultrathink, chillax, orchestrate, workflowz, jevify keywords",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "magicKeywords.ultrathink",
@@ -5236,7 +5489,8 @@
 			"group": "Magic Keywords",
 			"label": "Ultrathink Keyword",
 			"description": "Let standalone ultrathink request maximum automatic thinking and append its hidden notice",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "magicKeywords.chillax",
@@ -5244,7 +5498,8 @@
 			"group": "Magic Keywords",
 			"label": "Chillax Keyword",
 			"description": "Let standalone chillax drop thinking to the model's lowest effort (models with per-message effort, even mid-turn) and append its hidden notice",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "magicKeywords.orchestrate",
@@ -5252,7 +5507,8 @@
 			"group": "Magic Keywords",
 			"label": "Orchestrate Keyword",
 			"description": "Let standalone orchestrate append its hidden multi-agent orchestration notice",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "magicKeywords.workflow",
@@ -5260,7 +5516,8 @@
 			"group": "Magic Keywords",
 			"label": "Workflow Keyword",
 			"description": "Let standalone workflowz append its hidden eval workflow notice",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "magicKeywords.jevify",
@@ -5268,7 +5525,8 @@
 			"group": "Magic Keywords",
 			"label": "Jevify Keyword",
 			"description": "Let standalone jevify append its hidden bulk-judge classification notice",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "completion.notify",
@@ -5276,7 +5534,8 @@
 			"group": "Notifications",
 			"label": "Completion Notification",
 			"description": "Notify when the agent finishes a turn or a plan is ready for approval",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "error.notify",
@@ -5284,7 +5543,8 @@
 			"group": "Notifications",
 			"label": "Error Notification",
 			"description": "Notify when the agent stops with an error",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ask.timeout",
@@ -5327,7 +5587,8 @@
 			"group": "Notifications",
 			"label": "Ask Notification",
 			"description": "Notify when the ask tool is waiting for input",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "pty.notify",
@@ -5335,7 +5596,8 @@
 			"group": "Notifications",
 			"label": "Console Notification",
 			"description": "Notify when an interactive console (bash `pty`) is waiting on you",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "recap.enabled",
@@ -5343,7 +5605,8 @@
 			"group": "Notifications",
 			"label": "Idle Recap",
 			"description": "Generate a brief LLM recap of where things stand after the terminal has been idle",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "recap.idleSeconds",
@@ -5421,7 +5684,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.maxRolloutsPerStartup",
@@ -5429,7 +5693,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.maxRolloutAgeDays",
@@ -5437,7 +5702,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.minRolloutIdleHours",
@@ -5445,7 +5711,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.threadScanLimit",
@@ -5453,7 +5720,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.maxRawMemoriesForGlobal",
@@ -5461,7 +5729,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.stage1Concurrency",
@@ -5469,7 +5738,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.stage1LeaseSeconds",
@@ -5477,7 +5747,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.stage1RetryDelaySeconds",
@@ -5485,7 +5756,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.phase2LeaseSeconds",
@@ -5493,7 +5765,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.phase2RetryDelaySeconds",
@@ -5501,7 +5774,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.phase2HeartbeatSeconds",
@@ -5509,7 +5783,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.rolloutPayloadPercent",
@@ -5517,7 +5792,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.phase1InputTokenLimit",
@@ -5525,7 +5801,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.fallbackTokenLimit",
@@ -5533,7 +5810,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "memories.summaryInjectionTokenLimit",
@@ -5541,7 +5819,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autolearn.enabled",
@@ -5549,7 +5828,8 @@
 			"group": "Auto-Learn",
 			"label": "Auto-Learn (experimental)",
 			"description": "After the agent stops, nudge it to capture lessons to memory and create/enhance isolated managed skills",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autolearn.autoContinue",
@@ -5557,7 +5837,8 @@
 			"group": "Auto-Learn",
 			"label": "Auto-run capture at stop",
 			"description": "When on, auto-run one private capture turn at stop (uses extra tokens). When off, only standing auto-learn guidance remains.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autolearn.minToolCalls",
@@ -5565,7 +5846,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "autolearn.maxTurns",
@@ -5573,7 +5855,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.dbPath",
@@ -5581,7 +5864,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi DB Path",
 			"description": "Optional SQLite DB path; a leading ~ is the home directory. Defaults to the agent memories directory.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.bank",
@@ -5589,7 +5873,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Bank",
 			"description": "Optional shared bank base name. Per-project modes derive project-local banks from it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.scoping",
@@ -5642,7 +5927,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Auto Recall",
 			"description": "Recall local memories into the first turn of each session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.recallRelevance",
@@ -5675,7 +5961,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Auto Retain",
 			"description": "Retain completed conversation turns into local Mnemopi memory",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.polyphonicRecall",
@@ -5683,7 +5970,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Polyphonic Recall",
 			"description": "Fuse recall with graph, fact, vector and temporal voices so linked memories surface without a keyword match",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.enhancedRecall",
@@ -5691,7 +5979,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Enhanced Recall",
 			"description": "Cache recall results for repeated and similar queries with identical options; any memory write clears it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.proactiveLinking",
@@ -5699,7 +5988,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Proactive Linking",
 			"description": "Ingest new memories into the episodic graph as they are stored, linking them to related entities and memories",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.noEmbeddings",
@@ -5707,7 +5997,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Disable Embeddings",
 			"description": "Force deterministic FTS-only recall instead of vector embeddings",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.embeddingModel",
@@ -5715,7 +6006,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Embedding Model",
 			"description": "Advanced: explicit embedding model id that overrides the variant. Leave empty to use mnemopi.embeddingVariant.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.embeddingApiUrl",
@@ -5723,7 +6015,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Embedding API URL",
 			"description": "Optional OpenAI-compatible embedding endpoint passed to Mnemopi",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.embeddingApiKey",
@@ -5731,7 +6024,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Embedding API Key",
 			"description": "Optional embedding API key passed to Mnemopi",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.embeddingQueryPrefix",
@@ -5739,7 +6033,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Embedding Query Prefix",
 			"description": "Text prepended to recall queries before embedding, for instruction-tuned embedders (Qwen3-Embedding, E5); stored memories are embedded unchanged",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.embeddingInputType",
@@ -5747,7 +6042,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi Embedding Input Type",
 			"description": "Send input_type (query for recall, passage for stored memories) with embedding API requests; NVIDIA NIM asymmetric embedders require it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.llmMode",
@@ -5780,7 +6076,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi LLM Base URL",
 			"description": "Optional OpenAI-compatible LLM endpoint for Mnemopi remote mode",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.llmApiKey",
@@ -5788,7 +6085,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi LLM API Key",
 			"description": "Optional LLM API key for Mnemopi remote mode",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.llmModel",
@@ -5796,7 +6094,8 @@
 			"group": "Mnemopi",
 			"label": "Mnemopi LLM Model",
 			"description": "Optional LLM model name for Mnemopi remote mode",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.retainEveryNTurns",
@@ -5804,7 +6103,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.recallLimit",
@@ -5812,7 +6112,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.recallContextTurns",
@@ -5820,7 +6121,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.recallMaxQueryChars",
@@ -5828,7 +6130,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.injectionTokenLimit",
@@ -5836,7 +6139,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mnemopi.debug",
@@ -5844,7 +6148,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.apiUrl",
@@ -5852,7 +6157,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight API URL",
 			"description": "Hindsight server URL (Cloud or self-hosted)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.apiToken",
@@ -5860,7 +6166,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight API Token",
 			"description": "Bearer token for authenticated Hindsight servers",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.bankId",
@@ -5868,7 +6175,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Bank ID",
 			"description": "Memory bank identifier (default: project name)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.bankIdPrefix",
@@ -5876,7 +6184,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.scoping",
@@ -5909,7 +6218,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Global Scope",
 			"description": "Let retain and learn take scope: global, which stores a memory without the project tag so every project recalls it. Needs global or per-project-tagged scoping",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.bankMission",
@@ -5917,7 +6227,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.retainMission",
@@ -5925,7 +6236,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.autoRecall",
@@ -5933,7 +6245,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Auto Recall",
 			"description": "Recall memories on the first turn of each session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.autoRetain",
@@ -5941,7 +6254,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Auto Retain",
 			"description": "Retain transcript every N turns and at session boundaries",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.retainMode",
@@ -5969,7 +6283,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.retainOverlapTurns",
@@ -5977,7 +6292,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.retainContext",
@@ -5985,7 +6301,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.conversationTags",
@@ -5993,7 +6310,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallBudget",
@@ -6001,7 +6319,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallMaxTokens",
@@ -6009,7 +6328,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallContextTurns",
@@ -6017,7 +6337,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallMaxQueryChars",
@@ -6025,7 +6346,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallTypes",
@@ -6033,7 +6355,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.debug",
@@ -6041,7 +6364,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.requestTimeoutMs",
@@ -6049,7 +6373,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.reflectTimeoutMs",
@@ -6057,7 +6382,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.recallTimeoutMs",
@@ -6065,7 +6391,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.retainTimeoutMs",
@@ -6073,7 +6400,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.mentalModelsEnabled",
@@ -6081,7 +6409,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Mental Models",
 			"description": "Read curated reflect summaries (mental models) into developer instructions at boot. Loads existing models on the bank — does not write. Pair with hindsight.mentalModelAutoSeed to also auto-create the built-in seed set.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.mentalModelAutoSeed",
@@ -6089,7 +6418,8 @@
 			"group": "Hindsight",
 			"label": "Hindsight Mental Model Auto-Seed",
 			"description": "At session start, create any built-in mental models (project-conventions, project-decisions, user-preferences) that do not yet exist on the bank.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.mentalModelMaxTokens",
@@ -6097,7 +6427,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "hindsight.mentalModelMaxRenderChars",
@@ -6105,7 +6436,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ttsr.enabled",
@@ -6113,7 +6445,8 @@
 			"group": "Rules (TTSR)",
 			"label": "TTSR",
 			"description": "Interrupt the agent mid-stream when output matches rule patterns (Time-Traveling Stream Rules)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ttsr.judge",
@@ -6146,7 +6479,8 @@
 			"group": "Rules (TTSR)",
 			"label": "TTSR Context Mode",
 			"description": "What to do with partial output when TTSR triggers",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ttsr.interruptMode",
@@ -6184,7 +6518,8 @@
 			"group": "Rules (TTSR)",
 			"label": "TTSR Repeat Mode",
 			"description": "How rules can repeat: once per session or after a message gap",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ttsr.repeatGap",
@@ -6227,7 +6562,8 @@
 			"group": "Rules (TTSR)",
 			"label": "Built-in Rules",
 			"description": "Load the default rules shipped with the agent (override individually with ttsr.disabledRules)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ttsr.disabledRules",
@@ -6235,15 +6571,17 @@
 			"group": "Rules (TTSR)",
 			"label": "Disabled Rules",
 			"description": "Rule names to ignore entirely (applies to bundled defaults and your own rules)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.mode",
 			"tab": "files",
 			"group": "Editing",
 			"label": "Edit Mode",
-			"description": "Select the edit tool variant (replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
-			"warning": null
+			"description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.magic.model",
@@ -6251,7 +6589,8 @@
 			"group": "Editing",
 			"label": "Magic Edit Model",
 			"description": "Model selector or role alias (@slow) for the model that applies magic-mode changes, empty = smol role",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.modelVariants",
@@ -6259,7 +6598,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.fuzzyMatch",
@@ -6267,7 +6607,8 @@
 			"group": "Editing",
 			"label": "Fuzzy Match",
 			"description": "Accept high-confidence fuzzy matches for whitespace differences",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.fuzzyThreshold",
@@ -6305,7 +6646,8 @@
 			"group": "Editing",
 			"label": "Abort on Failed Preview",
 			"description": "Abort streaming edit tool calls when patch preview fails",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.recoverInlineEdits",
@@ -6313,7 +6655,8 @@
 			"group": "Editing",
 			"label": "Recover Inline Edit Payloads",
 			"description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.blockAutoGenerated",
@@ -6321,7 +6664,8 @@
 			"group": "Editing",
 			"label": "Block Auto-Generated Files",
 			"description": "Prevent editing of files that appear to be auto-generated (protoc, sqlc, swagger, etc.)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.enforceSeenLines",
@@ -6329,7 +6673,8 @@
 			"group": "Editing",
 			"label": "Enforce Seen-Line Guard",
 			"description": "Reject edits anchored on lines a prior read/search never displayed in full",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.blackbox.enabled",
@@ -6337,7 +6682,8 @@
 			"group": "Editing",
 			"label": "Record Parse Regressions",
 			"description": "Append full before/after source when an edit introduces an AST parse failure",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "edit.autoRepair.enabled",
@@ -6345,7 +6691,8 @@
 			"group": "Editing",
 			"label": "Auto-Repair Parse Regressions",
 			"description": "When an edit breaks a file's AST parse, ask the smol model to fix the broken region (validated by re-parse; falls back to a warning)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellPath",
@@ -6353,7 +6700,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellCommandPrefix",
@@ -6361,7 +6709,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.enabled",
@@ -6369,7 +6718,8 @@
 			"group": "Bash",
 			"label": "Bash",
 			"description": "Enable the bash tool for shell command execution",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.allowCompoundCommands",
@@ -6377,7 +6727,8 @@
 			"group": "Bash",
 			"label": "Allow Compound Commands",
 			"description": "Evaluate literal && chains per command; unmatched commands use normal bash approval policy and mode",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.gitGuard",
@@ -6385,7 +6736,8 @@
 			"group": "Bash",
 			"label": "Git Guard",
 			"description": "Refuse git commands that discard or move shared work in a repository's main checkout: stash, reset --hard or to another commit, rebase/merge/pull/cherry-pick/revert (except continuing or aborting an active one), commit --amend, non-dry-run clean, and checkout/switch/restore outside a merge or rebase conflict. In a non-bare linked worktree they run, saving uncommitted changes discarded by reset/checkout/switch/restore first",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.patterns",
@@ -6393,7 +6745,8 @@
 			"group": "Bash",
 			"label": "Bash Approval Patterns",
 			"description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.allowedEnvVars",
@@ -6401,7 +6754,8 @@
 			"group": "Bash",
 			"label": "Bash Allowed Environment Variables",
 			"description": "Exact environment variable names allowed as leading KEY=VALUE prefixes when matching bash.patterns allow rules (no wildcards). Any value is accepted, so list only benign build/test variables; execution-altering variables (PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER) allow arbitrary command execution.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bashInterceptor.enabled",
@@ -6409,7 +6763,8 @@
 			"group": "Bash",
 			"label": "Bash Interceptor",
 			"description": "Block shell commands that have dedicated tools",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bashInterceptor.patterns",
@@ -6417,7 +6772,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.direnv",
@@ -6425,7 +6781,8 @@
 			"group": "Bash",
 			"label": "direnv Auto-Load",
 			"description": "Load project environment variables with the embedded direnv builtin, honoring direnv's allow and deny rules",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "bash.direnvLoadTimeoutMs",
@@ -6433,7 +6790,8 @@
 			"group": "Bash",
 			"label": "direnv Load Timeout (ms)",
 			"description": "Max wait for embedded .envrc evaluation (a cold devenv shell can be slow); on timeout the session runs without its exports",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.enabled",
@@ -6441,7 +6799,8 @@
 			"group": "Bash",
 			"label": "Shell Minimizer",
 			"description": "Compress verbose shell output (git, npm, cargo, etc.) before returning it to the agent",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.settingsPath",
@@ -6449,7 +6808,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.only",
@@ -6457,7 +6817,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.except",
@@ -6465,7 +6826,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.maxCaptureBytes",
@@ -6473,7 +6835,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.sourceOutlineLevel",
@@ -6481,7 +6844,8 @@
 			"group": "Bash",
 			"label": "Shell Minimizer Source Outline",
 			"description": "Source outline mode for cat/read of source files: default or aggressive",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "shellMinimizer.legacyFilters",
@@ -6489,7 +6853,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.py",
@@ -6497,7 +6862,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Python Eval Backend",
 			"description": "Allow the eval tool to dispatch Python cells to the IPython kernel",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.js",
@@ -6505,7 +6871,8 @@
 			"group": "Eval & Runtimes",
 			"label": "JavaScript Eval Backend",
 			"description": "Allow the eval tool to dispatch JavaScript cells to the in-process runtime",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.autoProvision",
@@ -6513,7 +6880,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Eval Environment Provisioning",
 			"description": "Automatically create the managed JavaScript eval package environment on first install",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.tools.enabled",
@@ -6521,7 +6889,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Eval-Defined Tools",
 			"description": "Let eval cells define tools (@tool in Python, tool(fn) in JS) that task, agent(), and workpool() subagents can call",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.workpool.freshAgents",
@@ -6529,7 +6898,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Fresh Workpool Agents",
 			"description": "Spawn a new subagent for every workpool item instead of reusing workers or batching queued items",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.envPassthrough.names",
@@ -6537,7 +6907,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "eval.envPassthrough.prefixes",
@@ -6545,7 +6916,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "python.kernelMode",
@@ -6553,7 +6925,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Python Kernel Mode",
 			"description": "Keep the IPython kernel alive across eval calls or start fresh each time",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "python.interpreter",
@@ -6561,7 +6934,8 @@
 			"group": "Eval & Runtimes",
 			"label": "Python Interpreter",
 			"description": "Optional path to an exact Python executable. When set, automatic Python runtime discovery is skipped.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.enabled",
@@ -6569,7 +6943,8 @@
 			"group": "LSP",
 			"label": "LSP",
 			"description": "Language-server integration: the lsp tool, diagnostics on write/edit, and format on write (--no-lsp disables for the run)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.lazy",
@@ -6577,7 +6952,8 @@
 			"group": "LSP",
 			"label": "Lazy LSP Startup",
 			"description": "Start language servers on first use (lsp tool or editing a matching file type) instead of at session startup",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.shared",
@@ -6585,7 +6961,8 @@
 			"group": "LSP",
 			"label": "Shared Language Servers",
 			"description": "Start language servers through the per-project daemon broker. Each connection gets its own server. While another omp instance in the project is running, a released server stays warm and the next connection reuses it instead of cold-starting (falls back to private servers when unavailable)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.projectConfig",
@@ -6593,7 +6970,8 @@
 			"group": "LSP",
 			"label": "Project LSP Config",
 			"description": "Load language-server definitions from the project (lsp.json/.lsp.* in the working directory, lsp.* under .omp/, .claude/ and other project config dirs, project-scoped plugins). Off: only user-level config applies. Project settings cannot set this",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.localBinaries",
@@ -6601,7 +6979,8 @@
 			"group": "LSP",
 			"label": "Project-Local LSP Binaries",
 			"description": "Prefer language-server binaries from project directories (node_modules/.bin, .venv/bin, venv/bin, vendor/bundle/bin, bin, …) over PATH. Off: servers resolve from PATH only. Project settings cannot set this",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.workspaceDiagnostics",
@@ -6609,7 +6988,8 @@
 			"group": "LSP",
 			"label": "Workspace Diagnostics",
 			"description": "Let lsp diagnostics with file \"*\" run the project's checkers (cargo check, npx tsc --noEmit, go build, pyright), which execute project-controlled code and config. Project settings cannot set this",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.formatOnWrite",
@@ -6617,7 +6997,8 @@
 			"group": "LSP",
 			"label": "Format on Write",
 			"description": "Automatically format code files using LSP after writing",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.diagnosticsOnWrite",
@@ -6625,7 +7006,8 @@
 			"group": "LSP",
 			"label": "Diagnostics on Write",
 			"description": "Return LSP diagnostics after writing code files",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.diagnosticsOnEdit",
@@ -6633,7 +7015,8 @@
 			"group": "LSP",
 			"label": "Diagnostics on Edit",
 			"description": "Return LSP diagnostics after editing code files",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.diagnosticsDeduplicate",
@@ -6641,7 +7024,8 @@
 			"group": "LSP",
 			"label": "Deduplicate Diagnostics",
 			"description": "Suppress post-edit LSP diagnostics already shown for a file; only surface new or changed ones",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "lsp.requestTimeout",
@@ -6994,7 +7378,8 @@
 			"group": "Reading",
 			"label": "Line Numbers",
 			"description": "Prepend line numbers to read tool output by default",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.defaultLimit",
@@ -7037,7 +7422,8 @@
 			"group": "Reading",
 			"label": "Markdown Previews",
 			"description": "Render Markdown read results as formatted terminal Markdown previews instead of raw source",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.enabled",
@@ -7045,7 +7431,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summaries",
 			"description": "Return structural code summaries when read is called without an explicit selector",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.prose",
@@ -7053,7 +7440,8 @@
 			"group": "Read Summaries",
 			"label": "Prose Summaries",
 			"description": "Return structural summaries for Markdown and plain text reads",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.minBodyLines",
@@ -7061,7 +7449,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summary Body Lines",
 			"description": "Minimum multiline body or literal length before read summaries collapse it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.minCommentLines",
@@ -7069,7 +7458,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summary Comment Lines",
 			"description": "Minimum multiline block comment length before read summaries collapse it",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.minTotalLines",
@@ -7077,7 +7467,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summary Minimum File Length",
 			"description": "Files with fewer total lines are read verbatim instead of structurally summarized",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.unfoldUntil",
@@ -7085,7 +7476,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summary Unfold Target",
 			"description": "BFS-unfold elidable spans until the summary is at least this many visible lines. 0 keeps only the outermost elisions.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.summarize.unfoldLimit",
@@ -7093,7 +7485,8 @@
 			"group": "Read Summaries",
 			"label": "Read Summary Unfold Ceiling",
 			"description": "Hard ceiling on summary size while BFS-unfolding. An unfold whose revealed lines would exceed this is skipped (that span stays folded) and unfolding continues with the remaining spans.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "read.toolResultPreview",
@@ -7101,7 +7494,8 @@
 			"group": "Reading",
 			"label": "Inline Read Previews",
 			"description": "Render read tool results inline in the transcript instead of summary rows",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.approval",
@@ -7109,7 +7503,8 @@
 			"group": "Approvals",
 			"label": "Tool Approval Policies",
 			"description": "Per-tool approval policies. Set to 'allow' to auto-approve, 'prompt' to require confirmation, or 'deny' to block. Overrides are honored in every approval mode.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.approvalMode",
@@ -7167,7 +7562,8 @@
 			"group": "Approvals",
 			"label": "Restricted Folders",
 			"description": "Folders where every read, write, edit, search, or command needs an explicit approval, whatever the approval mode or a remembered grant. The folder and everything under it is restricted; commands are matched by the directory they run in. A JSON list of paths, e.g. [\"~/secrets\"].",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "toolInterceptor.enabled",
@@ -7175,7 +7571,8 @@
 			"group": "Approvals",
 			"label": "Tool Interceptor",
 			"description": "Block tool calls that match interceptor patterns or judge questions before prompting for approval",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "toolInterceptor.rules",
@@ -7183,7 +7580,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "todo.enabled",
@@ -7191,7 +7589,8 @@
 			"group": "Available Tools",
 			"label": "Todos",
 			"description": "Enable the todo tool for task tracking",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "todo.reminders",
@@ -7199,7 +7598,8 @@
 			"group": "Todos",
 			"label": "Todo Reminders",
 			"description": "Remind the agent about open todos before stopping and mid-run; off also disables mid-run nudges",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "todo.remindersMax",
@@ -7287,7 +7687,8 @@
 			"group": "Todos",
 			"label": "Todo Backend",
 			"description": "Extension that the todo list is mirrored to; Native keeps it in the session only",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tasks.todoClearDelay",
@@ -7340,7 +7741,8 @@
 			"group": "Available Tools",
 			"label": "Glob",
 			"description": "Enable the glob tool for glob-based file lookup",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "grep.enabled",
@@ -7348,7 +7750,8 @@
 			"group": "Available Tools",
 			"label": "Grep",
 			"description": "Enable the grep tool for regex content search",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "grep.contextBefore",
@@ -7431,7 +7834,8 @@
 			"group": "Available Tools",
 			"label": "AST Grep",
 			"description": "Enable the ast_grep tool for structural AST search",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "astEdit.enabled",
@@ -7439,7 +7843,8 @@
 			"group": "Available Tools",
 			"label": "AST Edit",
 			"description": "Enable the ast_edit tool for structural AST rewrites",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "find.verifyModel",
@@ -7447,7 +7852,8 @@
 			"group": "Find",
 			"label": "Find Verification Model",
 			"description": "Model selector (e.g. openrouter/liquid/d1-ultra) tried first for find's passage verification, before the judge role; filename and sketch ranking stay on the judge role. Unset: the judge role verifies too",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "find.enabled",
@@ -7505,7 +7911,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "find.timeoutMs",
@@ -7548,7 +7955,8 @@
 			"group": "Available Tools",
 			"label": "Debug",
 			"description": "Enable the debug tool for DAP-based debugging",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "launch.enabled",
@@ -7556,7 +7964,8 @@
 			"group": "Available Tools",
 			"label": "Services",
 			"description": "Enable named bash services and proc:// supervision for shared long-running project processes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "launch.persist",
@@ -7564,7 +7973,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "launch.ownerNotifications",
@@ -7572,7 +7982,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "speechgen.enabled",
@@ -7580,7 +7991,8 @@
 			"group": "Available Tools",
 			"label": "Speech Generation",
 			"description": "Enable the tts tool for on-device (Phonon) or xAI Grok Voice speech-file synthesis",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "generate_image.enabled",
@@ -7588,7 +8000,8 @@
 			"group": "Available Tools",
 			"label": "Generate Image",
 			"description": "Enable the generate_image tool (text-to-image generation and editing). Mounted as a tool command when tools.commands is on.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "computer.enabled",
@@ -7596,7 +8009,8 @@
 			"group": "Available Tools",
 			"label": "Computer",
 			"description": "Enable the scriptable host-desktop eval prelude (screenshots, input, accessibility)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ratchet.enabled",
@@ -7604,7 +8018,8 @@
 			"group": "Available Tools",
 			"label": "Ratchet",
 			"description": "Enable the ratchet eval/hillclimb prelude; /ratchet turns it on for the current session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "archive.enabled",
@@ -7612,7 +8027,8 @@
 			"group": "Available Tools",
 			"label": "Archive",
 			"description": "Enable the read-only archive eval prelude: prompt history, recent projects, past sessions and recaps",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.enabled",
@@ -7620,7 +8036,8 @@
 			"group": "Available Tools",
 			"label": "Selective commit",
 			"description": "Enable the commit eval prelude and /commit: commit only the lines this agent and its subagents wrote",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "computer.display",
@@ -7628,7 +8045,8 @@
 			"group": "Computer",
 			"label": "Computer Display",
 			"description": "Active window's display (active), all displays (all), or a native display id",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "computer.maxWidth",
@@ -7636,7 +8054,8 @@
 			"group": "Computer",
 			"label": "Computer Screenshot Width",
 			"description": "Maximum screenshot width in pixels",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "computer.maxHeight",
@@ -7644,7 +8063,8 @@
 			"group": "Computer",
 			"label": "Computer Screenshot Height",
 			"description": "Maximum screenshot height in pixels",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "computer.takeover",
@@ -7737,7 +8157,8 @@
 			"group": "Available Tools",
 			"label": "Checkpoint/Rewind",
 			"description": "Enable the checkpoint and rewind tools for context checkpointing",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "fetch.enabled",
@@ -7745,7 +8166,8 @@
 			"group": "Available Tools",
 			"label": "Read URLs",
 			"description": "Allow the read tool to fetch and process URLs",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "vault.enabled",
@@ -7753,7 +8175,8 @@
 			"group": "Available Tools",
 			"label": "Obsidian Vault",
 			"description": "Enable the vault:// internal URL for reading and editing Obsidian vault content via the Obsidian CLI. When disabled, vault:// resolution is refused and the vault:// entry is omitted from the system prompt.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "github.enabled",
@@ -7761,7 +8184,8 @@
 			"group": "Available Tools",
 			"label": "GitHub CLI",
 			"description": "Enable the github tool (op-based dispatch for repository, issue, pull request, diff, search, checkout, push, and Actions watch workflows)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gitlab.enabled",
@@ -7769,7 +8193,8 @@
 			"group": "Available Tools",
 			"label": "GitLab CLI",
 			"description": "Enable the gitlab tool (op-based dispatch for project, file, issue, merge request, discussion, search, checkout, push, and CI pipeline workflows)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "github.cache.enabled",
@@ -7777,7 +8202,8 @@
 			"group": "GitHub",
 			"label": "GitHub View Cache",
 			"description": "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "github.cache.softTtlSec",
@@ -7785,7 +8211,8 @@
 			"group": "GitHub",
 			"label": "GitHub Cache Soft TTL",
 			"description": "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "github.cache.hardTtlSec",
@@ -7793,7 +8220,8 @@
 			"group": "GitHub",
 			"label": "GitHub Cache Hard TTL",
 			"description": "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "web_search.enabled",
@@ -7801,7 +8229,8 @@
 			"group": "Available Tools",
 			"label": "Web Search",
 			"description": "Enable the web_search tool for live web results",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "security.enabled",
@@ -7809,7 +8238,8 @@
 			"group": "Available Tools",
 			"label": "Security",
 			"description": "Enable OMP-native security scan planning, execution, and the read-only security:// resource namespace",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ask.enabled",
@@ -7817,7 +8247,8 @@
 			"group": "Available Tools",
 			"label": "Ask",
 			"description": "Enable the ask tool for interactive user questions",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "out.enabled",
@@ -7825,7 +8256,8 @@
 			"group": "Available Tools",
 			"label": "Out",
 			"description": "Let the agent reply mid-task by writing to out://, shown like a response without ending its turn. Unset: on in the interactive TUI, off in print, RPC, and ACP",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.intentTracing",
@@ -7833,7 +8265,8 @@
 			"group": "Execution",
 			"label": "Intent Tracing",
 			"description": "Ask the agent to describe the intent of each tool call before executing it. Unset: on in the interactive TUI, off in print, RPC, ACP, and SDK sessions",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.abortOnFabricatedResult",
@@ -7841,7 +8274,8 @@
 			"group": "Execution",
 			"label": "Abort On Fabricated Tool Result",
 			"description": "With in-band tool calls, stop the model immediately when it starts hallucinating a tool result mid-turn. Disable to let the model finish generating and discard the fabricated continuation instead.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.maxTimeout",
@@ -7889,7 +8323,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "async.printWake",
@@ -7897,7 +8332,8 @@
 			"group": "Execution",
 			"label": "Wake Print Mode on Job Results",
 			"description": "In print mode (-p, --mode json), keep running after the last prompt for managed job results and wake the session to handle them. Shell children left running with & do not hold the final answer. Off: print mode exits after its prompts, and slow bash/eval calls stay in the foreground",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "async.widgets",
@@ -7905,7 +8341,8 @@
 			"group": "Execution",
 			"label": "Live Job Widgets",
 			"description": "Draw a live widget for each running background job (charts, bars, status grids derived from its output) in the wait card, the jobs pill and the jobs sheet, and caption long shell commands with one line on what they do. The `widget` model role (default: `smol`) writes one spec and at most one caption per job; updates need no further model calls",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "wait.idleTimeout",
@@ -7958,7 +8395,8 @@
 			"group": "Discovery & MCP",
 			"label": "Tool Commands",
 			"description": "Mount rarely-used (discoverable) tools as bash commands with schema-derived `--help` instead of shipping their schemas on every request. Needs the bash tool: sessions without it keep every enabled tool top-level. Disable to expose every enabled tool top-level.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.commandDocs",
@@ -7991,7 +8429,8 @@
 			"group": "Discovery & MCP",
 			"label": "Tool Command Inline Help",
 			"description": "When Tool Command Prompt Docs is Built-ins Only, also inline dynamic commands whose names match these glob patterns (for example mcp__context_mode_*). Catalog Only ignores this setting.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tools.commandNotices",
@@ -7999,7 +8438,8 @@
 			"group": "Discovery & MCP",
 			"label": "Tool Command Mount Notices",
 			"description": "Show a notice when MCP or extension tools are mounted or unmounted as commands; the model still learns of the change with its next prompt.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "dev.autoqa",
@@ -8007,7 +8447,8 @@
 			"group": "Developer",
 			"label": "Auto QA",
 			"description": "Automated tool issue reporting (`report_issue`). On by default; the first report asks for consent, and denying it disables reporting until re-enabled explicitly",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "dev.autoqaPush.endpoint",
@@ -8015,7 +8456,8 @@
 			"group": "Developer",
 			"label": "Auto QA Push Endpoint",
 			"description": "Full URL receiving Auto QA JSON reports (default https://qa.omp.sh/v1/grievances)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "dev.autoqaPush.token",
@@ -8023,7 +8465,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "dev.autoqaConsent",
@@ -8031,7 +8474,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ssh.multiplexing",
@@ -8039,7 +8483,8 @@
 			"group": "Execution",
 			"label": "SSH Multiplexing",
 			"description": "Share one OpenSSH ControlMaster connection per host for ssh:// reads, writes and probes. Disable to pass no ControlMaster/ControlPath/ControlPersist options, so ssh_config (or an ssh wrapper) applies unmodified and every call opens its own connection.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "plan.enabled",
@@ -8047,7 +8492,8 @@
 			"group": "Modes",
 			"label": "Plan Mode",
 			"description": "Enable plan mode for read-only exploration and planning before execution",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "plan.defaultOnStartup",
@@ -8055,7 +8501,8 @@
 			"group": "Modes",
 			"label": "Start in Plan Mode",
 			"description": "Automatically enter plan mode at the start of every new session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "plan.autosave",
@@ -8063,7 +8510,8 @@
 			"group": "Modes",
 			"label": "Autosave Plans",
 			"description": "Automatically save approved plans to disk when plan mode completes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "plan.autosaveDir",
@@ -8071,7 +8519,8 @@
 			"group": "Modes",
 			"label": "Autosave Directory",
 			"description": "Directory for autosaved plans. Supports ~, absolute, and cwd-relative paths. Empty uses <project>/.omp/plans/.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "goal.enabled",
@@ -8079,7 +8528,8 @@
 			"group": "Modes",
 			"label": "Goal Mode",
 			"description": "Enable per-session goal mode and the hidden goal tool",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "goal.statusInFooter",
@@ -8087,7 +8537,8 @@
 			"group": "Modes",
 			"label": "Goal Status in Footer",
 			"description": "Show token budget alongside the goal indicator in the status line",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "goal.continuationModes",
@@ -8095,7 +8546,8 @@
 			"group": "Modes",
 			"label": "Goal Continuation Modes",
 			"description": "Run modes where active goals may auto-continue between turns (\"interactive\", \"rpc\")",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "title.icons",
@@ -8148,7 +8600,8 @@
 			"group": "Modes",
 			"label": "Refresh Title on Replan",
 			"description": "Refresh generated session titles after todo init replans unless the title was set by the user",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "title.refreshAfterPrompts",
@@ -8191,7 +8644,8 @@
 			"group": "Services",
 			"label": "Exa",
 			"description": "Enable the Exa web search provider",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "exa.searchMode",
@@ -8219,7 +8673,8 @@
 			"group": "Services",
 			"label": "Exa Search Delay",
 			"description": "Minimum delay between Exa web search requests in milliseconds; set 0 to disable pacing",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.endpoint",
@@ -8227,7 +8682,8 @@
 			"group": "Services",
 			"label": "SearXNG Endpoint",
 			"description": "Base URL of a self-hosted SearXNG instance used for web search",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.token",
@@ -8235,7 +8691,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.basicUsername",
@@ -8243,7 +8700,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.basicPassword",
@@ -8251,7 +8709,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.categories",
@@ -8259,7 +8718,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.engines",
@@ -8267,7 +8727,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.language",
@@ -8275,7 +8736,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "searxng.safesearch",
@@ -8283,7 +8745,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.enabled",
@@ -8291,7 +8754,8 @@
 			"group": "Available Tools",
 			"label": "Browser",
 			"description": "Enable the browser eval prelude for scripted browser automation",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.cdpUrl",
@@ -8299,7 +8763,8 @@
 			"group": "Grep & Browser",
 			"label": "Browser CDP URL",
 			"description": "Default HTTP CDP discovery endpoint (for example http://127.0.0.1:9222) to attach to instead of launching a browser. An explicit app on the tool call takes precedence.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.relay",
@@ -8307,7 +8772,8 @@
 			"group": "Grep & Browser",
 			"label": "Browser Relay",
 			"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.relayUrl",
@@ -8315,7 +8781,8 @@
 			"group": "Grep & Browser",
 			"label": "Browser Relay URL",
 			"description": "Override local browser relay discovery, for example to reach a relay forwarded from another machine.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.relayBrowser",
@@ -8373,7 +8840,8 @@
 			"group": "Grep & Browser",
 			"label": "Headless Browser",
 			"description": "Run the browser without a window (disable to show it). omp's WebKit tabs gain or lose their windows at once where the engine ships its viewer (macOS); elsewhere a visible browser is Chromium, launched in the new mode by the next open.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.cmux",
@@ -8381,7 +8849,8 @@
 			"group": "Grep & Browser",
 			"label": "cmux Browser",
 			"description": "Use cmux WKWebView surfaces for browser automation when a cmux socket is available (not for subagents). Set PI_BROWSER_CMUX=0 or PI_BROWSER_CMUX=1 to override.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.tern",
@@ -8389,7 +8858,8 @@
 			"group": "Grep & Browser",
 			"label": "Tern Browser",
 			"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and Browser CDP URL take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.webkit",
@@ -8397,7 +8867,8 @@
 			"group": "Grep & Browser",
 			"label": "WebKit Browser",
 			"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see Browser WebKit Path). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, Browser CDP URL, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.webkitPath",
@@ -8405,7 +8876,8 @@
 			"group": "Grep & Browser",
 			"label": "Browser WebKit Path",
 			"description": "omp's WebKit engine: its host executable, or an ABKit engine directory (which holds it as ABHost; ABHost.exe on Windows). If unset, omp runs the installed engine, ~/.o2/lib/abkit/ABHost (ABHost.exe on Windows). Supports ~. PI_BROWSER_WEBKIT_PATH overrides it.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.freezeOnTurnEnd",
@@ -8413,7 +8885,8 @@
 			"group": "Grep & Browser",
 			"label": "Freeze Browser Tabs On Turn End",
 			"description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "browser.idleCloseSec",
@@ -8451,7 +8924,8 @@
 			"group": "Grep & Browser",
 			"label": "Screenshot Directory",
 			"description": "Directory to save screenshots. If unset, screenshots go to a temp file. Supports ~. Examples: ~/Downloads, ~/Desktop, /sdcard/Download (Android)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "disassembler.backend",
@@ -8559,7 +9033,8 @@
 			"group": "IDA Pro",
 			"label": "IDA Python",
 			"description": "Python interpreter that can import ida_domain and idapro; empty auto-detects",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ida.installDir",
@@ -8567,7 +9042,8 @@
 			"group": "IDA Pro",
 			"label": "IDA Install Dir",
 			"description": "Directory containing libidalib, exported as IDADIR; empty auto-detects ($IDADIR, ida-config.json, standard install paths)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ghidra.installDir",
@@ -8575,7 +9051,8 @@
 			"group": "Ghidra",
 			"label": "Ghidra Install Dir",
 			"description": "Ghidra 12+ install directory (contains Ghidra/application.properties); empty uses $GHIDRA_INSTALL_DIR, Homebrew, else a managed download under ~/.omp/ghidra",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "ghidra.python",
@@ -8583,7 +9060,8 @@
 			"group": "Ghidra",
 			"label": "Ghidra Python",
 			"description": "Python interpreter that can import pyghidra; empty uses a managed venv built from the install's bundled wheels",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "binja.installDir",
@@ -8591,7 +9069,8 @@
 			"group": "Binary Ninja",
 			"label": "Binary Ninja Install Dir",
 			"description": "Directory containing the Binary Ninja core library, or the macOS .app bundle; empty uses $BN_INSTALL_DIR, the lastrun file in the Binary Ninja user folder, then the default install locations",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "binja.python",
@@ -8599,7 +9078,8 @@
 			"group": "Binary Ninja",
 			"label": "Binary Ninja Python",
 			"description": "Python 3 interpreter that can load the Binary Ninja API from the install's python directory; empty auto-detects",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.enableProjectConfig",
@@ -8607,7 +9087,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Project Config",
 			"description": "Load .mcp.json/mcp.json from project root",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.allowedServers",
@@ -8615,7 +9096,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.acpServers",
@@ -8623,7 +9105,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.startupTimeoutMs",
@@ -8631,7 +9114,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Startup Window",
 			"description": "Wait this many milliseconds for initial MCP tool discovery; 0 waits until connections settle",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.shared",
@@ -8639,7 +9123,8 @@
 			"group": "Discovery & MCP",
 			"label": "Shared MCP Servers",
 			"description": "Run MCP servers through the daemon so every omp instance shares one process per server and a cached tool catalog. Servers that hold a session keep one process per instance (falls back to private servers when unavailable)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.idleStopMinutes",
@@ -8647,7 +9132,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Idle Stop",
 			"description": "Stop a shared MCP server after this many minutes without use; it restarts on the next request",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.evalNamespaces",
@@ -8655,7 +9141,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Eval Namespaces",
 			"description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.builtinTransforms",
@@ -8663,7 +9150,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Built-in Transforms",
 			"description": "Skip recognized MCP servers that omp's own tools replace (Codex's node_repl while eval runs JavaScript)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.renderMarkdownResults",
@@ -8671,7 +9159,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Markdown Results",
 			"description": "Render non-JSON MCP text results as Markdown in the transcript",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.notifications",
@@ -8679,7 +9168,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Update Injection",
 			"description": "Inject MCP resource updates into the agent conversation",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "mcp.notificationDebounceMs",
@@ -8687,7 +9177,8 @@
 			"group": "Discovery & MCP",
 			"label": "MCP Notification Debounce",
 			"description": "Debounce window in milliseconds for MCP resource updates before injecting them into the conversation",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.enabled",
@@ -8695,7 +9186,8 @@
 			"group": "Vision",
 			"label": "Serve Images as URLs",
 			"description": "Publish outgoing images through the configured backend chain and send URL-fetching providers short URLs instead of inline base64. Falls back to inline automatically when every backend or a provider fetch fails",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.backends",
@@ -8963,7 +9455,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.credentials",
@@ -8971,7 +9464,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.command",
@@ -8979,7 +9473,8 @@
 			"group": "Vision",
 			"label": "Image Upload Command",
 			"description": "Argv template for the command backend; {file} is the image path, {mime}/{ext} optional. The last URL printed on stdout is used (e.g. pasta -b -f {file})",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.publicBaseUrl",
@@ -8987,7 +9482,8 @@
 			"group": "Vision",
 			"label": "Image URL Public Base",
 			"description": "Externally reachable base URL fronting the blob server (required for ssh, optional for direct)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.ttlHours",
@@ -8995,7 +9491,8 @@
 			"group": "Vision",
 			"label": "Image URL Lifetime (hours)",
 			"description": "Serving window for locally hosted image URLs, measured from the last time a conversation sent them; resuming a conversation re-arms the window at the same link. 0 keeps links alive while the broker runs",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.bindHost",
@@ -9003,7 +9500,8 @@
 			"group": "Vision",
 			"label": "Image URL Bind Host",
 			"description": "Host the blob server binds to; loopback for tunnels, 0.0.0.0 for direct serving",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.sshTarget",
@@ -9011,7 +9509,8 @@
 			"group": "Vision",
 			"label": "Image URL SSH Target",
 			"description": "user@host destination for the ssh reverse forward",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "images.urls.sshRemotePort",
@@ -9019,7 +9518,8 @@
 			"group": "Vision",
 			"label": "Image URL SSH Remote Port",
 			"description": "Remote listen port of the ssh reverse forward that your web server proxies to",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "secrets.enabled",
@@ -9027,7 +9527,8 @@
 			"group": "Privacy",
 			"label": "Hide Secrets",
 			"description": "auto: obfuscate pasted and @s: secrets; on: also scan env vars, secrets.yml, and built-in credential patterns; off: disabled",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "stt.enabled",
@@ -9035,7 +9536,8 @@
 			"group": "Speech",
 			"label": "Speech-to-Text",
 			"description": "Enable speech-to-text input via microphone",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "stt.language",
@@ -9043,7 +9545,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "stt.submitTrigger",
@@ -9221,7 +9724,8 @@
 			"group": "Services",
 			"label": "Live Endpoint",
 			"description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "live.apiKey",
@@ -9229,7 +9733,8 @@
 			"group": "Services",
 			"label": "Live Endpoint API Key",
 			"description": "Bearer key sent only to the live endpoint: a literal, an environment variable name, or !command",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "live.sleepPrevention",
@@ -9262,7 +9767,8 @@
 			"group": "Collab",
 			"label": "Share Server",
 			"description": "Share viewer/upload base used by /share (encrypted blob upload + viewer; links are <base>/<id>#<key>)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "share.store",
@@ -9290,7 +9796,8 @@
 			"group": "Collab",
 			"label": "Share Secret Redaction",
 			"description": "Run the secret obfuscator over /share snapshots before upload (uses the secrets.* config)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.mapReduceEnabled",
@@ -9298,7 +9805,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.mapReduceThreshold",
@@ -9306,7 +9814,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.mapBatchTokenBudget",
@@ -9314,7 +9823,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.cacheEnabled",
@@ -9322,7 +9832,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.cacheTtlDays",
@@ -9330,7 +9841,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "commit.changelogMaxDiffChars",
@@ -9338,7 +9850,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.blobs",
@@ -9346,7 +9859,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.archive",
@@ -9354,7 +9868,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.wal",
@@ -9362,7 +9877,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.coldArchiveAfterDays",
@@ -9370,7 +9886,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.retainNewestGlobal",
@@ -9378,7 +9895,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.retainNewestPerCwd",
@@ -9386,7 +9904,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.stale",
@@ -9394,7 +9913,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.staleRetainNewest",
@@ -9402,7 +9922,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.staleRetainDays",
@@ -9410,7 +9931,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.compress",
@@ -9418,7 +9940,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.compressAfterDays",
@@ -9426,7 +9949,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.strip",
@@ -9434,7 +9958,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.stripAfterDays",
@@ -9442,7 +9967,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "gc.autoCompress",
@@ -9450,7 +9976,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "models.noJudge",
@@ -9458,7 +9985,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "models.noSpotlight",
@@ -9466,7 +9994,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "models.offline",
@@ -9474,7 +10003,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "advisor.enabled",
@@ -9482,7 +10012,8 @@
 			"group": "Advisor",
 			"label": "Enable Advisor",
 			"description": "Pair a second model (assigned to the 'advisor' role) that passively reviews each turn and injects notes.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "advisor.syncBacklog",
@@ -9490,7 +10021,8 @@
 			"group": "Advisor",
 			"label": "Advisor Sync Backlog",
 			"description": "Pause main agent until advisor backlog falls below threshold. Numeric values cap wait at 30 seconds; strict waits for all scheduled reviews without a wall-clock cap. Off disables catch-up delays. Abort, failure, and disposal release waits.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "advisor.immuneTurns",
@@ -9653,7 +10185,8 @@
 			"group": "Advisor",
 			"label": "Advisor Evict Stale Results",
 			"description": "Before each review, replace the advisor's read/grep/glob output from older reviews with a short placeholder. The latest review is kept.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "sharpshooter.model",
@@ -9661,7 +10194,8 @@
 			"group": "Sharpshooter",
 			"label": "Sharpshooter Model",
 			"description": "Model selector for extraction/consolidation, empty = smol role",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "sharpshooter.minPromptLength",
@@ -9669,7 +10203,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "sharpshooter.intervalMinutes",
@@ -9677,7 +10212,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "sharpshooter.injectionTokenLimit",
@@ -9685,7 +10221,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "tts.localVoice",
@@ -9803,7 +10340,8 @@
 			"group": "Services",
 			"label": "Speech Vocalization",
 			"description": "Speak the assistant's output aloud through the speakers as it streams",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "speech.cloud",
@@ -9811,7 +10349,8 @@
 			"group": "Services",
 			"label": "Cloud Speech Vocalization",
 			"description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "speech.mode",
@@ -9844,7 +10383,8 @@
 			"group": "Services",
 			"label": "Enhanced Speech Rewriting",
 			"description": "Rewrite assistant output into natural spoken prose with the tiny/smol model before synthesis (describes code, drops links and markdown). Falls back to mechanical cleanup on failure",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "speech.voice",
@@ -9962,7 +10502,8 @@
 			"group": "Collab",
 			"label": "Relay URL",
 			"description": "Relay used by /collab (wss://host[:port])",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "collab.webUrl",
@@ -9970,7 +10511,8 @@
 			"group": "Collab",
 			"label": "Web UI URL",
 			"description": "Browser UI used by /collab links; empty derives from collab.relayUrl; explicit http:// is localhost-only",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "collab.displayName",
@@ -9978,7 +10520,8 @@
 			"group": "Collab",
 			"label": "Display Name",
 			"description": "Name shown to other collab participants (default: OS username)",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "collab.autoStart",
@@ -10011,7 +10554,8 @@
 			"group": "Stream",
 			"label": "Stream Server",
 			"description": "Live stream server used by `omp stream` (https://host[:port]); viewers watch at <base>/<your Stencil username>",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "stream.redactPatterns",
@@ -10019,7 +10563,8 @@
 			"group": "Stream",
 			"label": "Extra Redaction Patterns",
 			"description": "Additional regular expressions redacted from every streamed row, on top of env/secrets.yml values and built-in credential shapes",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "telemetry.otlpExportEnabled",
@@ -10027,7 +10572,8 @@
 			"group": "Privacy",
 			"label": "OTLP Telemetry Export",
 			"description": "Allow OMP to export traces, logs, and metrics using OTEL_* endpoints. Changes take effect on the next launch.",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.experiment.enabled",
@@ -10035,7 +10581,8 @@
 			"group": "Developer",
 			"label": "Spotlight Experiment",
 			"description": "Shape tool output and rank find results with Stencil Spotlight, and log each shaped result to the session",
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.experiment.holdout",
@@ -10043,7 +10590,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.experiment.scoreFree",
@@ -10051,7 +10599,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.experiment.tools",
@@ -10059,7 +10608,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.url",
@@ -10067,7 +10617,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.model",
@@ -10075,7 +10626,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.thinking",
@@ -10083,7 +10635,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "spotlight.timeoutMs",
@@ -10091,7 +10644,8 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null
+			"warning": null,
+			"options": null
 		},
 		{
 			"id": "dev.perfSampling",
@@ -10099,13 +10653,16 @@
 			"group": "Developer",
 			"label": "Background CPU Sampling",
 			"description": "While an agent run is active, CPU-profile every thread for 5-20 s at random intervals; the daemon aggregates CPU hotspots and event-loop stalls into perf/perf.db under the agent dir",
-			"warning": null
+			"warning": null,
+			"options": null
 		}
 	],
 	"commands": [
 		{
 			"name": "security",
 			"description": "Plan, run, inspect, import, and compare OMP-native security scans",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "plan",
@@ -10156,11 +10713,17 @@
 		{
 			"name": "settings",
 			"description": "Open settings menu",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "setup",
 			"description": "Open provider setup",
+			"aliases": [
+				"providers"
+			],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "providers",
@@ -10171,21 +10734,29 @@
 		{
 			"name": "plan",
 			"description": "Toggle plan mode (agent plans before executing)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "plan-review",
 			"description": "Re-open the plan review for the latest plan (plan mode only)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "vibe",
 			"description": "Toggle vibe mode (direct persistent fast/good worker sessions; read-only toolset)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "goal",
 			"description": "Toggle goal mode (persistent autonomous objective for this session)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "set",
@@ -10216,46 +10787,66 @@
 		{
 			"name": "guided-goal",
 			"description": "Have the agent interview you in chat, then set up goal mode",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "loop",
 			"description": "Toggle loop mode. While enabled, the next prompt you send re-submits after every yield. Bound it with a count/duration, or gate it with `--until '<cmd>'` / `--while '<cmd>'` — the command's exit status decides whether the next iteration runs. 󱊷 suspends the ongoing loop. While a loop runs, typed messages steer it once; /loop <prompt> replaces its prompt and a bare /loop disables it.",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "queue",
 			"description": "Queue a message for after the agent yields",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "model",
 			"description": "Switch model for this session",
+			"aliases": [
+				"models"
+			],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "switch",
 			"description": "Switch model for this session (same as Alt+P); accepts fuzzy ids, provider/id, @role, :level, :speed",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "fast",
 			"description": "Toggle fast service (priority tier)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "ultrafast",
 			"description": "Toggle Ultrafast service on supported OpenAI-family models",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "slow",
 			"description": "Toggle slow mode: flex tier on OpenAI/Google; on Anthropic, continue at low priority after the Claude session limit",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "skillful",
 			"description": "Toggle listing available skills in the system prompt (session only)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "on",
@@ -10274,6 +10865,8 @@
 		{
 			"name": "extended-context",
 			"description": "Toggle extended context windows",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "on",
@@ -10292,16 +10885,22 @@
 		{
 			"name": "computer",
 			"description": "Toggle computer use for this session",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "ratchet",
 			"description": "Build (or reuse) an eval for an LLM flow, then hillclimb it unattended",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "prewalk",
 			"description": "Arm, restart, or cancel a one-shot model handoff",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "restart",
@@ -10316,6 +10915,8 @@
 		{
 			"name": "modelpreset",
 			"description": "Save and switch model presets (role models + thinking level)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "list",
@@ -10338,6 +10939,8 @@
 		{
 			"name": "sampling",
 			"description": "Show or set sampling overrides for this session (provider support varies)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "temperature",
@@ -10356,6 +10959,8 @@
 		{
 			"name": "effort",
 			"description": "Set reasoning effort (thinking level, intelligence) for this session; 󰘶 󰌒 cycles levels",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "off",
@@ -10394,6 +10999,8 @@
 		{
 			"name": "advisor",
 			"description": "Toggle the advisor (a second model that reviews each turn and injects notes)",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "on",
@@ -10420,16 +11027,22 @@
 		{
 			"name": "export",
 			"description": "Export session to HTML file",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "trace",
 			"description": "Open this session's trace in the stats dashboard",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "dump",
 			"description": "Copy session transcript to clipboard (and write LLM request JSON to tmp)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "all",
@@ -10444,11 +11057,15 @@
 		{
 			"name": "share",
 			"description": "Share session via an encrypted link (share server or secret gist)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "collab",
 			"description": "Share this session live via a relay",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "view",
@@ -10471,16 +11088,22 @@
 		{
 			"name": "join",
 			"description": "Join a shared collab session",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "leave",
 			"description": "Leave the collab session",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "browser",
 			"description": "Toggle browser eval-prelude headless vs visible mode",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "headless",
@@ -10495,16 +11118,22 @@
 		{
 			"name": "copy",
 			"description": "Pick text or code from the conversation to copy",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "open",
 			"description": "Open the last link from the conversation in your browser (or pick one with /copy)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "secrets",
 			"description": "Manage saved and session secrets (list, add, rm)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "list",
@@ -10523,6 +11152,8 @@
 		{
 			"name": "schedule",
 			"description": "Send a prompt later: after a duration, at a time, or when the rate limit resets",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "list",
@@ -10537,6 +11168,8 @@
 		{
 			"name": "todo",
 			"description": "View or modify the agent's todo list",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "edit",
@@ -10587,6 +11220,8 @@
 		{
 			"name": "session",
 			"description": "Session management commands",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "info",
@@ -10609,6 +11244,8 @@
 		{
 			"name": "jobs",
 			"description": "Show async background jobs status",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "full",
@@ -10623,6 +11260,8 @@
 		{
 			"name": "usage",
 			"description": "Show provider usage and limits",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "show",
@@ -10637,16 +11276,22 @@
 		{
 			"name": "stats",
 			"description": "Launch the local stats dashboard",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "perf",
 			"description": "Show the CPU sampling report: top CPU eaters and worst stalls",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "changelog",
 			"description": "Show changelog entries",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "full",
@@ -10661,51 +11306,77 @@
 		{
 			"name": "hotkeys",
 			"description": "Show all keyboard shortcuts",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "tools",
 			"description": "Show tools currently visible to the agent",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "context",
 			"description": "Browse context usage and detailed content",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "extensions",
 			"description": "Open Extension Control Center dashboard",
+			"aliases": [
+				"status"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "agents",
 			"description": "Open the agents hub (per-agent model, prewalk, and advisor)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "git",
 			"description": "Open the git UI (split diff viewer, staging, commit composer)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "local",
 			"description": "Open a session local:// file in $EDITOR (picker when no name given)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "hub",
 			"description": "Open the live Agent Hub (subagents, including finished ones)",
+			"aliases": [
+				"subagents"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "branch",
 			"description": "Rewind to a previous message, keeping the old path as a branch",
+			"aliases": [
+				"rewind"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "fork",
 			"description": "Fork this session, or open it in a multiplexer pane or window",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "pane",
@@ -10724,21 +11395,29 @@
 		{
 			"name": "tree",
 			"description": "Navigate session tree (switch branches)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "login",
 			"description": "Login with OAuth provider",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "logout",
 			"description": "Logout from OAuth provider",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "mcp",
 			"description": "Manage MCP servers (add, list, remove, test)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "add",
@@ -10801,11 +11480,15 @@
 		{
 			"name": "commit",
 			"description": "Commit only the changes this agent and its subagents made",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "ssh",
 			"description": "Manage SSH hosts (add, list, remove)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "add",
@@ -10828,26 +11511,36 @@
 		{
 			"name": "new",
 			"description": "Start a new session",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "fresh",
 			"description": "Reset provider stream state without changing the local transcript",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "clear",
 			"description": "Clear the conversation context in place, keeping the session",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "delete",
 			"description": "Delete the current session and start a new one",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "compact",
 			"description": "Manually compact the session context",
+			"aliases": [],
+			"dynamicDescription": true,
 			"subcommands": [
 				{
 					"name": "remote",
@@ -10882,6 +11575,8 @@
 		{
 			"name": "shake",
 			"description": "Drop heavy content from context (tool results, large blocks)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "elide",
@@ -10899,52 +11594,72 @@
 		},
 		{
 			"name": "handoff",
-			"description": "Compact in the background with a handoff summary (alias for /compact handoff)",
+			"description": "Compact with a handoff summary, or export a model-free continuation brief with --local",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "resume",
 			"description": "Resume a different session",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "pin",
 			"description": "Pin or unpin a session at the top of the resume list",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "unpin",
 			"description": "Unpin a session from the top of the resume list",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "btw",
 			"description": "Ask a side question, or browse this session's BTW history",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "tan",
 			"description": "Run a full background agent on tangential work",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "omfg",
 			"description": "Forge a TTSR rule from a complaint to stop a recurring behavior",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "cleanse",
 			"description": "Detect and fix project diagnostics with weighted parallel subagents",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "retry",
 			"description": "Retry the last failed agent turn",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "debug",
 			"description": "Open debug tools selector",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "open-artifacts",
@@ -11007,6 +11722,8 @@
 		{
 			"name": "memory",
 			"description": "Inspect and operate memory maintenance",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "view",
@@ -11077,46 +11794,68 @@
 		{
 			"name": "rename",
 			"description": "Rename the current session (omit title to generate)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "move",
 			"description": "Move the current session to a different directory",
+			"aliases": [
+				"cd"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "wt",
 			"description": "Move this session into a new worktree, changes included",
+			"aliases": [
+				"worktree"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "add-dir",
 			"description": "Add a workspace directory to this session (multi-root)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "remove-dir",
 			"description": "Remove a workspace directory from this session",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "dirs",
 			"description": "List this session's workspace directories",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "exit",
 			"description": "Exit the application",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "restart",
 			"description": "Restart omp with the same launch flags, resuming this session and its running subagents",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "marketplace",
 			"description": "Manage marketplace plugin sources and installed plugins",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "add",
@@ -11163,6 +11902,10 @@
 		{
 			"name": "plugins",
 			"description": "View and manage installed plugins",
+			"aliases": [
+				"plugin"
+			],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "list",
@@ -11181,11 +11924,15 @@
 		{
 			"name": "reload-plugins",
 			"description": "Reload plugin skills, commands, agents, and MCP (restart for extension hooks/tools)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "skills",
 			"description": "Search, install, and update registry skills; review learned skills",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": [
 				{
 					"name": "search",
@@ -11216,31 +11963,47 @@
 		{
 			"name": "force",
 			"description": "Force next turn to use a specific tool",
+			"aliases": [
+				"force:"
+			],
+			"dynamicDescription": true,
 			"subcommands": []
 		},
 		{
 			"name": "live",
 			"description": "Start Codex-backed realtime voice mode",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "record",
 			"description": "Start or stop recording this screen to a replayable file (omp play)",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "pause",
 			"description": "Freeze all agents (main, subagents, advisor) until resumed",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "forget-approvals",
 			"description": "Forget every file and folder approval Ask and remember has recorded",
+			"aliases": [],
+			"dynamicDescription": false,
 			"subcommands": []
 		},
 		{
 			"name": "quit",
 			"description": "Quit the application",
+			"aliases": [
+				"q"
+			],
+			"dynamicDescription": false,
 			"subcommands": []
 		}
 	],

@@ -293,6 +293,17 @@ export function flushPendingSnapshot(pending: unknown, diagnostics?: Diagnostics
 	}
 }
 
+/** 设置项申报 key 的原文：`id` 取整条，`id.description` / `id.label` 取对应字段。 */
+function settingsSource(counts: SnapshotCounts | undefined, key: string): string | undefined {
+	if (!counts) return undefined;
+	const field = /^(.*)\.(label|description)$/.exec(key);
+	if (!field) {
+		const entry = counts.settingSources.get(`${key}.description`) ?? counts.settingSources.get(`${key}.label`);
+		return entry;
+	}
+	return counts.settingSources.get(`${field[1]}.${field[2]}`);
+}
+
 function diff(actual: Iterable<string>, expected: ReadonlySet<string>): string[] {
 	const out: string[] = [];
 	for (const key of actual) if (!expected.has(key)) out.push(key);
@@ -366,18 +377,21 @@ export function runDoctor(catalog: Catalog, diagnostics: Diagnostics, upstream: 
 		notes.push(`上游本次消失：设置项 ${lostSettings.length}、命令 ${lostCommands.length}、分组 ${lostGroups.length}（词表可清理）`);
 	}
 	// 词表申报的问题（`catalog/issues.json`）：声明过期自动转成“译文过期”告警。
-	const present = (issue: KnownIssue) =>
-		issue.area === "settings"
-			? catalog.settings[issue.key] !== undefined
-			: issue.area === "commands"
-				? catalog.commands[issue.key] !== undefined
-				: issue.area === "options"
-					? catalog.options[issue.key] !== undefined
-					: catalog.groups[issue.key] !== undefined;
+	// 申报的 key 可以是设置项整条（`id`），也可以是单字段（`id.label` / `id.description`）。
+	const present = (issue: KnownIssue) => {
+		if (issue.area === "settings") {
+			// 字段级 key（`id.label` / `id.description`）按所属设置项判定存在性。
+			const id = issue.key.replace(/\.(label|description)$/, "");
+			return catalog.settings[id] !== undefined;
+		}
+		if (issue.area === "commands") return catalog.commands[issue.key] !== undefined;
+		if (issue.area === "options") return catalog.options[issue.key] !== undefined;
+		return catalog.groups[issue.key] !== undefined;
+	};
 	const issues: IssueReport[] = catalog.knownIssues.map(issue => {
 		const current =
 			issue.area === "settings"
-				? (counts?.settingSources.get(issue.key) ?? counts?.settingSources.get(issue.key.split(".")[0]))
+				? settingsSource(counts, issue.key)
 				: issue.area === "commands"
 					? counts?.commandSources.get(issue.key)
 					: issue.area === "options"

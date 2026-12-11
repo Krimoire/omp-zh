@@ -1,8 +1,8 @@
 # omp-zh
 
-`oh-my-pi`（omp）**19.4.10** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
+`oh-my-pi`（omp）**19.5.0** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
 
-> 只针对 omp 19.4.10 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
+> 只针对 omp 19.5.0 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
 > `/zh-cn doctor` 会按新版本自动重检（没有该版本快照时按“上游有、词表没有”判缺词，并在会话结束时
 > 把新快照写到 `<agentDir>/omp-zh-pending/`），再跑 `bun scripts/coverage.ts` 补词表即可。
 
@@ -21,11 +21,11 @@
 
 ### 已知边界
 
-- **标签页名 / 导语：不支持。** 19.4.10 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
+- **标签页名 / 导语：不支持。** 19.5.0 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
   `/zh-cn status` 会如实标注“不支持”。
-- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.4.10 已无 `Text` 类可包，
+- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.5.0 已无 `Text` 类可包，
   扩展只能翻译“自己经手”的消息。用 `/zh-cn capture on` 可以把遗漏文案收集到日志。
-- **`/命令 参数` 那一层不在 completion 面。** 19.4.10 的 composer 把命令对象交给
+- **`/命令 参数` 那一层不在 completion 面。** 19.5.0 的 composer 把命令对象交给
   `CombinedAutocompleteProvider`，参数补全只认命令自己的 `getArgumentCompletions`，不经过扩展 provider。
   所以扩展命令要自己挂补全器（`/zh-cn` 就是这么做的，见 `src/zh-command.ts`），扩展侧的 provider 只能翻命令名层。
 - **hot reload 是即时的，但只到“实时读取”的那一层。** 设置面板条目、命令描述（`/help`、补全、ACP）都装成查当前词表的 getter，
@@ -54,7 +54,7 @@ extensions:
 
 ### 为什么必须用 dist 单文件
 
-omp 19.4.10 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
+omp 19.5.0 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
 实测（`/tmp/mini/entry.ts` 分别 import `./a.ts`、`/tmp/mini/b.ts`、运行时 `await import`）：
 
 | 形式 | 结果 |
@@ -181,7 +181,7 @@ omp 19.4.10 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`
 
 ## 开发
 
-- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.4.10 会 `ResolveMessage`
+- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.5.0 会 `ResolveMessage`
   （宿主只重写静态 import）。
 - 加载期只注册与读词表，不碰上游、不调用 `pi.sendMessage()` 等运行时动作；后台定时器用 `ctx.setInterval`。
 - **注入一律装 getter，不写死译文**：`commands.ts` / `settings.ts` 把 `description`、`ui.label`、`ui.options[].description`、

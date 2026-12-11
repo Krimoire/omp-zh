@@ -94,6 +94,20 @@
 			"key": "Smolscan",
 			"kind": "keep",
 			"reason": "产品专名，原样保留英文"
+		},
+		{
+			"area": "commands",
+			"key": "handoff",
+			"kind": "stale",
+			"source": "Compact with a handoff summary, or export a model-free continuation brief with --local",
+			"reason": "上游加了 --local（导出不需要模型的续接简报），旧译文只讲后台压缩"
+		},
+		{
+			"area": "settings",
+			"key": "edit.mode.description",
+			"kind": "stale",
+			"source": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
+			"reason": "上游新增 sloppy 变体"
 		}
 	],
 	"_comment": "词表自身的问题声明：kind=stale 表示上游英文变了、译文待更（source 为上游英文原文，变了会自动转成“声明过期”）；kind=keep 表示该条目按汉化边界保留英文。已清理的 key 会在 doctor 里标为“已清理”。"

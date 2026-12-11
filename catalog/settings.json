@@ -59,10 +59,6 @@
 		"label": "AST 搜索",
 		"description": "启用 ast_grep 工具做结构化 AST 搜索"
 	},
-	"async.enabled": {
-		"label": "异步执行",
-		"description": "启用异步 bash 命令与后台任务执行"
-	},
 	"async.printWake": {
 		"label": "任务结果唤醒 print 模式",
 		"description": "在 print 模式（-p、--mode json）下，最后一条提示词之后继续等待受管任务的结果，并唤醒会话处理这些结果；用 `&` 留在后台运行的 shell 子进程不会拖住最终回复。关闭：print 模式在提示词后退出，慢的 bash/eval 调用留在前台"
@@ -99,10 +95,6 @@
 		"label": "Bash 允许的环境变量",
 		"description": "匹配 bash.patterns 允许规则时，允许作为前置 KEY=VALUE 的精确环境变量名（不支持通配符）。任何值都会被接受，因此只列无害的构建/测试变量；会改变执行的变量（PATH、LD_PRELOAD、BASH_ENV、*_RUNNER、*_WRAPPER）等于允许任意命令执行"
 	},
-	"bash.autoBackground.enabled": {
-		"label": "Bash 自动转后台",
-		"description": "自动把长时间运行的 bash 命令转入后台，稍后交付结果"
-	},
 	"bash.direnv": {
 		"label": "direnv 自动加载",
 		"description": "用内嵌的 direnv 内置功能加载项目环境变量，遵守 direnv 的允许与拒绝规则"
@@ -122,10 +114,6 @@
 	"bash.patterns": {
 		"label": "Bash 审批规则",
 		"description": "有序的 bash 命令审批规则。每项含 match 与 approval 字段；只支持 '*' 通配符"
-	},
-	"bash.reapBackground": {
-		"label": "回收后台进程",
-		"description": "代理停止时提醒它 bash 调用遗留的进程（`cmd &`、`nohup`），并在会话结束时杀掉 `&` 启动的那些，除非注册为服务；非交互运行（print、RPC、ACP）下关闭"
 	},
 	"bashInterceptor.enabled": {
 		"label": "Bash 拦截器",
@@ -501,7 +489,7 @@
 	},
 	"edit.mode": {
 		"label": "编辑模式",
-		"description": "选择编辑工具的变体（replace、patch、hashline 或 apply_patch）；magic 接受由快速模型写出的描述式改动；none 移除编辑工具并保持 bash 启用"
+		"description": "选择编辑工具的变体（sloppy、replace、patch、hashline 或 apply_patch）；magic 接受由快速模型写出的描述式改动；none 移除编辑工具并保持 bash 启用"
 	},
 	"edit.recoverInlineEdits": {
 		"label": "恢复内联编辑载荷",
@@ -518,10 +506,6 @@
 	"error.notify": {
 		"label": "错误通知",
 		"description": "代理因错误停止时通知"
-	},
-	"eval.autoBackground.enabled": {
-		"label": "Eval 自动转后台",
-		"description": "自动把长时间运行的 eval 单元转入后台，稍后交付结果"
 	},
 	"eval.autoProvision": {
 		"label": "Eval 环境准备",
@@ -1323,10 +1307,6 @@
 		"label": "空闲回顾延迟",
 		"description": "显示回顾前等待空闲的秒数"
 	},
-	"relocateForeignReasoning": {
-		"label": "把外部推理带到 Claude",
-		"description": "切换到 Claude 后，把其他模型推理里的代码块与技术笔记保留在它们的工具结果中，而不是丢弃该推理"
-	},
 	"repetitionPenalty": {
 		"label": "重复惩罚",
 		"description": "对重复 token 的惩罚（-1 = 提供方默认）"
@@ -2110,5 +2090,17 @@
 	"task.maxIdleAgents": {
 		"label": "空闲子代理上限",
 		"description": "同时有多少个已完成的子代理留在内存里。超出后，空闲最久的立即停放写入磁盘，哪怕还没到空闲存活时长；收到消息或恢复时自动复活。0 表示不设上限"
+	},
+	"display.stepSummaries": {
+		"label": "步骤摘要",
+		"description": "在每个工具调用步骤的用量行上方，用平实的语言写一句说明；被折叠进读取组的读取步骤没有自己的行，也不配说明。每条说明都会向 tiny 角色的模型发一个小请求，除非开了 models.offline，否则可能是另一家提供方。请求只带上该步骤的文本、工具调用与结果，不带你的提问和模型的思考"
+	},
+	"providers.anthropic.dumpRefusals": {
+		"label": "保存被拒请求",
+		"description": "Claude 拒绝某个请求时，把该请求和拒绝前已流式返回的内容存到 ~/.omp/logs/http-400-requests/（保留 7 天、总计 64 MB）；报错信息里会给出文件名"
+	},
+	"providers.webSearchProviderChoice": {
+		"label": "由模型选择搜索引擎",
+		"description": "允许模型为每次请求从你的联网搜索链里挑一个引擎。被挑中的引擎不会回退到链上的其余引擎"
 	}
 }

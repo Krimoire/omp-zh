@@ -1,7 +1,7 @@
 /**
  * 界面文案（chrome 面）。
  *
- * 19.4.10 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.5.0 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -60,17 +60,23 @@ interface CompletionItem {
 	state?: unknown;
 }
 
-/** 只翻译说明类字段，永远不动 value / label / icon，否则补全会错位。 */
-export function translateCompletionItem<T extends CompletionItem>(translator: Translator, item: T): T {
+/**
+ * 三项说明字段的翻译：命中当前词表就换译文，否则原样。
+ *
+ * `translator.text` 对中文、单个单词原样返回，这与“没命中”分不开；所以补全器读过的候选会缓存进
+ * `#previousSlash`，换词表后它不会再来问——命令说明大多是以空格分隔的英文句子，实测不受影响。
+ */
+export function translateCompletionItem<T extends CompletionItem>(translator: Translator, item: T, key?: string): T {
 	const keys = ["description", "nativeDetail", "hint", "state"] as const;
 	let next: T | undefined;
-	for (const key of keys) {
-		const value = item[key];
+	for (const name of keys) {
+		const value = item[name];
 		if (typeof value !== "string" || value.length === 0) continue;
-		const zh = translator.text(value);
+		// 有 key（命令说明）就按 key 取：说明文本常与自己的译文相同，按内容查表会绕回中文。
+		const zh = key !== undefined ? translator.translation(key, value) : translator.text(value);
 		if (zh === value) continue;
 		next ??= { ...item };
-		next[key] = zh as T[typeof key];
+		next[name] = zh as T[typeof name];
 	}
 	return next ?? item;
 }
@@ -117,7 +123,7 @@ export function createArgumentTranslator(translator: Translator, isActive: () =>
 /**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.4.10 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.5.0 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */
@@ -135,7 +141,16 @@ export function createCompletionFactory(translator: Translator, isActive: () => 
 			if (!isActive() || !result || typeof result !== "object") return result;
 			const items = (result as { items?: unknown }).items;
 			if (!Array.isArray(items)) return result;
-			return { ...result, items: items.map(item => (item && typeof item === "object" ? translateCompletionItem(translator, item) : item)) };
+			return {
+				...result,
+				items: items.map(item => {
+					if (!item || typeof item !== "object") return item;
+					const candidate = item as CompletionItem & { value?: unknown };
+					// 命令名候选（`/` 补全）：按命令名取译文，与注入面的 getter 同源。
+					const key = typeof candidate.value === "string" ? candidate.value : undefined;
+					return translateCompletionItem(translator, item, key);
+				}),
+			};
 		};
 		return {
 			...current,

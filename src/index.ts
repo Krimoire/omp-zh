@@ -1,5 +1,5 @@
 /**
- * omp-zh —— oh-my-pi 19.4.10 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.5.0 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -22,6 +22,8 @@ import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
 import { Diagnostics, formatDiagnostics } from "./diagnostics";
 import { flushPendingSnapshot, formatDoctor, loadSnapshot, resetSnapshotCache, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
 import { ChromePatch, createCompletionFactory, type ChromeStats, type InputHook, type UiLike } from "./patches/chrome";
+// 根包入口是 `#!/usr/bin/env bun` 的 CLI 脚本：动态 import 会触发 CLI 求值/banner，不能用来取 VERSION。
+// 只引入设置补丁，它的副作用（加载根包注册全部设置项）由构建产物里的顶层 import 承担。
 import { bindTranslator, commandCompleter, helpText } from "./zh-command";
 import { CommandsPatch, type CommandsStats } from "./patches/commands";
 import { captureGroups, SettingsPatch, type SettingsStats } from "./patches/settings";
@@ -297,7 +299,10 @@ function installCompletion(ctx: ExtensionContextLike | undefined): void {
 		return;
 	}
 	try {
-		add.call(ui, createCompletionFactory(runtime.translator, () => scopeIncludes(runtime.config, "commands")));
+		add.call(
+			ui,
+			createCompletionFactory(runtime.translator, () => scopeIncludes(runtime.config, "commands")),
+		);
 		runtime.completionInstalled.add(ui);
 		runtime.faces.completion = { ok: true };
 	} catch (error) {
@@ -497,7 +502,7 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
-	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.4.10`）才是可靠来源。
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.5.0`）才是可靠来源。
 	const version = (root as { VERSION?: unknown }).VERSION;
 	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();
@@ -505,11 +510,25 @@ export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
 	runtime.config = readConfig(runtime.configFile);
 
-	// 加载期只注册：不碰上游、不调任何 session 运行时动作。
-	// 上游清单与自检都挪进 `session_start`：除了扩展入口被重复执行（第二个会话、扩展热重载）
-	// 需要先还原再抓，宿主自己也可能在入口之后改写命令描述——加载期就装 getter，会把命中的中文
-	// 当成英文原文缓存下来，之后宿主想回退都救不回来。
+	// 加载期只做命令层：不调任何 session 运行时动作。顺序是硬约束：
+	//  0. 命令注入必须发生在宿主第一次读命令清单之前，必须先于一切读取；
+	//  1. 命令注入走的是 `BUILTIN_SLASH_COMMANDS_INTERNAL` 与 `BUILTIN_SLASH_COMMAND_DEFS` 两层——
+	//     后者是注册表的拷贝，`description` 转发到前者；TUI 的命令清单由后者物化，
+	//     所以两层都得装 getter，`/` 补全与内联提示才会跟着词表走；
+	//  2. 词表必须在这里读：`session_start` 比宿主读取命令清单晚，那时清单早已物化；
+	//  3. 设置面板层（`config/registry` 的对象）进 `session_start` 再装：要按配置开关、
+	//     且要在宿主自己动完命令描述之后再抓英文原文。
+	//
+	// 命令层装在这里，是 `/` 补全里唯一能被走到的注入点；宿主一旦读走命令清单就物化成快照，
+	// 之后再改注册表都进不去。开了就直接用词表装，没开就先拿英文原文顶一份，同样装好 getter。
 	refreshCatalog();
+	const bootSources = new Map<string, string>();
+	CommandsPatch.captureDescriptions(bootSources);
+	// 没开就用英文原文当“译文”：getter 也装上，`/zh-cn on` 之后下一次读立刻变中文。
+	if (!runtime.config.enabled) runtime.translator.replace({ ...emptyCatalog(), commands: Object.fromEntries(bootSources) });
+	applyFace("commands");
+	runtime.translator.replace(runtime.catalog);
+	runtime.sources = bootSources;
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";
 	// 补全器必须挂在注册项上：composer 只从命令对象取 `getArgumentCompletions`，

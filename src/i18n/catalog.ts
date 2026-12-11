@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { type Catalog, emptyCatalog, parseKnownIssues } from "./engine";
 
 /** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
-const SNAPSHOT_FILE_NAME = "snapshot-19.4.10.json";
+const SNAPSHOT_FILE_NAME = "snapshot-19.5.0.json";
 
 /**
  * 仓库根。
@@ -71,7 +71,17 @@ export function resolveLayout(loadUrl: string = import.meta.url, options: { need
 	const snapshotFile = join(snapshotDir, SNAPSHOT_FILE_NAME);
 	const missing: string[] = [];
 	if (!catalogDir) missing.push(...[...new Set(candidates.map(dir => join(dir, "catalog")))]);
-	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(`${snapshotDir}/snapshot-*.json`);
+	// 运行时按宿主版本另取 `snapshot-<版本>.json`（见 doctor.loadSnapshot）：目录里有任意一份快照就算布局完整，
+	// 新装的宿主版本会在会话结束时自己落一份待校准快照。
+	let hasAnySnapshot = false;
+	if (existsSync(snapshotDir)) {
+		try {
+			hasAnySnapshot = readdirSync(snapshotDir).some(name => /^snapshot-\d+\.\d+\.\d+\.json$/.test(name));
+		} catch {
+			hasAnySnapshot = false;
+		}
+	}
+	if (options.needSnapshot !== false && !hasAnySnapshot) missing.push(`${snapshotDir}/snapshot-*.json`);
 	return {
 		ok: missing.length === 0,
 		loadUrl,

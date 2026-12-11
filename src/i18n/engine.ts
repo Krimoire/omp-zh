@@ -146,6 +146,13 @@ export class Translator {
 	#cache = new Map<string, string>();
 	#limit: number;
 	#spanCache = new Map<string, string>();
+	/**
+	 * 注入面按 key 算出的当前译文（命令名 / `name:sub` / 设置项 id）。
+	 *
+	 * 命令说明的内容常常就是另一条命令的译文（`/add-dir` 的 TUI 候选描述正好就是它的词表译文），
+	 * 按内容查表会绕回同一个中文；补全候选与带 key 的注入按 key 取才稳。
+	 */
+	#overrides = new Map<string, string>();
 
 	constructor(catalog: Catalog = emptyCatalog(), cacheSize = DEFAULT_CACHE_SIZE) {
 		this.#catalog = catalog;
@@ -157,12 +164,23 @@ export class Translator {
 		return this.#catalog;
 	}
 
-	/** 换词表（热重载用），清空全部缓存。 */
+	/** 换词表（热重载用），清空全部缓存；`#overrides` 由下一次注入刷新。 */
 	replace(catalog: Catalog): void {
 		this.#catalog = catalog;
 		this.#compiled = compile(catalog);
 		this.#cache.clear();
 		this.#spanCache.clear();
+	}
+
+	/** 记录一条按 key 的当前译文；传 `undefined` 撤销。 */
+	setTranslation(key: string, zh: string | undefined): void {
+		if (zh === undefined) this.#overrides.delete(key);
+		else this.#overrides.set(key, zh);
+	}
+
+	/** 按 key 取当前译文；没记录就返回原文，调用方据此决定是否替换。 */
+	translation(key: string, original: string): string {
+		return this.#overrides.get(key) ?? original;
 	}
 
 	/**
