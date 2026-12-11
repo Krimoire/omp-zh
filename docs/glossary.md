@@ -41,7 +41,9 @@
 | warning | 告警 | 设置项 `ui.warning` |
 | option | 选项 | `ui.options[].value` 不译 |
 | group | 分组 | 设置面板分组标题 |
-| tab / page | 标签页 | 19.4.9 无注入面 |
+| tab / page | 标签页 | 无注入面 |
+| browser relay | 浏览器中继 | 浏览器名（Chrome / Chromium / Brave / Helium）不译 |
+| Spotlight / Shake / Smolscan / Snapcompact | 原样 | 压缩方法名不译 |
 | overlay | 浮层 | |
 | notification / notify | 通知 | |
 | shortcut / hotkey | 快捷键 | |

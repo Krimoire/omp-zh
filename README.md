@@ -1,17 +1,18 @@
 # omp-zh
 
-`oh-my-pi`（omp）**19.4.9** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
+`oh-my-pi`（omp）**19.4.10** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
 
-> 只针对 omp 19.4.9 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后请先跑
-> `bun scripts/coverage.ts`，再用 `scripts/extract.ts` 重新抓快照补词表。
+> 只针对 omp 19.4.10 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
+> `/zh-cn doctor` 会按新版本自动重检（没有该版本快照时按“上游有、词表没有”判缺词，并在会话结束时
+> 把新快照写到 `<agentDir>/omp-zh-pending/`），再跑 `bun scripts/coverage.ts` 补词表即可。
 
 ## 覆盖范围
 
 | 注入面 | 内容 | 入口 |
 |---|---|---|
-| settings | 设置项名称、说明、告警、选项标签、分组标题 | `config/registry` 的 `all()` + `config/settings-defs` 的 `TAB_GROUPS` |
+| settings | 设置项名称、说明、告警、选项标签、分组标题 | `config/registry` 的 `all()` + `config/settings-defs` 的 `TAB_GROUPS`（装 getter，见下） |
 | commands | 斜杠命令与子命令说明（`/help`、补全、ACP） | `slash-commands/builtin-registry` 的 `BUILTIN_SLASH_COMMANDS_INTERNAL` |
-| completion | 补全列表里的 `description` / `nativeDetail` / `hint` / `state` | `ctx.ui.addAutocompleteProvider` |
+| completion | 补全列表里的 `description` / `nativeDetail` / `hint` / `state`（**只覆盖命令名层**） | `ctx.ui.addAutocompleteProvider` |
 | chrome | 本扩展发出的提示、经本扩展调用 `ctx.ui.*` 的文案 | 包装 `ctx.ui.notify/confirm/select/input` |
 | 扩展自身 | `/zh-cn`、`/zhcn` 的全部提示 | 本扩展 |
 
@@ -20,11 +21,16 @@
 
 ### 已知边界
 
-- **标签页名 / 导语：不支持。** 19.4.9 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
+- **标签页名 / 导语：不支持。** 19.4.10 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
   `/zh-cn status` 会如实标注“不支持”。
-- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.4.9 已无 `Text` 类可包，
+- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.4.10 已无 `Text` 类可包，
   扩展只能翻译“自己经手”的消息。用 `/zh-cn capture on` 可以把遗漏文案收集到日志。
-- 设置面板打开期间改语言，需要关掉重开 `/settings` 才生效。
+- **`/命令 参数` 那一层不在 completion 面。** 19.4.10 的 composer 把命令对象交给
+  `CombinedAutocompleteProvider`，参数补全只认命令自己的 `getArgumentCompletions`，不经过扩展 provider。
+  所以扩展命令要自己挂补全器（`/zh-cn` 就是这么做的，见 `src/zh-command.ts`），扩展侧的 provider 只能翻命令名层。
+- **hot reload 是即时的，但只到“实时读取”的那一层。** 设置面板条目、命令描述（`/help`、补全、ACP）都装成查当前词表的 getter，
+  `/zh-cn reload` / `on` / `off` / `scope` 之后下一次读就是新词表，不需要重开会话；唯独已渲染的终端画面要等宿主重绘
+  （`ctx.ui.requestRender()` 会立刻请求）。
 - 不含 `ui.tab` 的 170 个设置项不出现在面板里（registry 中也没有 label/description），不翻译。
 
 ## 安装
@@ -48,7 +54,7 @@ extensions:
 
 ### 为什么必须用 dist 单文件
 
-omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
+omp 19.4.10 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
 实测（`/tmp/mini/entry.ts` 分别 import `./a.ts`、`/tmp/mini/b.ts`、运行时 `await import`）：
 
 | 形式 | 结果 |
@@ -74,6 +80,9 @@ omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 | `/zh-cn capture on\|off` | 把未命中词表的界面文案写入 `<agentDir>/omp-zh-missing.log`（JSONL；无参=切换） |
 | `/zh-cn help` | 帮助 |
 
+输入 `/zh-cn ` 后补全会列出全部子命令；`/zh-cn scope `、`/zh-cn capture ` 继续补取值。
+子命令清单只有一份（`src/zh-command.ts` 的 `SUBCOMMANDS`），补全、`/zh-cn help` 与未知子命令提示同源。
+
 状态存于 `<agentDir>/omp-zh.json`（不会改动 `config.yml`）。环境变量 `OMP_ZH=0/1` 可临时覆盖总开关。
 
 ## 诊断与报错
@@ -87,9 +96,12 @@ omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 | 场景 | 级别 | 说明 |
 |---|---|---|
 | 静态 import 的子路径不可用（`config/registry`、`config/settings-defs`、`slash-commands/builtin-registry`、根包 `getAgentDir`） | error | `doctor` 的【宿主入口】一节逐条打勾/叉 |
-| `all()` / `BUILTIN_SLASH_COMMANDS_INTERNAL` / `TAB_GROUPS` 条数与 `scripts/snapshot-19.4.9.json` 不一致 | error | 给出「预期 N / 实际 M」与最多 10 个差集示例 |
+| 上游有、快照基线没有、词表也没有的 key（新功能/新设置项） | error | 按设置项/命令/分组逐条列出，必须补词条 |
+| 上游条数与 `scripts/snapshot-<版本>.json` 不一致 | warning | 给出「预期 N / 实际 M」与新增示例，并把新快照写到 `<agentDir>/omp-zh-pending/` |
+| 上游英文文案变了（条数不变） | warning | 逐条报“原文变更”，需重译；旧译文可继续用 |
+| 词表申报的问题（`catalog/issues.json`） | warning | `stale` 是“英文变了、译文待更”，`source` 与上游不再一致时自动转成“声明过期” |
 | 词表里有上游不存在的 key（孤儿词条） | error | 按 `settings` / `commands` / `groups` 分组列出 |
-| 上游有、词表没有（缺失词条） | warning | 同上 |
+| 上游已删、词表仍留着（孤儿词条） | 仅列出 | 无害，可随维护清理 |
 | 单个设置项/命令/选项/分组的改写失败 | error | 逐键报：`设置项 theme.dark ui.label 改写失败：属性不可写且不可配置` |
 | 词表 JSON 解析失败 / 目录缺失 / 字段类型不对 | error | 带文件路径与行号（`JSON.parse` 报错含 `line N` 时） |
 | `ctx.ui` 上没有可包装的方法 | error | chrome 面不可用 |
@@ -130,7 +142,7 @@ omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 
 ## 词表
 
-覆盖率（`bun scripts/coverage.ts`，对照 `scripts/snapshot-19.4.9.json`）：
+覆盖率（`bun scripts/coverage.ts`，对照 `scripts/snapshot-<宿主版本>.json`）：
 
 | 类别 | 覆盖 |
 |---|---|
@@ -154,6 +166,7 @@ omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 | `catalog/groups.json` | `{ "<英文分组>": "中文" }` |
 | `catalog/commands.json` | `{ "命令名": "中文", "命令名:子命令": "中文" }` |
 | `catalog/ui.json` | `{ "exact": {}, "prefix": [[en,zh]], "regex": [[src,tmpl]], "span": [[en,zh]] }` |
+| `catalog/issues.json` | `{ "issues": [{ "area": "settings\|commands\|options\|groups", "key": "…", "kind": "stale\|keep", "source": "上游英文……", "reason": "……" }] }`：词表自身的“待办”声明，不是翻译条目 |
 
 合并规则：设置项按 `id` 合并字段；其余同名键后加载者覆盖（按文件名排序）。
 
@@ -162,16 +175,22 @@ omp 19.4.9 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 - `bun scripts/build.ts` —— 内联 `src/**/*.ts` 为 `dist/omp-zh.extension.ts`（安装入口）
 - `bun test` —— 引擎 / 词表 / 状态 / doctor / 构建产物静态检查
 - `bun scripts/extract.ts` —— 用 headless 探针抓 `all()`、`BUILTIN_SLASH_COMMANDS_INTERNAL`、`TAB_GROUPS`
-  到 `scripts/snapshot/snapshot-19.4.9.json`
+  到 `scripts/snapshot-<版本>.runtime.json`（与 `uiStrings` 合并后写回 `scripts/snapshot-<版本>.json`）
 - `bun scripts/skeleton.ts` —— 从快照生成/补齐词表骨架（缺条目以英文原文占位）
 - `bun scripts/coverage.ts` —— 对照快照统计翻译覆盖率；有缺口退出码 1
 
 ## 开发
 
-- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.4.9 会 `ResolveMessage`
+- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.4.10 会 `ResolveMessage`
   （宿主只重写静态 import）。
-- 加载期只注册，不调用 `pi.sendMessage()` 等运行时动作；后台定时器用 `ctx.setInterval`。
+- 加载期只注册与读词表，不碰上游、不调用 `pi.sendMessage()` 等运行时动作；后台定时器用 `ctx.setInterval`。
+- **注入一律装 getter，不写死译文**：`commands.ts` / `settings.ts` 把 `description`、`ui.label`、`ui.options[].description`、
+  `TAB_GROUPS[i]` 换成 `() => translator.current(英文原文, sources)`，`sources` 首见即存英文原文。
+  这样 `/zh-cn reload`、`on/off` 下一次读就生效，也不会出现“先改值再还原、还原后读到旧译文”。
+- 上游清单只能在**任何 apply 之前**抓：装过 getter 的属性再读会拿到译文。`session_start` 里先 `revertFaces()`、
+  再 `captureGroups()` + `refreshUpstream()`，最后 `applyAll()`。
+- 待校准快照在 `done` / `session_shutdown` / `/zh-cn doctor` 时落盘；加载期不写文件（Bun 模块加载中写盘会崩）。
 - 每个注入面独立 try/catch，坏了只降级该面。
-- 所有改写保存 `Object.getOwnPropertyDescriptor` 快照，`off` 逐条还原；`ui.group` 与 `TAB_GROUPS[tab][i]` 成对改、成对还原。
+- 每个属性改动都保存 `Object.getOwnPropertyDescriptor` 快照，`off` 逐字还原；`ui.group` 与 `TAB_GROUPS[tab][i]` 成对改、成对还原。
 
 术语表见 `docs/glossary.md`。

@@ -1,17 +1,17 @@
 /**
- * 从 `scripts/snapshot-19.4.9.json` 生成/补齐词表骨架。
+ * 从 `scripts/snapshot-<宿主版本>.json` 生成/补齐词表骨架（取目录下版本号最大的一份）。
  *
  * 规则：
  *  - catalog/settings.json —— 只收带 label 或 description 的设置项；缺字段以英文原文占位。
  *  - catalog/options.json  —— 所有 setting 的 options[].label 去重，英文→英文占位。
  *  - catalog/groups.json   —— snapshot.tabs.groups 汇总去重，英文→英文占位。
  *  - catalog/commands.json —— "name" 与 "name:sub" 两类键，英文→英文占位。
- *  - catalog/tabs.json     —— 标签页名/导语（19.4.9 无注入面，仅供维护参考）。
+ *  - catalog/tabs.json     —— 标签页名/导语（无注入面，仅供维护参考）。
  *  - catalog/ui.json       —— 界面文案 exact 表，英文→英文占位。
  *
  * 已存在的词表条目不会被覆盖（保留译文），只补缺。
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CATALOG_DIR, PACKAGE_ROOT } from "../src/i18n/catalog";
 
@@ -58,7 +58,25 @@ function writeJson(path: string, data: unknown): void {
 	writeFileSync(path, `${JSON.stringify(data, null, "\t")}\n`, "utf8");
 }
 
-const snapshot = readJson<Snapshot>(join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json"), {
+/** 取 scripts/ 下版本号最大的快照。 */
+function latestSnapshot(dir: string): string {
+	let best: { path: string; parts: number[] } | undefined;
+	for (const entry of readdirSync(dir)) {
+		const match = /^snapshot-(\d+)\.(\d+)\.(\d+)\.json$/.exec(entry);
+		if (!match) continue;
+		const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+		const ahead =
+			!best ||
+			parts.some(
+				(value, index) => value !== best.parts[index] && value > best.parts[index] && parts.slice(0, index).every((v, i) => v === best.parts[i]),
+			);
+		if (ahead) best = { path: join(dir, entry), parts };
+	}
+	if (!best) throw new Error(`${dir} 下没有 snapshot-<版本>.json，先跑 bun scripts/extract.ts`);
+	return best.path;
+}
+
+const snapshot = readJson<Snapshot>(latestSnapshot(join(PACKAGE_ROOT, "scripts")), {
 	settings: [],
 	commands: [],
 	tabs: { pages: [], groups: {} },
@@ -129,7 +147,7 @@ for (const command of snapshot.commands) {
 }
 
 let addedUi = 0;
-for (const [en, zh] of Object.entries(snapshot.uiStrings.exact)) {
+for (const [en, zh] of Object.entries(snapshot.uiStrings?.exact ?? {})) {
 	if (ui.exact[en] !== undefined) continue;
 	ui.exact[en] = zh;
 	addedUi++;

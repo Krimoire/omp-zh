@@ -1,5 +1,5 @@
 /**
- * 覆盖率校验：对照 `scripts/snapshot-19.4.9.json` 与 `catalog/` 统计翻译进度。
+ * 覆盖率校验：对照 `scripts/snapshot-<宿主版本>.json` 与 `catalog/` 统计翻译进度。
  *
  * 口径：
  *  - 设置项：快照里带 label/description 的条目为应译清单；label 或 description 仍是英文原文视为未译。
@@ -8,7 +8,7 @@
  *
  * 有缺口时退出码为 1，便于 CI 拦住“少翻一条”的提交；`--allow-gaps` 只统计不失败。
  */
-import { accessSync, constants, existsSync, readFileSync } from "node:fs";
+import { accessSync, constants, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CATALOG_DIR, loadCatalog, PACKAGE_ROOT, resolveLayout } from "../src/i18n/catalog";
@@ -20,7 +20,22 @@ interface Snapshot {
 	uiStrings: { exact: Record<string, string> };
 }
 
-const SNAPSHOT = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+/** 取 scripts/ 下版本号最大的快照（仓库只随包发一份基线）。 */
+function latestSnapshot(dir: string): { path: string; version: string } | undefined {
+	let best: { path: string; version: string; parts: number[] } | undefined;
+	for (const entry of readdirSync(dir)) {
+		const match = /^snapshot-(\d+)\.(\d+)\.(\d+)\.json$/.exec(entry);
+		if (!match) continue;
+		const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+		const ahead = !best || parts.some((value, index) => value !== best.parts[index] && value > best.parts[index] && parts.slice(0, index).every((v, i) => v === best.parts[i]));
+		if (ahead) best = { path: join(dir, entry), version: `${match[1]}.${match[2]}.${match[3]}`, parts };
+	}
+	return best;
+}
+
+const snapshotDirPath = join(PACKAGE_ROOT, "scripts");
+const snapshotEntry = latestSnapshot(snapshotDirPath);
+const SNAPSHOT = snapshotEntry?.path ?? join(snapshotDirPath, "snapshot-19.4.10.json");
 const PROPER_NOUNS = join(PACKAGE_ROOT, "scripts/proper-nouns.json");
 
 function readJson<T>(path: string, fallback: T): T {

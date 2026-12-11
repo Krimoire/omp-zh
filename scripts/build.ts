@@ -1,7 +1,7 @@
 /**
  * 把 src/ 内联成单一扩展入口 `dist/omp-zh.extension.ts`。
  *
- * 为什么需要：omp 19.4.9 只重写**扩展入口模块**里的裸包名（宿主 Bun onLoad 钩子），
+ * 为什么需要：omp 只重写**扩展入口模块**里的裸包名（宿主 Bun onLoad 钩子），
  * import 进来的其它文件（无论同目录相对路径还是跨目录绝对路径）里的
  * `@oh-my-pi/pi-coding-agent` 会报 `ResolveMessage: Cannot find package`（实测见 README）。
  * 把全部宿主 import 提升到入口顶层，即可让宿主解析。

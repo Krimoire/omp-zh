@@ -1,6 +1,6 @@
 // 由 scripts/build.ts 生成，请勿手改。源文件：src/（10 个模块）。
 // 宿主只重写扩展入口里的裸包名，所以全部 @oh-my-pi/* 与 node:* import 都集中在这里。
-import { existsSync, readdirSync, readFileSync, appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as slashMod from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
@@ -40,6 +40,71 @@ interface Catalog {
 	groups: Record<string, string>;
 	/** 斜杠命令："name" 或 "name:sub" -> 中文说明。 */
 	commands: Record<string, string>;
+	/** 问题词表（`catalog/issues.json`）：词表自身的问题声明，一行一条，由 doctor 上报。 */
+	knownIssues: KnownIssue[];
+}
+
+/**
+ * 词表主动申报的问题：上游改了英文、译文待更，但上游条目本身在（不是新功能）。
+ *
+ * `source` 必须与上游当前英文逐字一致；上游再改就自动失效并作为「译文过期」报出，强迫复查。
+ */
+interface KnownIssue {
+	area: "settings" | "commands" | "options" | "groups";
+	key: string;
+	kind: "stale" | "keep";
+	reason: string;
+	/** kind = stale 时的上游英文原文。 */
+	source?: string;
+}
+
+const KNOWN_ISSUE_AREAS = new Set(["settings", "commands", "options", "groups"]);
+const KNOWN_ISSUE_KINDS = new Set(["stale", "keep"]);
+
+/** 解析并校验 `catalog/issues.json`；非法条目带上 "issue N:" 前缀交给诊断。 */
+function parseKnownIssues(raw: unknown): { issues: KnownIssue[]; problems: string[] } {
+	const issues: KnownIssue[] = [];
+	const problems: string[] = [];
+	if (raw === undefined || raw === null) return { issues, problems };
+	if (typeof raw !== "object") return { issues, problems: ["issues 必须是数组"] };
+	const list = (raw as Record<string, unknown>).issues;
+	if (!Array.isArray(list)) return { issues, problems: ["issues 文件缺 `issues` 数组"] };
+	list.forEach((item, index) => {
+		const at = `issue N=${index}`;
+		if (!item || typeof item !== "object") {
+			problems.push(`${at}：不是对象`);
+			return;
+		}
+		const entry = item as Record<string, unknown>;
+		if (typeof entry.area !== "string" || !KNOWN_ISSUE_AREAS.has(entry.area)) {
+			problems.push(`${at}：area 必须是 settings / commands / options / groups`);
+			return;
+		}
+		if (typeof entry.key !== "string" || entry.key.length === 0) {
+			problems.push(`${at}：缺 key`);
+			return;
+		}
+		if (typeof entry.kind !== "string" || !KNOWN_ISSUE_KINDS.has(entry.kind)) {
+			problems.push(`${at}（${entry.key}）：kind 必须是 stale / keep`);
+			return;
+		}
+		if (typeof entry.reason !== "string" || entry.reason.length === 0) {
+			problems.push(`${at}（${entry.key}）：缺 reason`);
+			return;
+		}
+		if (entry.kind === "stale" && (typeof entry.source !== "string" || entry.source.length === 0)) {
+			problems.push(`${at}（${entry.key}）：kind=stale 必须带 source（上游英文原文）`);
+			return;
+		}
+		issues.push({
+			area: entry.area as KnownIssue["area"],
+			key: entry.key,
+			kind: entry.kind as KnownIssue["kind"],
+			reason: entry.reason,
+			...(typeof entry.source === "string" ? { source: entry.source } : {}),
+		});
+	});
+	return { issues, problems };
 }
 
 /** ANSI / OSC 转义序列（含光标控制、超链接）。 */
@@ -48,7 +113,7 @@ const ESCAPE = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-
 const WORD = /[A-Za-z0-9]/;
 
 function emptyCatalog(): Catalog {
-	return { exact: {}, prefix: [], regex: [], span: [], settings: {}, options: {}, groups: {}, commands: {} };
+	return { exact: {}, prefix: [], regex: [], span: [], settings: {}, options: {}, groups: {}, commands: {}, knownIssues: [] };
 }
 
 function stripAnsi(text: string): string {
@@ -60,6 +125,8 @@ const LATIN = /[A-Za-z]/;
 
 interface Compiled {
 	exact: Map<string, string>;
+	/** 选项标签（`options`）也按整条精确命中：渲染层拿到的就是标签本身，不是整句文案。 */
+	options: Map<string, string>;
 	prefix: Array<[string, string]>;
 	regex: Array<[RegExp, string]>;
 	span: Array<[string, string]>;
@@ -76,6 +143,7 @@ function compile(catalog: Catalog): Compiled {
 	}
 	return {
 		exact: new Map(Object.entries(catalog.exact)),
+		options: new Map(Object.entries(catalog.options)),
 		prefix: [...catalog.prefix].sort((a, b) => b[0].length - a[0].length),
 		regex,
 		span: [...catalog.span].sort((a, b) => b[0].length - a[0].length),
@@ -109,6 +177,20 @@ class Translator {
 		this.#spanCache.clear();
 	}
 
+	/**
+	 * 热更新用的“当前译文”：当前词表命中就用当前译文，否则回落到首次应用时抓到的英文原文。
+	 *
+	 * 供不改写宿主对象的注入面（动态 getter、补全包装）使用：它们每次读都要看到最新词表，
+	 * 又不能拿被改写过的值当输入，所以原文在 `apply()` 时抓一次存进 `sources`。
+	 * `sources` 里没有这个原文（例如说明文案的整句翻译仍在 `exact` 里）就用传入的原文。
+	 */
+	current(source: string, sources?: Map<string, string>): string {
+		const zh = this.text(source);
+		if (zh !== source) return zh;
+		const original = sources?.get(source);
+		return original !== undefined ? this.text(original) : source;
+	}
+
 	/** 可见文本层面的翻译：命中返回译文，否则原样返回（同一引用）。 */
 	text(text: string): string {
 		if (!text || !LATIN.test(text)) return text;
@@ -134,14 +216,14 @@ class Translator {
 
 	/** 只做可见文本替换，不做首尾 trim（供已有固定词表命中的整条文案）。 */
 	#resolve(text: string): string {
-		const { exact, prefix, regex } = this.#compiled;
+		const { exact, options, prefix, regex } = this.#compiled;
 
-		const direct = exact.get(text);
+		const direct = exact.get(text) ?? options.get(text);
 		if (direct !== undefined) return direct;
 
 		const trimmed = text.trim();
 		if (trimmed !== text) {
-			const inner = exact.get(trimmed);
+			const inner = exact.get(trimmed) ?? options.get(trimmed);
 			if (inner !== undefined) return text.replace(trimmed, inner);
 		}
 
@@ -278,7 +360,7 @@ function visibleSpan(line: string): [number, number] {
  * 因此统一走 defineProperty 并保存原始描述符，还原时逐字放回。
  */
 interface PropertySnapshot {
-	target: Record<string, unknown>;
+	target: object;
 	key: string;
 	descriptor: PropertyDescriptor | undefined;
 }
@@ -286,14 +368,15 @@ interface PropertySnapshot {
 type PatchOutcome = { ok: true; snapshot: PropertySnapshot } | { ok: false; reason: string };
 
 function snapshotProperty(target: object, key: string): PropertySnapshot {
-	return { target: target as Record<string, unknown>, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
+	return { target, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
 }
 
 /**
- * 改写一个属性。失败时返回具体原因（不可写 / 不可配置 / 对象不可扩展 / defineProperty 抛错），
+ * 把一个属性换成给定的值或 getter，返回描述符快照供 `restoreProperty` 逐字还原。
+ * 失败时返回具体原因（不可写 / 不可配置 / 对象不可扩展 / defineProperty 抛错），
  * 调用方必须把原因记进诊断，不得静默跳过。
  */
-function patchProperty(target: object, key: string, value: unknown): PatchOutcome {
+function patchProperty(target: object, key: string, get: () => unknown): PatchOutcome {
 	if (!target || typeof target !== "object") return { ok: false, reason: "目标不是对象" };
 	const snapshot = snapshotProperty(target, key);
 	const descriptor = snapshot.descriptor;
@@ -309,10 +392,10 @@ function patchProperty(target: object, key: string, value: unknown): PatchOutcom
 	}
 	try {
 		Object.defineProperty(target, key, {
-			value,
+			get,
+			set: undefined,
 			configurable: descriptor?.configurable ?? true,
 			enumerable: descriptor?.enumerable ?? true,
-			writable: descriptor ? ("value" in descriptor ? descriptor.writable : true) : true,
 		});
 		return { ok: true, snapshot };
 	} catch (error) {
@@ -320,11 +403,11 @@ function patchProperty(target: object, key: string, value: unknown): PatchOutcom
 	}
 }
 
-/** 按快照原样还原（值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。失败返回原因。 */
+/** 按快照原样还原（访问器、值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。失败返回原因。 */
 function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 	try {
 		if (snapshot.descriptor) Object.defineProperty(snapshot.target, snapshot.key, snapshot.descriptor);
-		else delete snapshot.target[snapshot.key];
+		else delete (snapshot.target as Record<string, unknown>)[snapshot.key];
 		return undefined;
 	} catch (error) {
 		return `还原失败：${error instanceof Error ? error.message : String(error)}`;
@@ -348,6 +431,9 @@ function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 
 
 
+/** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
+const SNAPSHOT_FILE_NAME = "snapshot-19.4.10.json";
+
 /**
  * 仓库根。
  *
@@ -367,6 +453,9 @@ interface LayoutCheck {
 	candidates: string[];
 	packageRoot: string;
 	catalogDir: string;
+	/** 快照目录（按宿主版本取文件，见 doctor.loadSnapshot）。 */
+	snapshotDir: string;
+	/** 上次校准过的快照（仅用于诊断展示与打包检查）。 */
 	snapshotFile: string;
 	missing: string[];
 	/** 失败时的完整说明；成功为空。 */
@@ -375,7 +464,9 @@ interface LayoutCheck {
 
 const PACKAGE_ROOT = resolveLayout(import.meta.url).packageRoot;
 const CATALOG_DIR = join(PACKAGE_ROOT, "catalog");
-const SNAPSHOT_FILE = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+/** 快照目录：文件名带宿主版本（`snapshot-<ompVersion>.json`）。 */
+const SNAPSHOT_DIR = join(PACKAGE_ROOT, "scripts");
+const SNAPSHOT_FILE = join(SNAPSHOT_DIR, SNAPSHOT_FILE_NAME);
 
 /**
  * 路径推导：入口既可能是 `dist/omp-zh.extension.ts`（仓根下一级），也可能是 `src/index.ts`（仓根下两级）。
@@ -392,10 +483,11 @@ function resolveLayout(loadUrl: string = import.meta.url, options: { needSnapsho
 	const candidates = [here, resolve(here, ".."), resolve(here, "../..")];
 	const catalogDir = candidates.map(dir => join(dir, "catalog")).find(dir => existsSync(dir));
 	const packageRoot = catalogDir ? dirname(catalogDir) : resolve(here, "..");
-	const snapshotFile = join(packageRoot, "scripts/snapshot-19.4.9.json");
+	const snapshotDir = join(packageRoot, "scripts");
+	const snapshotFile = join(snapshotDir, SNAPSHOT_FILE_NAME);
 	const missing: string[] = [];
 	if (!catalogDir) missing.push(...[...new Set(candidates.map(dir => join(dir, "catalog")))]);
-	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(snapshotFile);
+	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(`${snapshotDir}/snapshot-*.json`);
 	return {
 		ok: missing.length === 0,
 		loadUrl,
@@ -405,6 +497,7 @@ function resolveLayout(loadUrl: string = import.meta.url, options: { needSnapsho
 		candidates,
 		packageRoot,
 		catalogDir: catalogDir ?? join(packageRoot, "catalog"),
+		snapshotDir,
 		snapshotFile,
 		missing,
 		error:
@@ -572,7 +665,7 @@ function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 	}
 	let names: string[] = [];
 	try {
-		names = readdirSync(dir).filter(name => name.endsWith(".json")).sort();
+		names = readdirSync(dir).filter((name: string) => name.endsWith(".json")).sort();
 	} catch (error) {
 		report({ file: dir, reason: `目录读取失败：${error instanceof Error ? error.message : String(error)}` });
 		return { catalog, files, issues };
@@ -586,7 +679,16 @@ function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 			report({ file: path, line: result.line, reason: result.error ?? "未知解析错误" });
 			continue;
 		}
-		absorb(catalog, path, result.data, name.slice(0, -".json".length), report);
+		const shard = name.slice(0, -".json".length);
+		if (shard === "issues") {
+			// 问题词表不是翻译条目：结构校验交给 parseKnownIssues，逐条报错后照常收下合法条目。
+			const parsed = parseKnownIssues(result.data);
+			for (const problem of parsed.problems) report({ file: path, reason: problem });
+			catalog.knownIssues.push(...parsed.issues);
+			files.push(path);
+			continue;
+		}
+		absorb(catalog, path, result.data, shard, report);
 		files.push(path);
 	}
 	return { catalog, files, issues };
@@ -701,12 +803,18 @@ function formatDiagnostics(items: readonly Diagnostic[], limit = 10): string {
 /**
  * 启动自检（doctor）。
  *
- * 检查四件事，任何不一致都作为 error 上报，不静默：
- *  1. 静态 import 的宿主子路径是否可用（`config/registry`、`config/settings-defs`、
- *     `slash-commands/builtin-registry`、根包 `getAgentDir`）；
- *  2. 上游清单条数与 `scripts/snapshot-19.4.9.json` 是否一致（设置项、命令、子命令、TAB_GROUPS 分组、标签页）；
- *  3. 词表里的 key 是否仍在上游清单里（孤儿词条）；
- *  4. 上游清单里哪些 key 没有词条（缺失词条）。
+ * 快照按**宿主版本**取：`scripts/snapshot-<ompVersion>.json`（本仓库名即 `omp-zh`）。升级 omp 后：
+ *  - 手上没有该版本快照 → 用当前上游清单现场生成一份，写进 `<agentDir>/omp-zh-pending/snapshot-<版本>.json`
+ *    （会话结束再写；加载期写文件会撞上 Bun 的模块加载），并按“无基线”判：新 key 一律视为缺词；
+ *  - 有快照但条数对不上 → 同样现场生成待写盘文件，并逐条报差异。
+ * 落盘的快照就是下一次的基线：把文件拷进 `scripts/` 即可。
+ *  - 跑 `bun scripts/extract.ts` 输出探针，`omp -p "ok" -e <探针>` 生成正式快照（含界面文案）——这是推荐路线。
+ *
+ * 检查内容：
+ *  1. 静态 import 的宿主子路径可用性（由 index.ts 另外收集）；
+ *  2. 上游清单条数与快照是否一致（设置项、命令、子命令、TAB_GROUPS 分组、标签页）；
+ *  3. 新增的词条 key（error）、未译的词条（warning）、词表主动申报的问题（`catalog/issues.json`）。
+ * 孤儿词条只列不报警：上游删掉的中文译文留着无害，可随维护清理。
  */
 
 
@@ -725,13 +833,43 @@ interface OrphanReport {
 	keys: string[];
 }
 
+/** 词表申报的问题在报告里的呈现。 */
+interface IssueReport extends KnownIssue {
+	/** 主动申报的原文与上游当前英文不同：上游又改了，声明过期。 */
+	expired: boolean;
+	/** 词表里已经没有对应条目（`keep` 的 key 可能随上游删除一起清掉）。 */
+	resolved: boolean;
+}
+
 interface DoctorReport {
 	/** 每项检查一行；false 即报警。 */
 	checks: CountCheck[];
 	orphans: OrphanReport[];
 	missing: OrphanReport[];
-	/** 上游各清单的实际条数。 */
+	issues: IssueReport[];
+	/** 上游英文文案变了、但条数没变（快照的键集合看不出差异）：逐条列出，需重译。 */
+	metadata: Array<{ area: string; key: string }>;
+	/** 上报的未译/过期条数（缺失 + 过期 + 未译）。 */
+	warnings: number;
+	/** 快照版本与判定口径的说明（无基线、条数不符等）。 */
+	notes: string[];
 	upstream: { settings: number; commands: number; subcommands: number; groups: number; tabs: number };
+}
+
+/** 探针抓下来的上游清单：待写盘快照与新鲜度比对都用它。 */
+interface SnapshotSource {
+	settings: Array<{
+		id?: unknown;
+		tab?: unknown;
+		group?: unknown;
+		label?: unknown;
+		description?: unknown;
+		warning?: unknown;
+		options?: Array<{ value?: unknown; label?: unknown; description?: unknown }> | null;
+	}>;
+	commands: Array<{ name?: unknown; description?: unknown; subcommands?: Array<{ name?: unknown; description?: unknown }> }>;
+	/** 与 `scripts/snapshot-<版本>.json` 同形（`tabs.pages` 等字段原样保留）。 */
+	tabs?: { settingTabs?: unknown; pages?: unknown; groups?: Record<string, unknown[]> };
 }
 
 interface SnapshotCounts {
@@ -744,11 +882,18 @@ interface SnapshotCounts {
 	settingIds: Set<string>;
 	commandKeys: Set<string>;
 	groupNames: Set<string>;
+	/** 快照里真实存在的词条 key（`id.label` / `id.description`），判断“缺词”用。 */
+	settingKeys: Set<string>;
+	/** 词条 key → 上游英文原文（设置项 `id.label` / `id.description`，选项标签也用 `id.label`）。 */
+	settingSources: Map<string, string>;
+	commandSources: Map<string, string>;
+	optionKeys: Set<string>;
+	/** 选项标签 → 首次出现的 `ui.options[].description`（申报“选项过期”用）。 */
+	optionDescriptions: Map<string, string>;
+	groupSources: Map<string, string>;
 }
 
-const SNAPSHOT_PATH = SNAPSHOT_FILE;
-
-/** 上游清单；由 index.ts 从宿主模块取出后传入，doctor 本身不依赖宿主包（便于测试）。 */
+/** 上游清单；由 index.ts 抓取后传入，doctor 本身不依赖宿主包（便于测试）。 */
 interface UpstreamLists {
 	/** 全部设置项 id。 */
 	settingIds: string[];
@@ -762,70 +907,160 @@ interface UpstreamLists {
 	commandNames: string[];
 	/** "name:sub" 形式的子命令键。 */
 	subNames: string[];
+	/** 当前运行的宿主版本（`pi.version`）。 */
+	ompVersion?: string;
+	/** 当前上游清单原始数据；缺省时不能生成待写盘快照。 */
+	source?: SnapshotSource;
 }
 
-interface SnapshotShape {
-	settings?: Array<{ id?: unknown }>;
-	commands?: Array<{ name?: unknown; subcommands?: Array<{ name?: unknown }> }>;
-	tabs?: { pages?: unknown[]; groups?: Record<string, unknown[]> };
+interface SnapshotShape extends SnapshotSource {
+	ompVersion?: string;
 }
 
-let cachedSnapshot: SnapshotCounts | undefined;
+const str = (value: unknown): string | undefined => (typeof value === "string" && value.length > 0 ? value : undefined);
 
-/** 读快照；缺失或损坏时返回 undefined 并给出原因。 */
-function loadSnapshot(diagnostics?: Diagnostics, path = SNAPSHOT_PATH): { counts?: SnapshotCounts; error?: string } {
-	if (cachedSnapshot) return { counts: cachedSnapshot };
-	if (!existsSync(path)) {
-		const error = `快照不存在：${path}`;
-		diagnostics?.error({ area: "doctor", field: "snapshot", key: path, reason: error });
-		return { error };
-	}
-	let parsed: SnapshotShape;
-	try {
-		parsed = JSON.parse(readFileSync(path, "utf8")) as SnapshotShape;
-	} catch (error) {
-		const reason = `快照解析失败：${error instanceof Error ? error.message : String(error)}`;
-		diagnostics?.error({ area: "doctor", field: "snapshot", key: path, reason });
-		return { error: reason };
-	}
-
+/** 从快照 JSON（或本次运行抓到的上游原始数据）统计条数与键集合。 */
+function countsOf(parsed: SnapshotShape): SnapshotCounts {
 	const settingIds = new Set<string>();
-	const withUi: string[] = [];
+	const settingSources = new Map<string, string>();
+	const optionKeys = new Set<string>();
+	const optionDescriptions = new Map<string, string>();
 	for (const setting of parsed.settings ?? []) {
 		if (typeof setting.id !== "string") continue;
+		const label = str(setting.label);
+		const description = str(setting.description);
+		if (!label && !description) continue;
 		settingIds.add(setting.id);
-		const candidate = setting as { label?: unknown; description?: unknown };
-		if (candidate.label || candidate.description) withUi.push(setting.id);
+		if (label) {
+			settingSources.set(`${setting.id}.label`, label);
+			optionKeys.add(label);
+		}
+		if (description) settingSources.set(`${setting.id}.description`, description);
+		for (const option of setting.options ?? []) {
+			const optionLabel = str(option?.label);
+			if (!optionLabel) continue;
+			optionKeys.add(optionLabel);
+			const optionDescription = str(option?.description);
+			if (optionDescription && !optionDescriptions.has(optionLabel)) optionDescriptions.set(optionLabel, optionDescription);
+		}
 	}
 	const commandKeys = new Set<string>();
-	let subcommands = 0;
+	const commandSources = new Map<string, string>();
 	for (const command of parsed.commands ?? []) {
 		if (typeof command.name !== "string") continue;
+		const description = str(command.description);
 		commandKeys.add(command.name);
+		if (description) commandSources.set(command.name, description);
 		for (const sub of command.subcommands ?? []) {
 			if (typeof sub.name !== "string") continue;
-			commandKeys.add(`${command.name}:${sub.name}`);
-			subcommands++;
+			const key = `${command.name}:${sub.name}`;
+			commandKeys.add(key);
+			if (str(sub.description)) commandSources.set(key, sub.description as string);
 		}
 	}
 	const groupNames = new Set<string>();
+	const groupSources = new Map<string, string>();
 	for (const list of Object.values(parsed.tabs?.groups ?? {})) {
 		if (!Array.isArray(list)) continue;
-		for (const group of list) if (typeof group === "string") groupNames.add(group);
+		for (const group of list) {
+			if (typeof group !== "string") continue;
+			groupNames.add(group);
+			groupSources.set(group, group);
+		}
 	}
-
-	cachedSnapshot = {
-		// 设置项只收带 label/description 的（词表也只覆盖这批）。
-		settings: withUi.length,
+	return {
+		// 与上游口径一致：设置项只数带 UI 文案的；命令数按条目数，子命令数按去重后的 `name:sub` 键数
+		// （extract.ts 的探针统计与 doctor 的 diff 都用后者）。
+		settings: settingIds.size,
 		commands: (parsed.commands ?? []).length,
-		subcommands,
+		subcommands: [...commandKeys].filter(key => key.includes(":")).length,
 		groups: groupNames.size,
-		tabs: Array.isArray(parsed.tabs?.pages) ? parsed.tabs.pages.length : 0,
-		settingIds: new Set(withUi),
+		tabs: Array.isArray(parsed.tabs?.settingTabs) ? parsed.tabs.settingTabs.length : 0,
+		settingIds,
 		commandKeys,
 		groupNames,
+		settingKeys: new Set(settingSources.keys()),
+		settingSources,
+		commandSources,
+		optionKeys,
+		optionDescriptions,
+		groupSources,
 	};
-	return { counts: cachedSnapshot };
+}
+
+interface LoadedSnapshot {
+	version?: string;
+	counts?: SnapshotCounts;
+	baseline?: SnapshotCounts;
+	error?: string;
+	pending?: unknown;
+	note?: string;
+}
+
+let cachedSnapshot: LoadedSnapshot | undefined;
+
+function snapshotPath(version: string, dir: string): string {
+	return join(dir, `snapshot-${version}.json`);
+}
+
+/**
+ * 读宿主版本对应的快照；缺失或条数对不上时用 `upstream.source` 现场生成，作为 `pending` 返回（供落盘）。
+ * 结果按版本缓存，`resetSnapshotCache()` 清空。
+ */
+function loadSnapshot(
+	diagnostics: Diagnostics | undefined,
+	upstream?: Pick<UpstreamLists, "ompVersion" | "source"> | string,
+	dir = SNAPSHOT_DIR,
+): LoadedSnapshot {
+	const requested = typeof upstream === "string" ? upstream : upstream?.ompVersion;
+	const version = requested ?? "unknown";
+	if (cachedSnapshot?.version === version) return cachedSnapshot;
+	const path = snapshotPath(version, dir);
+	let parsed: SnapshotShape | undefined;
+	let error: string | undefined;
+	let note: string | undefined;
+	if (!requested) {
+		error = "拿不到宿主版本（根包未导出 VERSION），无法匹配快照";
+		note = error;
+	} else if (!existsSync(path)) {
+		error = `没有 ${version} 的快照：${path}`;
+		note = `没有 ${version} 的基线快照：缺词只按“上游有、词表没有”判定，新增/删除无法与旧版对比`;
+	} else {
+		try {
+			parsed = JSON.parse(readFileSync(path, "utf8")) as SnapshotShape;
+		} catch (cause) {
+			error = `快照解析失败：${cause instanceof Error ? cause.message : String(cause)}`;
+			note = error;
+		}
+	}
+
+	let pending: unknown;
+	if (diagnostics && error) diagnostics.error({ area: "doctor", field: "snapshot", key: path, reason: error });
+	const source = typeof upstream === "string" ? undefined : upstream?.source;
+	const live = source ? countsOf(source) : undefined;
+	if (!parsed) {
+		// 没有基线：用本次抓到的上游清单当基线，让新增 key 照样能被发现；顺手留给下一次复用。
+		if (live) pending = { ompVersion: version, generatedAt: new Date().toISOString(), source: "runtime-probe", ...source };
+		cachedSnapshot = { version, error, note, pending, counts: live };
+		return cachedSnapshot;
+	}
+	const baseline = countsOf(parsed);
+	let counts = baseline;
+	if (live) {
+		const same =
+			baseline.settings === live.settings &&
+			baseline.commands === live.commands &&
+			baseline.subcommands === live.subcommands &&
+			baseline.groups === live.groups &&
+			baseline.tabs === live.tabs;
+		if (!same) {
+			pending = { ompVersion: version, generatedAt: new Date().toISOString(), source: "runtime-probe", ...source };
+			note = `上游清单与 ${version} 快照条数不一致（设置项 ${live.settings}/${baseline.settings}、命令 ${live.commands}/${baseline.commands}、子命令 ${live.subcommands}/${baseline.subcommands}）；会话结束时把新快照写到 <agentDir>/omp-zh-pending/snapshot-${version}.json`;
+			counts = live;
+		}
+	}
+	cachedSnapshot = { version, counts, baseline, pending, note };
+	return cachedSnapshot;
 }
 
 /** 测试用：清掉快照缓存，便于换一份快照重跑。 */
@@ -833,8 +1068,28 @@ function resetSnapshotCache(): void {
 	cachedSnapshot = undefined;
 }
 
-function countCheck(label: string, expected: number, actual: number, sample: string[]): CountCheck {
-	return { label, expected, actual, ok: expected === actual, sample: sample.slice(0, 10) };
+/**
+ * 把待写盘的快照落到 `<agentDir>/omp-zh-pending/snapshot-<版本>.json`。
+ * 加载期不能写盘（Bun 模块加载中写文件会崩），所以只在会话结束或用户主动查 doctor 时调用。
+ */
+function flushPendingSnapshot(pending: unknown, diagnostics?: Diagnostics, agentDir?: string): string | undefined {
+	if (!pending || !agentDir) return undefined;
+	const version = str((pending as { ompVersion?: unknown }).ompVersion) ?? "unknown";
+	const targetDir = join(agentDir, "omp-zh-pending");
+	const path = join(targetDir, `snapshot-${version}.json`);
+	try {
+		mkdirSync(targetDir, { recursive: true });
+		writeFileSync(path, `${JSON.stringify(pending, null, "\t")}\n`, "utf8");
+		return path;
+	} catch (error) {
+		diagnostics?.error({
+			area: "doctor",
+			field: "snapshot",
+			key: path,
+			reason: `待写盘快照写入失败：${error instanceof Error ? error.message : String(error)}`,
+		});
+		return undefined;
+	}
 }
 
 function diff(actual: Iterable<string>, expected: ReadonlySet<string>): string[] {
@@ -852,100 +1107,156 @@ function runDoctor(catalog: Catalog, diagnostics: Diagnostics, upstream: Upstrea
 		tabs: upstream.tabs.length,
 	};
 
-	const { counts, error } = loadSnapshot(diagnostics);
+	const { counts, baseline, error, note } = loadSnapshot(diagnostics, upstream);
 	const checks: CountCheck[] = [];
 	const orphans: OrphanReport[] = [];
 	const missing: OrphanReport[] = [];
+	const notes: string[] = note ? [note] : [];
+	let warnings = 0;
 
-	const compare = (label: string, expected: number | undefined, actualCount: number, sample: string[]) => {
-		if (expected === undefined) {
-			checks.push({ label, expected: -1, actual: actualCount, ok: false, sample: [error ?? "无快照"] });
-			return;
-		}
-		const check = countCheck(label, expected, actualCount, sample);
-		checks.push(check);
-		if (!check.ok) {
-			diagnostics.error({
-				area: "doctor",
-				field: label,
-				reason: `条数与快照不一致：预期 ${expected} / 实际 ${actualCount}；差集示例：${check.sample.join(", ") || "（无）"}`,
-			});
-		}
+	const compare = (label: string, expected: number | undefined, actualCount: number, additions: string[]) => {
+		const ok = expected === actualCount;
+		checks.push({ label, expected: expected ?? -1, actual: actualCount, ok, sample: additions.slice(0, 10) });
+		if (ok) return;
+		// 条数变化本身不算错：新增的 key 在下面按“缺词”逐条报，删掉的 key 只是孤儿。
+		warnings++;
+		diagnostics.warning({
+			area: "doctor",
+			field: label,
+			reason: `条数与快照不一致：预期 ${expected ?? "无快照"} / 实际 ${actualCount}；新增示例：${additions.slice(0, 10).join(", ") || "（无）"}`,
+		});
 	};
-
+	const commandKeys = [...upstream.commandNames, ...upstream.subNames];
 	compare("settings.ui 条目", counts?.settings, actual.settings, diff(upstream.uiSettingIds, counts?.settingIds ?? new Set()));
-	compare(
-		"BUILTIN_SLASH_COMMANDS_INTERNAL 命令",
-		counts?.commands,
-		actual.commands,
-		diff(upstream.commandNames, counts?.commandKeys ?? new Set()),
-	);
+	compare("BUILTIN_SLASH_COMMANDS_INTERNAL 命令", counts?.commands, actual.commands, diff(upstream.commandNames, counts?.commandKeys ?? new Set()));
 	compare("子命令", counts?.subcommands, actual.subcommands, diff(upstream.subNames, counts?.commandKeys ?? new Set()));
 	compare("TAB_GROUPS 分组", counts?.groups, actual.groups, diff(upstream.groups, counts?.groupNames ?? new Set()));
 	compare("SETTING_TABS 标签页", counts?.tabs, actual.tabs, []);
 
-	// 孤儿词条：词表里有、上游清单里没有。
-	const liveSettingIds = new Set([...upstream.settingIds, ...upstream.uiSettingIds]);
-	const settingOrphans = Object.keys(catalog.settings).filter(id => !counts?.settingIds.has(id) && !liveSettingIds.has(id));
+	// 孤儿词条：词表里有、上游清单里没有（上游删掉的译文留着无害，只列不报）。
+	const liveIds = new Set([...upstream.settingIds, ...upstream.uiSettingIds]);
+	const settingOrphans = Object.keys(catalog.settings).filter(id => !counts?.settingIds.has(id) && !liveIds.has(id));
 	const commandOrphans = Object.keys(catalog.commands).filter(key => !counts?.commandKeys.has(key));
 	const liveGroups = new Set(upstream.groups);
 	const groupOrphans = Object.keys(catalog.groups).filter(name => !counts?.groupNames.has(name) && !liveGroups.has(name));
 	if (settingOrphans.length > 0) orphans.push({ area: "settings", keys: settingOrphans });
 	if (commandOrphans.length > 0) orphans.push({ area: "commands", keys: commandOrphans });
 	if (groupOrphans.length > 0) orphans.push({ area: "groups", keys: groupOrphans });
-	for (const orphan of orphans) {
-		diagnostics.error({
-			area: "doctor",
-			field: "孤儿词条",
-			key: orphan.area,
-			reason: `词表里有 ${orphan.keys.length} 个上游不存在的 key：${orphan.keys.slice(0, 10).join(", ")}`,
-		});
+
+	// 缺词（error）只按“上游有、词表没有”判定，不依赖基线：没有快照时也能发现新 key。
+	// 基线只管分类——基线里也没有的算新增（新功能），基线里有、这次没了的算上游删除（看词表是否还留着）。
+	const lostSettings = [...(baseline?.settingIds ?? [])].filter(id => !counts?.settingIds.has(id));
+	const lostCommands = [...(baseline?.commandKeys ?? [])].filter(key => !counts?.commandKeys.has(key));
+	const lostGroups = [...(baseline?.groupNames ?? [])].filter(name => !counts?.groupNames.has(name));
+	const gap = (area: string, keys: Iterable<string>, level: "error" | "warning") => {
+		const list = [...new Set(keys)].sort();
+		if (list.length === 0) return;
+		missing.push({ area, keys: list });
+		const reason = `上游 ${list.length} 个 key 没有词条：${list.slice(0, 10).join(", ")}`;
+		if (level === "error") diagnostics.error({ area: "doctor", field: "缺失词条", key: area, reason });
+		else diagnostics.warning({ area: "doctor", field: "未译词条", key: area, reason });
+		warnings++;
+	};
+	gap("settings", upstream.uiSettingIds.filter(id => !catalog.settings[id]), "error");
+	gap("commands", commandKeys.filter(key => !catalog.commands[key]), "error");
+	gap("groups", upstream.groups.filter(name => !catalog.groups[name]), "error");
+	// 上游删掉、词表仍留着的：不报警（孤儿词条已列出），但记进 notes 便于批量清理。
+	if (lostCommands.length + lostGroups.length + lostSettings.length > 0) {
+		notes.push(`上游本次消失：设置项 ${lostSettings.length}、命令 ${lostCommands.length}、分组 ${lostGroups.length}（词表可清理）`);
+	}
+	// 词表申报的问题（`catalog/issues.json`）：声明过期自动转成“译文过期”告警。
+	const present = (issue: KnownIssue) =>
+		issue.area === "settings"
+			? catalog.settings[issue.key] !== undefined
+			: issue.area === "commands"
+				? catalog.commands[issue.key] !== undefined
+				: issue.area === "options"
+					? catalog.options[issue.key] !== undefined
+					: catalog.groups[issue.key] !== undefined;
+	const issues: IssueReport[] = catalog.knownIssues.map(issue => {
+		const current =
+			issue.area === "settings"
+				? (counts?.settingSources.get(issue.key) ?? counts?.settingSources.get(issue.key.split(".")[0]))
+				: issue.area === "commands"
+					? counts?.commandSources.get(issue.key)
+					: issue.area === "options"
+						? counts?.optionDescriptions.get(issue.key) ?? (counts?.optionKeys.has(issue.key) ? issue.key : undefined)
+						: counts?.groupSources.get(issue.key);
+		const expired = issue.kind === "stale" && current !== undefined && current !== issue.source;
+		return { ...issue, expired, resolved: !present(issue) };
+	});
+	for (const issue of issues) {
+		if (issue.resolved) continue;
+		if (issue.expired) {
+			diagnostics.warning({
+				area: "doctor",
+				field: "译文过期",
+				key: `${issue.area}:${issue.key}`,
+				reason: `上游英文已变，申报的原文不再一致，需重译并更新声明（${issue.reason}）`,
+			});
+			warnings++;
+		} else if (issue.kind === "stale") {
+			diagnostics.warning({ area: "doctor", field: "译文过期", key: `${issue.area}:${issue.key}`, reason: issue.reason });
+			warnings++;
+		}
 	}
 
-	// 缺失词条：上游有、词表没有。
-	const missingSettings = [...(counts?.settingIds ?? [])].filter(id => !catalog.settings[id]);
-	const missingCommands = [...(counts?.commandKeys ?? [])].filter(key => !catalog.commands[key]);
-	const missingGroups = [...(counts?.groupNames ?? [])].filter(name => !catalog.groups[name]);
-	if (missingSettings.length > 0) missing.push({ area: "settings", keys: missingSettings.sort() });
-	if (missingCommands.length > 0) missing.push({ area: "commands", keys: missingCommands.sort() });
-	if (missingGroups.length > 0) missing.push({ area: "groups", keys: missingGroups.sort() });
-	for (const gap of missing) {
+	// 上游英文文案变了（条数不变的变更，键集合看不出来）：只对词表里已有的条目有“过期”意义。
+	// 实时清单存在时以实时与快照原文逐条比对；否则退化为比对“当前词表是否仍是快照里的原文”。
+	const metadata: Array<{ area: string; key: string }> = [];
+	if (baseline) {
+		const pairs: Array<[string, Map<string, string> | undefined]> = [
+			["commands", counts?.commandSources],
+			["settings", counts?.settingSources],
+			["groups", counts?.groupSources],
+		];
+		for (const [area, current] of pairs) {
+			for (const [key, fresh] of current ?? []) {
+				const base = (area === "commands" ? baseline.commandSources : area === "settings" ? baseline.settingSources : baseline.groupSources).get(key);
+				const id = area === "settings" ? key.slice(0, key.lastIndexOf(".")) : key;
+				const present = area === "commands" ? catalog.commands[key] !== undefined : area === "settings" ? catalog.settings[id] !== undefined : catalog.groups[id] !== undefined;
+				if (fresh !== undefined && base !== undefined && base !== fresh && present) metadata.push({ area, key });
+			}
+		}
+	}
+	if (metadata.length > 0) {
+		warnings++;
 		diagnostics.warning({
 			area: "doctor",
-			field: "缺失词条",
-			key: gap.area,
-			reason: `上游有 ${gap.keys.length} 个 key 没有词条：${gap.keys.slice(0, 10).join(", ")}`,
+			field: "原文变更",
+			reason: `上游英文文案变了 ${metadata.length} 处，需重译并更新快照：${metadata.slice(0, 10).map(item => `${item.area}:${item.key}`).join(", ")}`,
 		});
 	}
 
-	return { checks, orphans, missing, upstream: actual };
+	return { checks, orphans, missing, issues, metadata, warnings, notes, upstream: actual };
 }
 
 /** 供 `/zh-cn doctor` 的文本输出。 */
 function formatDoctor(report: DoctorReport): string {
-	const lines: string[] = ["【自检】"];
+	const lines: string[] = ["【自检】", ...report.notes.map(note => `  · ${note}`)];
+	const section = (title: string, entries: OrphanReport[]) => {
+		for (const entry of entries) {
+			lines.push(`  ${title} ${entry.area}：${entry.keys.length} 条`);
+			for (const key of entry.keys.slice(0, 20)) lines.push(`      - ${key}`);
+			if (entry.keys.length > 20) lines.push(`      … 其余 ${entry.keys.length - 20} 条`);
+		}
+	};
 	for (const check of report.checks) {
-		const mark = check.ok ? "✓" : "✗";
 		const expected = check.expected < 0 ? "无快照" : String(check.expected);
-		lines.push(`  ${mark} ${check.label}：预期 ${expected} / 实际 ${check.actual}`);
-		if (!check.ok && check.sample.length > 0) lines.push(`      差集：${check.sample.join(", ")}`);
+		lines.push(`  ${check.ok ? "✓" : "·"} ${check.label}：预期 ${expected} / 实际 ${check.actual}`);
+		if (!check.ok && check.sample.length > 0) lines.push(`      新增：${check.sample.join(", ")}`);
 	}
-	if (report.orphans.length === 0) lines.push("  ✓ 孤儿词条：无");
-	else {
-		for (const orphan of report.orphans) {
-			lines.push(`  ✗ 孤儿词条 ${orphan.area}：${orphan.keys.length} 条`);
-			for (const key of orphan.keys.slice(0, 20)) lines.push(`      - ${key}`);
-			if (orphan.keys.length > 20) lines.push(`      … 其余 ${orphan.keys.length - 20} 条`);
+	section("✗ 缺词", report.missing);
+	if (report.metadata.length > 0) section("! 原文变更（需重译）", [{ area: "", keys: report.metadata.map(item => `${item.area}:${item.key}`) }]);
+	section("· 孤儿词条（上游已删，可清理）", report.orphans);
+	if (report.issues.length > 0) {
+		lines.push(`  · 词表申报 ${report.issues.length} 条（catalog/issues.json）`);
+		for (const issue of report.issues) {
+			const state = issue.resolved ? "已清理" : issue.expired ? "声明过期" : issue.kind === "stale" ? "译文过期" : "免译";
+			lines.push(`      ${state} ${issue.area}:${issue.key} —— ${issue.reason}`);
 		}
 	}
-	if (report.missing.length === 0) lines.push("  ✓ 缺失词条：无");
-	else {
-		for (const gap of report.missing) {
-			lines.push(`  ! 缺失词条 ${gap.area}：${gap.keys.length} 条`);
-			for (const key of gap.keys.slice(0, 20)) lines.push(`      - ${key}`);
-			if (gap.keys.length > 20) lines.push(`      … 其余 ${gap.keys.length - 20} 条`);
-		}
-	}
+	lines.push(report.warnings === 0 ? "  ✓ 未译/过期：无" : `  ! 未译/过期：${report.warnings} 组`);
 	return lines.join("\n");
 }
 
@@ -953,7 +1264,7 @@ function formatDoctor(report: DoctorReport): string {
 /**
  * 界面文案（chrome 面）。
  *
- * 19.4.9 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.4.10 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -1026,9 +1337,48 @@ function translateCompletionItem<T extends CompletionItem>(translator: Translato
 }
 
 /**
+ * 扩展命令的参数补全包装器：向内层要候选，只翻译说明字段。
+ *
+ * 宿主在 `/命令 参数` 这一层只问命令自己的 `getArgumentCompletions`（见下），内置命令的候选
+ * 不经过扩展的 autocomplete provider，所以扩展命令要套这一层，才不至于在参数层显示英文说明。
+ *
+ * 候选的说明常常就是另一条命令的英文描述：`sources` 里存的是英文原文，所以先按原文查当前词表，
+ * 查不到再把候选说明本身当输入翻译（文件路径、临时提示等）。
+ */
+function createArgumentTranslator(translator: Translator, isActive: () => boolean, sources: Map<string, string>) {
+	return (inner: InputHook): InputHook => {
+		return (text: string): CompletionItem[] | null => {
+			const result = inner(text);
+			if (!Array.isArray(result) || !isActive()) return result;
+			const fromSource = (value: string) => {
+				const original = sources.get(value);
+				return original === undefined ? translator.text(value) : translator.current(original, sources);
+			};
+			let changed = false;
+			const items = result.map(item => {
+				const keys = ["description", "nativeDetail", "hint", "state"] as const;
+				let next: CompletionItem | undefined;
+				for (const key of keys) {
+					const value = item[key];
+					if (typeof value !== "string" || value.length === 0) continue;
+					const zh = fromSource(value);
+					if (zh === value) continue;
+					next ??= { ...item };
+					next[key] = zh as never;
+				}
+				if (!next) return item;
+				changed = true;
+				return next;
+			});
+			return changed ? items : result;
+		};
+	};
+}
+
+/**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.4.9 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.4.10 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */
@@ -1247,6 +1597,8 @@ const GROUP_LABEL: Record<ZhSubcommand["group"], string> = {
  * 参数补全。`text` 是 `/zh-cn` 之后的原文（宿主传入的是 `/zh-cn ` 之后的 "参数前缀"，可能含前导空格）。
  * 第一段尚未输入完时列出匹配的子命令；已有空格后给出该子命令的取值。
  * 无候选返回 `null`（宿主约定：空数组与无候选等同）。
+ *
+ * 说明文案走 `liveTranslator`（`bindTranslator()` 绑定），每次调用现取，`/zh-cn reload` 后立即跟着变。
  */
 function completeArguments(text: string): Candidate[] | null {
 	const body = text.replace(/^\s+/, "");
@@ -1258,20 +1610,20 @@ function completeArguments(text: string): Candidate[] | null {
 		const typed = parts[parts.length - 1].toLowerCase();
 		const values = sub.values.filter(value => value.startsWith(typed));
 		return values.length > 0
-			? values.map(value => ({ value: `${name} ${value}`, label: value, description: sub.description }))
+			? values.map(value => ({ value: `${name} ${value}`, label: value, description: meaning(sub.description) }))
 			: null;
 	}
 	const matched = SUBCOMMANDS.filter(item => item.name.startsWith(name));
 	return matched.length > 0
-		? matched.map(item => ({ value: item.name, label: item.name, description: item.description }))
+		? matched.map(item => ({ value: item.name, label: item.name, description: meaning(item.description) }))
 		: null;
 }
 
-/** 帮助文本。 */
+/** 帮助文本；说明文案与补全同源。 */
 function helpText(): string {
 	const rows = SUBCOMMANDS.map(item => {
 		const values = item.values && item.values.length > 0 ? ` <${item.values.join("|")}>` : "";
-		return { name: item.name, group: item.group, head: `${item.name}${values}`, description: item.description };
+		return { name: item.name, group: item.group, head: `${item.name}${values}`, description: meaning(item.description) };
 	});
 	// 按显示宽度补空格：中文占两列，`padEnd` 数的是码点。
 	const width = (text: string) => [...text].reduce((sum, ch) => sum + (ch.codePointAt(0)! > 0x2000 ? 2 : 1), 0);
@@ -1287,18 +1639,40 @@ function helpText(): string {
 	return lines.join("\n");
 }
 
-/** 给宿主 `registerCommand` 用的 `getArgumentCompletions`。 */
-function commandCompleter(): InputHook {
-	return (text: string): Candidate[] | null => completeArguments(text);
+/**
+ * 当前词表的取用口：入口在注册命令前 `bindTranslator(translator)` 一次，
+ * `completeArguments` / `helpText` 的说明文案都从这里现取，`/zh-cn reload` 后立即生效。
+ */
+let liveTranslator: Translator | undefined;
+
+function bindTranslator(translator: Translator): void {
+	liveTranslator = translator;
+}
+
+function meaning(en: string): string {
+	return liveTranslator?.text(en) ?? en;
+}
+
+/**
+ * 给宿主 `registerCommand` 用的 `getArgumentCompletions`：自带文案（查 `liveTranslator`），
+ * 其余候选（文件路径、内置命令清单）经 `live` 的当前词表翻译说明；`isActive` 为假时原样透传。
+ */
+function commandCompleter(live: () => Translator, isActive: () => boolean, sources: Map<string, string>): InputHook {
+	const translate = createArgumentTranslator(live(), isActive, sources);
+	return translate((text: string) => completeArguments(text));
 }
 
 // ── patches/commands.ts ──
 /**
  * 斜杠命令说明汉化。
  *
- * `BUILTIN_SLASH_COMMANDS_INTERNAL` 里的 spec 被 `BUILTIN_SLASH_COMMAND_DEFS` 的 getter
- * 实时读取，改写 `description` / `subcommands[].description` 后 `/help`、补全与 ACP 同步变中文。
- * 动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
+ * 注入方式是**装 getter**（`description` / `subcommands[].description`），不是把属性值改成译文：
+ *  getter → 当前词表命中就用当前译文，否则回落到首次 `apply()` 抓到的英文原文 → `translator.current()`；
+ *  动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
+ *
+ * 这样 `/zh-cn reload`、`/zh-cn on|off`、`/zh-cn scope` 都即时生效：宿主每次读描述都会经过这里的 getter，
+ * 不需要重扫注册表，也不会出现“先改值再还原、还原后读到旧译文”的问题。`revert()` 只把 getter
+ * 换回原描述符，之后读到的就是宿主原始英文。
  *
  * 命令名、`value`、`icon`、`usage` 一律不动；每处改写失败都记具体命令名 + 字段。
  */
@@ -1353,7 +1727,7 @@ class CommandsPatch {
 		return specs().length > 0;
 	}
 
-	/** 上游命令清单（含子命令），供 doctor 比对孤儿/缺失词条。 */
+	/** 上游命令清单（含子命令），供 doctor 比对孤儿/缺失/未译词条。 */
 	static upstream(): { names: string[]; subNames: string[]; dynamic: string[] } {
 		const names: string[] = [];
 		const subNames: string[] = [];
@@ -1372,7 +1746,50 @@ class CommandsPatch {
 		return { names, subNames, dynamic };
 	}
 
-	apply(translator: Translator, diagnostics: Diagnostics): CommandsStats {
+	/**
+	 * 在 `apply()` 之前逐条抓下所有命令的英文描述（`name` 与 `name:sub`）。
+	 *
+	 * 给“参数层补全”用：补全候选里的 `description` 往往就是命令描述，apply 之后直接从 spec 读会拿到译文。
+	 */
+	static captureDescriptions(sources: Map<string, string>): void {
+		for (const spec of specs()) {
+			if (typeof spec.name !== "string") continue;
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			if (typeof description === "string" && !sources.has(spec.name)) sources.set(spec.name, description);
+			if (!Array.isArray(spec.subcommands)) continue;
+			for (const raw of spec.subcommands) {
+				if (!raw || typeof raw !== "object") continue;
+				const sub = raw as { name?: unknown; description?: unknown };
+				if (typeof sub.name !== "string") continue;
+				const key = `${spec.name}:${sub.name}`;
+				const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
+				if (typeof subDescription === "string" && !sources.has(key)) sources.set(key, subDescription);
+			}
+		}
+	}
+
+	/** 快照校准用：与 extract.ts 探针同口径的当前命令清单（apply 之前调用）。 */
+	static snapshotSource() {
+		return specs().flatMap(spec => {
+			if (typeof spec.name !== "string") return [];
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			const subcommands = Array.isArray(spec.subcommands)
+				? spec.subcommands.flatMap(raw => {
+						if (!raw || typeof raw !== "object") return [];
+						const sub = raw as { name?: unknown; description?: unknown };
+						if (typeof sub.name !== "string") return [];
+						return [{ name: sub.name, description: typeof sub.description === "string" ? sub.description : null }];
+					})
+				: [];
+			return [{ name: spec.name, description: typeof description === "string" ? description : null, subcommands }];
+		});
+	}
+
+	/**
+	 * `sources` 存上游英文描述：首次 apply 时抓一次、之后不覆盖（已装 getter 的描述再读会拿到译文，
+	 * 不能拿它当原文）。宿主自身改写原描述时，`revert()` 之后再 `apply()` 会重新抓到新原文。
+	 */
+	apply(translator: Translator, diagnostics: Diagnostics, sources: Map<string, string>): CommandsStats {
 		if (this.#applied) return this.stats;
 		if (!this.available) {
 			const reason = "BUILTIN_SLASH_COMMANDS_INTERNAL 不可用（空数组或未导出）";
@@ -1381,8 +1798,8 @@ class CommandsPatch {
 		}
 		const stats = EMPTY_STATS();
 		const restores: PropertySnapshot[] = [];
-		const set = (target: object, key: string, field: string, value: unknown, ownerKey: string): boolean => {
-			const outcome = patchProperty(target, key, value);
+		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
+			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
 				restores.push(outcome.snapshot);
 				return true;
@@ -1390,6 +1807,12 @@ class CommandsPatch {
 			stats.failed.push({ key: ownerKey, field, reason: outcome.reason });
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", key: ownerKey, field, reason: outcome.reason });
 			return false;
+		};
+		// 装 getter：每次读都查当前词表，未命中回落到首次抓到的英文原文。
+		// 注意 `revert()` 不删 `sources`：之后重新 apply 时读到的仍是英文原文，才能继续查词表。
+		const hook = (target: object, key: string, original: string, sourceKey: string, field: string) => {
+			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
+			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), field, sourceKey);
 		};
 
 		for (const spec of specs()) {
@@ -1399,9 +1822,9 @@ class CommandsPatch {
 				diagnostics.warning({ area: "commands", field: "name", reason: "命令 spec 没有字符串 name，已跳过" });
 				continue;
 			}
-			const zh = translator.command(name);
-			if (zh && typeof spec.description === "string" && spec.description !== zh) {
-				if (set(spec, "description", "description", zh, name)) stats.commands++;
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			if (typeof description === "string" && description.length > 0) {
+				if (hook(spec, "description", description, name, "description")) stats.commands++;
 			}
 
 			if (Array.isArray(spec.subcommands)) {
@@ -1411,14 +1834,12 @@ class CommandsPatch {
 						diagnostics.warning({ area: "commands", key: name, field: "subcommands[]", reason: "子命令不是对象，已跳过" });
 						continue;
 					}
-					const sub = raw as { name?: unknown; description?: unknown };
+					const sub = raw as Record<string, unknown>;
 					if (typeof sub.name !== "string") continue;
 					const subKey = `${name}:${sub.name}`;
-					if (typeof sub.description !== "string") continue;
-					const subZh = translator.command(name, sub.name);
-					if (subZh && subZh !== sub.description && set(sub, "description", "subcommands[].description", subZh, subKey)) {
-						stats.subcommands++;
-					}
+					const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
+					if (typeof subDescription !== "string" || subDescription.length === 0) continue;
+					if (hook(sub, "description", subDescription, subKey, "subcommands[].description")) stats.subcommands++;
 				}
 			}
 
@@ -1429,7 +1850,7 @@ class CommandsPatch {
 					const value = (original as (...a: unknown[]) => unknown).apply(this, args);
 					return typeof value === "string" ? translator.text(value) : value;
 				};
-				if (set(spec, "getTuiAutocompleteDescription", "getTuiAutocompleteDescription", wrapped, name)) stats.dynamic++;
+				if (set(spec, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
 			}
 		}
 
@@ -1469,7 +1890,9 @@ class CommandsPatch {
  * 分组必须**成对**改：`ui.group` 与 `TAB_GROUPS[tab]` 里的同名元素同时替换，否则
  * `getSettingsForTab` 用 `order.indexOf(group)` 排序会得到 -1，分组顺序错乱。
  *
- * 每处改写都保存属性描述符快照；失败时记录具体 key + 字段 + 原因，不静默跳过。
+ * 注入方式是把属性换成**查当前词表的 getter**（英文原文首见即存进 `sources`），宿主每次读都即时求值：
+ * `/zh-cn reload`、`/zh-cn scope`、`on/off` 之后无需重开面板。每处改动都保存属性描述符快照，
+ * 还原时逐字放回；失败时记录具体 key + 字段 + 原因，不静默跳过。
  */
 // 根包的副作用会注册全部设置项；不先加载它，__patches_settings_registry.all() 会返回空数组。
 
@@ -1500,8 +1923,12 @@ interface __patches_settings_FaceFailure {
 }
 
 interface SettingsStats {
-	/** 改写的设置项条目数（label 或 description 命中）。 */
+	/** 改名（装上取词表的 getter）的设置项条目数。 */
 	settings: number;
+	/** 设置项 label 中命中词表的条数。 */
+	labels: number;
+	/** 设置项 description 中命中词表的条数。 */
+	descriptions: number;
 	/** 改写的选项标签/说明数。 */
 	options: number;
 	/** 改写的 ui.group 数。 */
@@ -1512,7 +1939,37 @@ interface SettingsStats {
 	failed: __patches_settings_FaceFailure[];
 }
 
-const __patches_settings_EMPTY_STATS = (): SettingsStats => ({ settings: 0, options: 0, groups: 0, groupTitles: 0, skipped: 0, failed: [] });
+const __patches_settings_EMPTY_STATS = (): SettingsStats => ({
+	settings: 0,
+	labels: 0,
+	descriptions: 0,
+	options: 0,
+	groups: 0,
+	groupTitles: 0,
+	skipped: 0,
+	failed: [],
+});
+
+/**
+ * `TAB_GROUPS` 槽位 → 英文原文。
+ *
+ * `ui.group` 与 `TAB_GROUPS[i]` 必须成对改（排序靠 `order.indexOf(group)`），改完再读就只剩译文，
+ * 校准快照、分组缺词判定都拿不到原文。所以在 apply 之前先抓一份。
+ */
+let capturedGroups: string[][] | undefined;
+
+/** 在 apply 之前调用：把每个分组的英文标题抄下来（只认字符串槽位）。 */
+function captureGroups(): void {
+	capturedGroups = Object.values(defs.TAB_GROUPS ?? {}).map(list => (Array.isArray(list) ? list.map((item: unknown) => String(item)) : []));
+}
+
+/** 分组槽位的英文原文；没捕获过就返回当前读取值。 */
+function originalGroup(list: readonly unknown[], index: number): string {
+	if (!capturedGroups) return String(list[index]);
+	const tabIndex = Object.values(defs.TAB_GROUPS ?? {}).indexOf(list);
+	const captured = tabIndex >= 0 ? capturedGroups[tabIndex]?.[index] : undefined;
+	return captured ?? String(list[index]);
+}
 
 class SettingsPatch {
 	#restores: PropertySnapshot[] = [];
@@ -1531,8 +1988,28 @@ class SettingsPatch {
 		return typeof __patches_settings_registry.all === "function";
 	}
 
-	/** 上游清单（用于 doctor 比对）：全部设置项 id、去重分组标题、标签页顺序。 */
-	static upstream(): { settingIds: string[]; groups: string[]; tabs: string[] } {
+	/**
+	 * 上游清单（用于 doctor 比对与快照校准）：全部设置项 id、去重分组标题、标签页顺序，
+	 * 以及原始 `settings` / `TAB_GROUPS` 数据（在生产译文之前抓，才是英文原文）。
+	 *
+	 * 分组标题在 `apply()` 之后读会拿到译文（getter），所以用 `captureGroups()` 抢先抄下的原文，
+	 * 否则“缺词”判定会把已译分组全报成缺词。
+	 */
+	static upstream(): {
+		settingIds: string[];
+		groups: string[];
+		tabs: string[];
+		source: Array<{
+			id: string;
+			tab: string | null;
+			group: string | null;
+			label: string | null;
+			description: string | null;
+			warning: string | null;
+			options: Array<{ value: string; label: string | null; description: string | null }> | null;
+		}>;
+		tabsRaw: { settingTabs: string[]; groups: Record<string, unknown[]> };
+	} {
 		const settingIds: string[] = [];
 		for (const setting of typeof __patches_settings_registry.all === "function" ? __patches_settings_registry.all() : []) {
 			if (typeof setting.id === "string") settingIds.push(setting.id);
@@ -1541,14 +2018,47 @@ class SettingsPatch {
 		const seen = new Set<string>();
 		for (const list of Object.values(defs.TAB_GROUPS ?? {})) {
 			if (!Array.isArray(list)) continue;
-			for (const group of list) {
-				if (typeof group !== "string" || seen.has(group)) continue;
+			for (let i = 0; i < list.length; i++) {
+				const group = originalGroup(list, i);
+				if (seen.has(group)) continue;
 				seen.add(group);
 				groups.push(group);
 			}
 		}
 		const tabs = Array.isArray(defs.SETTING_TABS) ? (defs.SETTING_TABS as unknown[]).filter((tab): tab is string => typeof tab === "string") : [];
-		return { settingIds, groups, tabs };
+		// 与 extract.ts 探针同口径：只收字符串，选项缺 label 也是 null。
+		const text = (value: unknown) => (typeof value === "string" ? value : null);
+		const source = (typeof __patches_settings_registry.all === "function" ? __patches_settings_registry.all() : []).flatMap(setting => {
+			if (typeof setting.id !== "string") return [];
+			const ui = setting.ui ?? ({} as UiMeta);
+			const options = Array.isArray(ui.options)
+				? ui.options.map(option => {
+						const item = (option ?? {}) as { value?: unknown; label?: unknown; description?: unknown };
+						return { value: String(item.value), label: text(item.label), description: text(item.description) };
+					})
+				: null;
+			return [
+				{
+					id: setting.id,
+					tab: text(ui.tab),
+					group: text(ui.group),
+					label: text(ui.label),
+					description: text(ui.description),
+					warning: text(ui.warning),
+					options,
+				},
+			];
+		});
+		const tabsRaw = {
+			settingTabs: tabs,
+			groups: Object.fromEntries(
+				Object.entries(defs.TAB_GROUPS ?? {}).map(([tab, list]) => [
+					tab,
+					Array.isArray(list) ? list.map((_, index) => originalGroup(list, index)) : [],
+				]),
+			),
+		};
+		return { settingIds, groups, tabs, source, tabsRaw };
 	}
 
 	/** 只有带 ui 元数据（label 或 description）的设置项会进词表与设置面板。 */
@@ -1563,7 +2073,14 @@ class SettingsPatch {
 		return ids;
 	}
 
-	apply(translator: Translator, diagnostics: Diagnostics): SettingsStats {
+	/**
+	 * 装 getter：label / description / 选项标签与说明 / `TAB_GROUPS` 元素都按当前词表即时求值，
+	 * `/zh-cn reload`、`/zh-cn scope` 改动后设置面板无需重开也会跟着变；`warning` 只有一次改写。
+	 *
+	 * `sources` 存上游英文原文（每个 key 首见即存，之后不覆盖）：装过 getter 的属性再读会拿到译文，
+	 * 不能拿它当输入。
+	 */
+	apply(translator: Translator, diagnostics: Diagnostics, sources: Map<string, string>): SettingsStats {
 		if (this.#applied) return this.stats;
 		if (!this.available) {
 			const reason = "config/__patches_settings_registry 未导出 all()";
@@ -1572,8 +2089,9 @@ class SettingsPatch {
 		}
 		const stats = __patches_settings_EMPTY_STATS();
 		const restores: PropertySnapshot[] = [];
-		const set = (target: object, key: string, field: string, value: unknown, ownerKey: string): boolean => {
-			const outcome = patchProperty(target, key, value);
+		// 装 getter 并记快照；失败逐键报诊断，不静默跳过。
+		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
+			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
 				restores.push(outcome.snapshot);
 				return true;
@@ -1582,31 +2100,35 @@ class SettingsPatch {
 			diagnostics.error({ area: "settings", symbol: "setting.ui", key: ownerKey, field, reason: outcome.reason });
 			return false;
 		};
+		// 原文首见即存（装过 getter 的属性再读会拿到译文，不能当输入），getter 每次读都重新求值。
+		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (en: string) => string, field: string) => {
+			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
+			return set(target, key, () => translate(sources.get(sourceKey)!), field, sourceKey);
+		};
 
-		const settings = __patches_settings_registry.all?.() ?? [];
-		for (const setting of settings) {
+		for (const setting of __patches_settings_registry.all?.() ?? []) {
 			const ui = setting.ui;
 			if (!ui || typeof ui !== "object") continue;
 			const id = typeof setting.id === "string" ? setting.id : "(unknown)";
-			const entry = typeof setting.id === "string" ? translator.setting(setting.id) : undefined;
 
 			let changed = false;
-			if (entry?.label && typeof ui.label === "string" && ui.label !== entry.label) {
-				changed = set(ui, "label", "ui.label", entry.label, id) || changed;
+			if (typeof ui.label === "string" && ui.label.length > 0) {
+				stats.labels++;
+				changed = hook(ui, "label", `${id}.label`, ui.label, en => translator.setting(en)?.label ?? en, "ui.label") || changed;
 			}
-			if (entry?.description && typeof ui.description === "string" && ui.description !== entry.description) {
-				changed = set(ui, "description", "ui.description", entry.description, id) || changed;
+			if (typeof ui.description === "string" && ui.description.length > 0) {
+				stats.descriptions++;
+				changed = hook(ui, "description", `${id}.description`, ui.description, en => translator.setting(en)?.description ?? en, "ui.description") || changed;
 			}
 			if (changed) stats.settings++;
 
 			if (typeof ui.warning === "string" && ui.warning.length > 0) {
 				const warning = translator.text(ui.warning);
-				if (warning !== ui.warning) set(ui, "warning", "ui.warning", warning, id);
+				if (warning !== ui.warning) set(ui, "warning", () => warning, "ui.warning", id);
 			}
 
-			if (typeof ui.group === "string") {
-				const group = translator.group(ui.group);
-				if (group && group !== ui.group && set(ui, "group", "ui.group", group, id)) stats.groups++;
+			if (typeof ui.group === "string" && ui.group.length > 0) {
+				if (hook(ui, "group", `group:${id}`, ui.group, en => translator.group(en) ?? en, "ui.group")) stats.groups++;
 			}
 
 			if (Array.isArray(ui.options)) {
@@ -1617,13 +2139,13 @@ class SettingsPatch {
 						return;
 					}
 					const item = option as Record<string, unknown>;
-					if (typeof item.label === "string") {
-						const zh = translator.option(item.label);
-						if (zh && zh !== item.label && set(item, "label", `ui.options[${index}].label`, zh, id)) stats.options++;
+					if (typeof item.label === "string" && item.label.length > 0) {
+						const key = `${id}.options[${index}].label`;
+						if (hook(item, "label", key, item.label, en => translator.option(en) ?? en, `ui.options[${index}].label`)) stats.options++;
 					}
-					if (typeof item.description === "string") {
-						const zh = translator.text(item.description);
-						if (zh !== item.description && set(item, "description", `ui.options[${index}].description`, zh, id)) stats.options++;
+					if (typeof item.description === "string" && item.description.length > 0) {
+						const key = `${id}.options[${index}].description`;
+						if (hook(item, "description", key, item.description, en => translator.text(en), `ui.options[${index}].description`)) stats.options++;
 					}
 				});
 			}
@@ -1647,9 +2169,8 @@ class SettingsPatch {
 				for (let i = 0; i < list.length; i++) {
 					const en = list[i];
 					if (typeof en !== "string") continue;
-					const zh = translator.group(en);
-					if (!zh || zh === en) continue;
-					if (set(list, String(i), `TAB_GROUPS.${tab}[${i}]`, zh, en)) stats.groupTitles++;
+					const key = `TAB_GROUPS:${tab}:${i}`;
+					if (hook(list, String(i), key, en, en => translator.group(en) ?? en, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
 				}
 			}
 		}
@@ -1776,7 +2297,7 @@ function scopeIncludes(config: ZhConfig, area: Exclude<ZhScope, "all">): boolean
 
 // ── index.ts ──
 /**
- * omp-zh —— oh-my-pi 19.4.9 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.4.10 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -1797,6 +2318,7 @@ function scopeIncludes(config: ZhConfig, area: Exclude<ZhScope, "all">): boolean
 
 interface ExtensionContextLike {
 	ui?: UiLike;
+	agentDir?: string;
 	mode?: string;
 	hasUI?: boolean;
 }
@@ -1809,6 +2331,8 @@ interface __index_LoggerLike {
 
 interface ExtensionApiLike {
 	logger?: __index_LoggerLike;
+	/** 扩展 API 上没有版本字段：版本从根包导出的 `VERSION` 常量读。 */
+	version?: string;
 	registerCommand(
 		name: string,
 		spec: {
@@ -1841,6 +2365,14 @@ interface Runtime {
 	diagnostics: Diagnostics;
 	faces: Record<FaceName, FaceState>;
 	completionInstalled: WeakSet<object>;
+	/** 宿主版本（`pi.version`）；拿不到时自检会明说，不猜。 */
+	hostVersion?: string;
+	/** 会话上下文里能拿到的 agentDir（写待校准快照用）。 */
+	agentDir?: string;
+	/** 各面的上游英文原文（属性被换成 getter 后不能再当输入读回）。 */
+	sources: Map<string, string>;
+	/** 自检有错时待写盘的快照（宿主版本不在仓库里或条数对不上）；null 表示无事。 */
+	pendingSnapshot: unknown;
 	lastDoctor?: DoctorReport;
 	/** 路径自检成功的说明，写进 doctor 输出。 */
 	layoutNote?: string;
@@ -1868,6 +2400,10 @@ const runtime: Runtime = {
 		catalog: { ok: false, error: "未加载" },
 	},
 	completionInstalled: new WeakSet(),
+	hostVersion: undefined,
+	agentDir: undefined,
+	sources: new Map(),
+	pendingSnapshot: null,
 	lastDoctor: undefined,
 	upstream: { settingIds: [], uiSettingIds: [], groups: [], tabs: [], commandNames: [], subNames: [] },
 	announced: false,
@@ -1898,7 +2434,18 @@ function hostAgentDir(): string | undefined {
 	}
 }
 
-/** 读取上游清单（供 doctor 与 status 比对）。 */
+/** 会话上下文里的 agentDir（宿主未挂 getAgentDir 时的兜底）。 */
+function contextAgentDir(ctx: ExtensionContextLike | undefined): string | undefined {
+	const value = ctx?.agentDir;
+	return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
+ * 读取上游清单（供 doctor 与 status 比对）。
+ *
+ * 必须在 `applyAll()` **之前**调用：apply 之后设置项的 label/description 变成查词表的 getter，
+ * 快照里存进去的就是译文，而不是校准基线要的英文原文。
+ */
 function refreshUpstream(): void {
 	const settings = SettingsPatch.upstream();
 	runtime.upstream = {
@@ -1908,6 +2455,8 @@ function refreshUpstream(): void {
 		tabs: settings.tabs,
 		commandNames: CommandsPatch.upstream().names,
 		subNames: CommandsPatch.upstream().subNames,
+		ompVersion: runtime.hostVersion,
+		source: { settings: settings.source, commands: CommandsPatch.snapshotSource(), tabs: settings.tabsRaw },
 	};
 }
 
@@ -1986,10 +2535,11 @@ function revertFaces(): void {
 }
 
 /** 应用一个注入面；异常只让该面降级，但必须记录具体原因。 */
-function applyFace(name: "settings" | "commands", fn: () => void): void {
+function applyFace(name: "settings" | "commands"): void {
 	runtime.diagnostics.clear(name);
 	try {
-		fn();
+		if (name === "settings") runtime.settings.apply(runtime.translator, runtime.diagnostics, runtime.sources);
+		else runtime.commands.apply(runtime.translator, runtime.diagnostics, runtime.sources);
 		const failed = name === "settings" ? runtime.settings.stats.failed : runtime.commands.stats.failed;
 		runtime.faces[name] = failed.length === 0 ? { ok: true } : { ok: false, error: `${failed.length} 处改写失败` };
 	} catch (error) {
@@ -1999,8 +2549,8 @@ function applyFace(name: "settings" | "commands", fn: () => void): void {
 
 function applyAll(): void {
 	revertFaces();
-	if (scopeIncludes(runtime.config, "settings")) applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
-	if (scopeIncludes(runtime.config, "commands")) applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
+	if (scopeIncludes(runtime.config, "settings")) applyFace("settings");
+	if (scopeIncludes(runtime.config, "commands")) applyFace("commands");
 }
 
 function installChrome(ctx: ExtensionContextLike | undefined): void {
@@ -2059,7 +2609,7 @@ function faceLine(name: string, state: FaceState, detail: string): string {
 
 function settingsDetail(): string {
 	const s: SettingsStats = runtime.settings.stats;
-	return `条目 ${s.settings}，选项 ${s.options}，分组 ${s.groups}/${s.groupTitles}，失败 ${s.failed.length}`;
+	return `条目 ${s.settings}（名称 ${s.labels}、说明 ${s.descriptions}），选项 ${s.options}，分组 ${s.groups}（标题 ${s.groupTitles}），失败 ${s.failed.length}`;
 }
 
 function commandsDetail(): string {
@@ -2109,16 +2659,31 @@ function doctorText(): string {
 		`  completion: ok=${runtime.faces.completion.ok}`,
 		`  catalog: files=${runtime.files} entries=${stats.total}${runtime.layoutNote ? `\n      ${runtime.layoutNote}` : ""}`,
 		formatDoctor(report),
+		...flushHint(),
 		"【诊断】",
 		runtime.diagnostics.items.length === 0 ? "  无" : formatDiagnostics(runtime.diagnostics.items, 40),
 	];
 	return lines.join("\n");
 }
 
-const HELP = helpText();
+const help = () => helpText();
 
 function persistConfig(): string {
 	return writeConfig(runtime.configFile, runtime.config) ? "" : "（配置未能写入磁盘，仅本次会话生效）";
+}
+
+/** 待校准快照落盘（会话结束、done、`/zh-cn doctor` 都走这里）；写成功返回路径。 */
+function flushSnapshot(): string | undefined {
+	if (!runtime.pendingSnapshot) return undefined;
+	const path = flushPendingSnapshot(runtime.pendingSnapshot, runtime.diagnostics, runtime.agentDir ?? hostAgentDir());
+	if (path) runtime.pendingSnapshot = null;
+	return path;
+}
+
+/** 有错的自检结果在会话结束时落盘；写成功就把路径告诉用户。 */
+function flushHint(): string[] {
+	const path = flushSnapshot();
+	return path ? [`  待校准快照已写入：${path}（拷到 scripts/ 即成为新基线）`] : [];
 }
 
 async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<void> {
@@ -2199,11 +2764,11 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 			if (runtime.diagnostics.errors > 0) level = "warning";
 			break;
 		case "help":
-			message = HELP;
+			message = help();
 			break;
 		default:
 			level = "warning";
-			message = `未知子命令：${action}\n${HELP}`;
+			message = `未知子命令：${action}\n${help()}`;
 			break;
 	}
 
@@ -2221,45 +2786,54 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.4.10`）才是可靠来源。
+	const version = (root as { VERSION?: unknown }).VERSION;
+	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();
 	runtime.configFile = configPath(agentDir);
 	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
 	runtime.config = readConfig(runtime.configFile);
 
-	// 加载期只注册与纯对象改写：不调用任何 session 运行时动作。
-	refreshUpstream();
-	checkHost();
+	// 加载期只注册：不碰上游、不调任何 session 运行时动作。
+	// 上游清单与自检都挪进 `session_start`：除了扩展入口被重复执行（第二个会话、扩展热重载）
+	// 需要先还原再抓，宿主自己也可能在入口之后改写命令描述——加载期就装 getter，会把命中的中文
+	// 当成英文原文缓存下来，之后宿主想回退都救不回来。
 	refreshCatalog();
-	const layout = verifyLayout(pi);
-	loadSnapshot(runtime.diagnostics);
-	pi.logger?.info?.(
-		`[omp-zh] catalog files=${runtime.files} entries=${runtime.translator.stats.total} root=${layout.packageRoot} catalog=${layout.catalogDir} issues=${runtime.diagnostics.items.filter(item => item.area === "catalog").length}`,
-	);
-	if (runtime.config.enabled) applyAll();
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";
 	// 补全器必须挂在注册项上：composer 只从命令对象取 `getArgumentCompletions`，
 	// 扩展的 autocomplete provider 只在命令名层被询问，管不到参数。
-	pi.registerCommand("zh-cn", { description, getArgumentCompletions: commandCompleter(), handler: handleCommand });
+	// 补全与帮助文案经 translator 现取，`/zh-cn reload` 之后立即生效。
+	bindTranslator(runtime.translator);
+	const completer = commandCompleter(
+		() => runtime.translator,
+		() => scopeIncludes(runtime.config, "commands"),
+		runtime.sources,
+	);
+	pi.registerCommand("zh-cn", { description, getArgumentCompletions: completer, handler: handleCommand });
 	pi.registerCommand("zhcn", {
 		description: "中文界面开关（/zh-cn 的简写）",
-		getArgumentCompletions: commandCompleter(),
+		getArgumentCompletions: completer,
 		handler: handleCommand,
 	});
 
 	pi.on("session_start", (_event, ctx) => {
+		runtime.agentDir = contextAgentDir(ctx) ?? runtime.agentDir;
+		// 顺序要紧：先还原上一轮改动（入口可能被重复执行，属性上还挂着 getter），
+		// 再抓干净的英文上游清单，最后才按配置应用。反过来抓到的就是上一轮的译文。
+		revertFaces();
+		captureGroups();
+		CommandsPatch.captureDescriptions(runtime.sources);
 		refreshUpstream();
-		checkHost();
-		loadSnapshot(runtime.diagnostics);
+		resetSnapshotCache();
+		const snapshot = loadSnapshot(runtime.diagnostics, runtime.upstream);
+		runtime.pendingSnapshot = snapshot.pending ?? null;
 		installChrome(ctx);
 		installCompletion(ctx);
-		if (runtime.config.enabled && scopeIncludes(runtime.config, "settings") && !runtime.settings.applied) {
-			applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
-		}
-		if (runtime.config.enabled && scopeIncludes(runtime.config, "commands") && !runtime.commands.applied) {
-			applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
-		}
-		runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
+		if (runtime.config.enabled) applyAll();
+		const report = runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
+		// 宿主入口已全部读过一遍，这时再记自检：入口在加载期判会误报（根包副作用尚未注册设置项）。
+		checkHost();
 		if (runtime.announced) return;
 		runtime.announced = true;
 		const stats = runtime.translator.stats;
@@ -2267,20 +2841,25 @@ function ompZh(pi: ExtensionApiLike): void {
 			? `omp-zh：中文界面已启用（词表 ${stats.total} 条）。输入 /zh-cn help 查看用法。`
 			: "omp-zh：当前为英文界面。输入 /zh-cn on 启用中文。";
 		ctx?.ui?.notify?.(text, runtime.config.enabled ? "info" : "warning");
-		if (runtime.diagnostics.errors > 0) {
-			ctx?.ui?.notify(
-				`omp-zh 自检发现 ${runtime.diagnostics.errors} 个错误：\n${formatDiagnostics(
-					runtime.diagnostics.items.filter(item => item.level === "error"),
-					5,
-				)}\n输入 /zh-cn doctor 查看全量。`,
-				"error",
-			);
+		const notify = ctx?.ui?.notify;
+		if (runtime.diagnostics.errors > 0 && notify) {
+			const top = formatDiagnostics(runtime.diagnostics.items.filter(item => item.level === "error"), 5);
+			notify.call(ctx?.ui, `omp-zh 自检发现 ${runtime.diagnostics.errors} 个错误、${report.warnings} 组未译/过期：\n${top}\n输入 /zh-cn doctor 查看全量。`, "error");
 		}
 	});
 
+	// `done` 与 `session_shutdown` 都落盘：前者一定在 dispose 之前到，后者覆盖交互式退出。
+	const flushOnExit = () => {
+		const path = flushSnapshot();
+		pi.logger?.info?.(`[omp-zh/debug] flush: pending=${runtime.pendingSnapshot ? "有" : "无"} path=${path ?? "-"} agentDir=${runtime.agentDir ?? "-"}`);
+	};
+	pi.on("done", flushOnExit);
+
 	pi.on("session_shutdown", () => {
-		// 进程可能被复用：保留补丁，只清渲染缓存。
+		// 进程可能被复用：保留补丁（getter 继续查当前词表），只清渲染缓存。
 		runtime.translator.replace(runtime.catalog);
+		// 加载期不能写盘（Bun 模块加载中写文件会崩），待校准快照统一在这里落盘。
+		flushOnExit();
 	});
 }
 

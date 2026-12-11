@@ -1,5 +1,5 @@
 /**
- * omp-zh —— oh-my-pi 19.4.9 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.4.10 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -20,14 +20,16 @@ import { dirname, join } from "node:path";
 import { assertLayout, type LayoutCheck, loadCatalog } from "./i18n/catalog";
 import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
 import { Diagnostics, formatDiagnostics } from "./diagnostics";
-import { formatDoctor, loadSnapshot, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
-import { ChromePatch, createCompletionFactory, type ChromeStats, type UiLike } from "./patches/chrome";
+import { flushPendingSnapshot, formatDoctor, loadSnapshot, resetSnapshotCache, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
+import { ChromePatch, createCompletionFactory, type ChromeStats, type InputHook, type UiLike } from "./patches/chrome";
+import { bindTranslator, commandCompleter, helpText } from "./zh-command";
 import { CommandsPatch, type CommandsStats } from "./patches/commands";
-import { SettingsPatch, type SettingsStats } from "./patches/settings";
+import { captureGroups, SettingsPatch, type SettingsStats } from "./patches/settings";
 import { configPath, DEFAULT_CONFIG, parseScope, parseToggle, readConfig, scopeIncludes, writeConfig, type ZhConfig } from "./state";
 
 interface ExtensionContextLike {
 	ui?: UiLike;
+	agentDir?: string;
 	mode?: string;
 	hasUI?: boolean;
 }
@@ -40,7 +42,17 @@ interface LoggerLike {
 
 interface ExtensionApiLike {
 	logger?: LoggerLike;
-	registerCommand(name: string, spec: { description?: string; handler: (args: string, ctx: ExtensionContextLike) => unknown }): void;
+	/** 扩展 API 上没有版本字段：版本从根包导出的 `VERSION` 常量读。 */
+	version?: string;
+	registerCommand(
+		name: string,
+		spec: {
+			description?: string;
+			/** 输入 `/命令 ` 后的参数补全：composer 只从这个字段取候选，扩展的 provider 管不到参数层。 */
+			getArgumentCompletions?: InputHook;
+			handler: (args: string, ctx: ExtensionContextLike) => unknown;
+		},
+	): void;
 	on(event: string, handler: (event: unknown, ctx: ExtensionContextLike) => unknown): void;
 }
 
@@ -64,6 +76,14 @@ interface Runtime {
 	diagnostics: Diagnostics;
 	faces: Record<FaceName, FaceState>;
 	completionInstalled: WeakSet<object>;
+	/** 宿主版本（`pi.version`）；拿不到时自检会明说，不猜。 */
+	hostVersion?: string;
+	/** 会话上下文里能拿到的 agentDir（写待校准快照用）。 */
+	agentDir?: string;
+	/** 各面的上游英文原文（属性被换成 getter 后不能再当输入读回）。 */
+	sources: Map<string, string>;
+	/** 自检有错时待写盘的快照（宿主版本不在仓库里或条数对不上）；null 表示无事。 */
+	pendingSnapshot: unknown;
 	lastDoctor?: DoctorReport;
 	/** 路径自检成功的说明，写进 doctor 输出。 */
 	layoutNote?: string;
@@ -91,6 +111,10 @@ const runtime: Runtime = {
 		catalog: { ok: false, error: "未加载" },
 	},
 	completionInstalled: new WeakSet(),
+	hostVersion: undefined,
+	agentDir: undefined,
+	sources: new Map(),
+	pendingSnapshot: null,
 	lastDoctor: undefined,
 	upstream: { settingIds: [], uiSettingIds: [], groups: [], tabs: [], commandNames: [], subNames: [] },
 	announced: false,
@@ -121,7 +145,18 @@ function hostAgentDir(): string | undefined {
 	}
 }
 
-/** 读取上游清单（供 doctor 与 status 比对）。 */
+/** 会话上下文里的 agentDir（宿主未挂 getAgentDir 时的兜底）。 */
+function contextAgentDir(ctx: ExtensionContextLike | undefined): string | undefined {
+	const value = ctx?.agentDir;
+	return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
+ * 读取上游清单（供 doctor 与 status 比对）。
+ *
+ * 必须在 `applyAll()` **之前**调用：apply 之后设置项的 label/description 变成查词表的 getter，
+ * 快照里存进去的就是译文，而不是校准基线要的英文原文。
+ */
 function refreshUpstream(): void {
 	const settings = SettingsPatch.upstream();
 	runtime.upstream = {
@@ -131,6 +166,8 @@ function refreshUpstream(): void {
 		tabs: settings.tabs,
 		commandNames: CommandsPatch.upstream().names,
 		subNames: CommandsPatch.upstream().subNames,
+		ompVersion: runtime.hostVersion,
+		source: { settings: settings.source, commands: CommandsPatch.snapshotSource(), tabs: settings.tabsRaw },
 	};
 }
 
@@ -209,10 +246,11 @@ function revertFaces(): void {
 }
 
 /** 应用一个注入面；异常只让该面降级，但必须记录具体原因。 */
-function applyFace(name: "settings" | "commands", fn: () => void): void {
+function applyFace(name: "settings" | "commands"): void {
 	runtime.diagnostics.clear(name);
 	try {
-		fn();
+		if (name === "settings") runtime.settings.apply(runtime.translator, runtime.diagnostics, runtime.sources);
+		else runtime.commands.apply(runtime.translator, runtime.diagnostics, runtime.sources);
 		const failed = name === "settings" ? runtime.settings.stats.failed : runtime.commands.stats.failed;
 		runtime.faces[name] = failed.length === 0 ? { ok: true } : { ok: false, error: `${failed.length} 处改写失败` };
 	} catch (error) {
@@ -222,8 +260,8 @@ function applyFace(name: "settings" | "commands", fn: () => void): void {
 
 function applyAll(): void {
 	revertFaces();
-	if (scopeIncludes(runtime.config, "settings")) applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
-	if (scopeIncludes(runtime.config, "commands")) applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
+	if (scopeIncludes(runtime.config, "settings")) applyFace("settings");
+	if (scopeIncludes(runtime.config, "commands")) applyFace("commands");
 }
 
 function installChrome(ctx: ExtensionContextLike | undefined): void {
@@ -282,7 +320,7 @@ function faceLine(name: string, state: FaceState, detail: string): string {
 
 function settingsDetail(): string {
 	const s: SettingsStats = runtime.settings.stats;
-	return `条目 ${s.settings}，选项 ${s.options}，分组 ${s.groups}/${s.groupTitles}，失败 ${s.failed.length}`;
+	return `条目 ${s.settings}（名称 ${s.labels}、说明 ${s.descriptions}），选项 ${s.options}，分组 ${s.groups}（标题 ${s.groupTitles}），失败 ${s.failed.length}`;
 }
 
 function commandsDetail(): string {
@@ -332,27 +370,31 @@ function doctorText(): string {
 		`  completion: ok=${runtime.faces.completion.ok}`,
 		`  catalog: files=${runtime.files} entries=${stats.total}${runtime.layoutNote ? `\n      ${runtime.layoutNote}` : ""}`,
 		formatDoctor(report),
+		...flushHint(),
 		"【诊断】",
 		runtime.diagnostics.items.length === 0 ? "  无" : formatDiagnostics(runtime.diagnostics.items, 40),
 	];
 	return lines.join("\n");
 }
 
-const HELP = [
-	"用法：/zh-cn [子命令]",
-	"  status              查看状态与各面统计（默认）",
-	"  doctor              全量自检：宿主入口、各面改写明细、孤儿/缺失词条、诊断",
-	"  on | enable         启用中文界面",
-	"  off | disable       关闭并还原为英文",
-	"  toggle              切换开关",
-	"  scope <范围>        all | settings | commands | chrome",
-	"  reload              重新读取词表（先还原再应用）",
-	"  capture [on|off]    收集未翻译的界面文案（无参切换）",
-	"  help                显示本帮助",
-].join("\n");
+const help = () => helpText();
 
 function persistConfig(): string {
 	return writeConfig(runtime.configFile, runtime.config) ? "" : "（配置未能写入磁盘，仅本次会话生效）";
+}
+
+/** 待校准快照落盘（会话结束、done、`/zh-cn doctor` 都走这里）；写成功返回路径。 */
+function flushSnapshot(): string | undefined {
+	if (!runtime.pendingSnapshot) return undefined;
+	const path = flushPendingSnapshot(runtime.pendingSnapshot, runtime.diagnostics, runtime.agentDir ?? hostAgentDir());
+	if (path) runtime.pendingSnapshot = null;
+	return path;
+}
+
+/** 有错的自检结果在会话结束时落盘；写成功就把路径告诉用户。 */
+function flushHint(): string[] {
+	const path = flushSnapshot();
+	return path ? [`  待校准快照已写入：${path}（拷到 scripts/ 即成为新基线）`] : [];
 }
 
 async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<void> {
@@ -433,11 +475,11 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 			if (runtime.diagnostics.errors > 0) level = "warning";
 			break;
 		case "help":
-			message = HELP;
+			message = help();
 			break;
 		default:
 			level = "warning";
-			message = `未知子命令：${action}\n${HELP}`;
+			message = `未知子命令：${action}\n${help()}`;
 			break;
 	}
 
@@ -455,39 +497,54 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.4.10`）才是可靠来源。
+	const version = (root as { VERSION?: unknown }).VERSION;
+	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();
 	runtime.configFile = configPath(agentDir);
 	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
 	runtime.config = readConfig(runtime.configFile);
 
-	// 加载期只注册与纯对象改写：不调用任何 session 运行时动作。
-	refreshUpstream();
-	checkHost();
+	// 加载期只注册：不碰上游、不调任何 session 运行时动作。
+	// 上游清单与自检都挪进 `session_start`：除了扩展入口被重复执行（第二个会话、扩展热重载）
+	// 需要先还原再抓，宿主自己也可能在入口之后改写命令描述——加载期就装 getter，会把命中的中文
+	// 当成英文原文缓存下来，之后宿主想回退都救不回来。
 	refreshCatalog();
-	const layout = verifyLayout(pi);
-	loadSnapshot(runtime.diagnostics);
-	pi.logger?.info?.(
-		`[omp-zh] catalog files=${runtime.files} entries=${runtime.translator.stats.total} root=${layout.packageRoot} catalog=${layout.catalogDir} issues=${runtime.diagnostics.items.filter(item => item.area === "catalog").length}`,
-	);
-	if (runtime.config.enabled) applyAll();
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";
-	pi.registerCommand("zh-cn", { description, handler: handleCommand });
-	pi.registerCommand("zhcn", { description: "中文界面开关（/zh-cn 的简写）", handler: handleCommand });
+	// 补全器必须挂在注册项上：composer 只从命令对象取 `getArgumentCompletions`，
+	// 扩展的 autocomplete provider 只在命令名层被询问，管不到参数。
+	// 补全与帮助文案经 translator 现取，`/zh-cn reload` 之后立即生效。
+	bindTranslator(runtime.translator);
+	const completer = commandCompleter(
+		() => runtime.translator,
+		() => scopeIncludes(runtime.config, "commands"),
+		runtime.sources,
+	);
+	pi.registerCommand("zh-cn", { description, getArgumentCompletions: completer, handler: handleCommand });
+	pi.registerCommand("zhcn", {
+		description: "中文界面开关（/zh-cn 的简写）",
+		getArgumentCompletions: completer,
+		handler: handleCommand,
+	});
 
 	pi.on("session_start", (_event, ctx) => {
+		runtime.agentDir = contextAgentDir(ctx) ?? runtime.agentDir;
+		// 顺序要紧：先还原上一轮改动（入口可能被重复执行，属性上还挂着 getter），
+		// 再抓干净的英文上游清单，最后才按配置应用。反过来抓到的就是上一轮的译文。
+		revertFaces();
+		captureGroups();
+		CommandsPatch.captureDescriptions(runtime.sources);
 		refreshUpstream();
-		checkHost();
-		loadSnapshot(runtime.diagnostics);
+		resetSnapshotCache();
+		const snapshot = loadSnapshot(runtime.diagnostics, runtime.upstream);
+		runtime.pendingSnapshot = snapshot.pending ?? null;
 		installChrome(ctx);
 		installCompletion(ctx);
-		if (runtime.config.enabled && scopeIncludes(runtime.config, "settings") && !runtime.settings.applied) {
-			applyFace("settings", () => runtime.settings.apply(runtime.translator, runtime.diagnostics));
-		}
-		if (runtime.config.enabled && scopeIncludes(runtime.config, "commands") && !runtime.commands.applied) {
-			applyFace("commands", () => runtime.commands.apply(runtime.translator, runtime.diagnostics));
-		}
-		runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
+		if (runtime.config.enabled) applyAll();
+		const report = runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
+		// 宿主入口已全部读过一遍，这时再记自检：入口在加载期判会误报（根包副作用尚未注册设置项）。
+		checkHost();
 		if (runtime.announced) return;
 		runtime.announced = true;
 		const stats = runtime.translator.stats;
@@ -495,19 +552,24 @@ export default function ompZh(pi: ExtensionApiLike): void {
 			? `omp-zh：中文界面已启用（词表 ${stats.total} 条）。输入 /zh-cn help 查看用法。`
 			: "omp-zh：当前为英文界面。输入 /zh-cn on 启用中文。";
 		ctx?.ui?.notify?.(text, runtime.config.enabled ? "info" : "warning");
-		if (runtime.diagnostics.errors > 0) {
-			ctx?.ui?.notify(
-				`omp-zh 自检发现 ${runtime.diagnostics.errors} 个错误：\n${formatDiagnostics(
-					runtime.diagnostics.items.filter(item => item.level === "error"),
-					5,
-				)}\n输入 /zh-cn doctor 查看全量。`,
-				"error",
-			);
+		const notify = ctx?.ui?.notify;
+		if (runtime.diagnostics.errors > 0 && notify) {
+			const top = formatDiagnostics(runtime.diagnostics.items.filter(item => item.level === "error"), 5);
+			notify.call(ctx?.ui, `omp-zh 自检发现 ${runtime.diagnostics.errors} 个错误、${report.warnings} 组未译/过期：\n${top}\n输入 /zh-cn doctor 查看全量。`, "error");
 		}
 	});
 
+	// `done` 与 `session_shutdown` 都落盘：前者一定在 dispose 之前到，后者覆盖交互式退出。
+	const flushOnExit = () => {
+		const path = flushSnapshot();
+		pi.logger?.info?.(`[omp-zh/debug] flush: pending=${runtime.pendingSnapshot ? "有" : "无"} path=${path ?? "-"} agentDir=${runtime.agentDir ?? "-"}`);
+	};
+	pi.on("done", flushOnExit);
+
 	pi.on("session_shutdown", () => {
-		// 进程可能被复用：保留补丁，只清渲染缓存。
+		// 进程可能被复用：保留补丁（getter 继续查当前词表），只清渲染缓存。
 		runtime.translator.replace(runtime.catalog);
+		// 加载期不能写盘（Bun 模块加载中写文件会崩），待校准快照统一在这里落盘。
+		flushOnExit();
 	});
 }
