@@ -1,4 +1,4 @@
-// 由 scripts/build.ts 生成，请勿手改。源文件：src/（9 个模块）。
+// 由 scripts/build.ts 生成，请勿手改。源文件：src/（10 个模块）。
 // 宿主只重写扩展入口里的裸包名，所以全部 @oh-my-pi/* 与 node:* import 都集中在这里。
 import { existsSync, readdirSync, readFileSync, appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -1025,7 +1025,21 @@ function translateCompletionItem<T extends CompletionItem>(translator: Translato
 	return next ?? item;
 }
 
-/** 补全 provider 的包装工厂：保持 async 契约与其余方法原样透传。 */
+/**
+ * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
+ *
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.4.9 的 composer 会带着命令对象
+ * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
+ * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
+ */
+type InputHook = (text: string) => CompletionItem[] | null;
+
+/**
+ * 补全 provider 的包装工厂：只翻译候选的说明字段，其余方法原样透传。
+ *
+ * 注意它管不到 `/命令 参数` 那一层：composer 在参数层直接问命令对象的 `getArgumentCompletions`，
+ * 压根不会转到 provider。
+ */
 function createCompletionFactory(translator: Translator, isActive: () => boolean) {
 	return (current: Record<string, unknown>): Record<string, unknown> => {
 		const translateResult = (result: unknown): unknown => {
@@ -1171,6 +1185,111 @@ class ChromePatch {
 		this.#ui = undefined;
 		this.#stats = { active: false, wrapped: 0, translated: 0, captured: 0 };
 	}
+}
+
+// ── zh-command.ts ──
+/**
+ * `/zh-cn` 子命令清单：补全、帮助、参数校验的唯一真源。
+ *
+ * 两处消费：
+ *  1. `registerCommand` 的 `getArgumentCompletions` —— 输入 `/zh-cn ` 后列出子命令，宿主参数层直接调用它；
+ *  2. `/zh-cn help` 与未知子命令提示。
+ *
+ * `values` 是该子命令的取值补全。扩展命令的参数校验交给 handler 自己做：
+ * 注册项上的 `param` 是命令级 ArkType 校验，写成 `string` 就没校验、写成子命令联合类型又会
+ * 在“输入 `/zh-cn ` 后只想看补全”时被查成非法参数，摘掉反而干净。
+ */
+
+interface ZhSubcommand {
+	name: string;
+	description: string;
+	group: "state" | "content" | "inspect";
+	/** 取值补全；缺省表示无参数。 */
+	values?: readonly string[];
+}
+
+const SUBCOMMANDS: readonly ZhSubcommand[] = [
+	{ name: "status", description: "查看状态与各面统计（默认）", group: "state" },
+	{ name: "on", description: "启用中文界面", group: "state", values: [] },
+	{ name: "off", description: "关闭并还原为英文界面", group: "state", values: [] },
+	{ name: "toggle", description: "切换开关", group: "state", values: [] },
+	{
+		name: "scope",
+		description: "限定汉化范围",
+		group: "state",
+		values: ["all", "settings", "commands", "chrome"],
+	},
+	{
+		name: "capture",
+		description: "收集未翻译的界面文案（无参切换）",
+		group: "state",
+		values: ["on", "off"],
+	},
+	{ name: "reload", description: "重新读取词表（先还原再应用）", group: "content" },
+	{ name: "doctor", description: "全量自检：宿主入口、各面改写、孤儿/缺失词条、诊断", group: "inspect" },
+	{ name: "help", description: "显示用法", group: "inspect" },
+];
+
+interface Candidate {
+	value: string;
+	label: string;
+	description?: string;
+}
+
+/** 助记分组标题。 */
+const GROUP_LABEL: Record<ZhSubcommand["group"], string> = {
+	state: "开关与范围",
+	content: "词表",
+	inspect: "自检",
+};
+
+/**
+ * 参数补全。`text` 是 `/zh-cn` 之后的原文（宿主传入的是 `/zh-cn ` 之后的 "参数前缀"，可能含前导空格）。
+ * 第一段尚未输入完时列出匹配的子命令；已有空格后给出该子命令的取值。
+ * 无候选返回 `null`（宿主约定：空数组与无候选等同）。
+ */
+function completeArguments(text: string): Candidate[] | null {
+	const body = text.replace(/^\s+/, "");
+	const parts = body.length > 0 ? body.split(/\s+/) : [""];
+	const name = parts[0].toLowerCase();
+	if (parts.length > 1) {
+		const sub = SUBCOMMANDS.find(item => item.name === name);
+		if (!sub?.values?.length) return null;
+		const typed = parts[parts.length - 1].toLowerCase();
+		const values = sub.values.filter(value => value.startsWith(typed));
+		return values.length > 0
+			? values.map(value => ({ value: `${name} ${value}`, label: value, description: sub.description }))
+			: null;
+	}
+	const matched = SUBCOMMANDS.filter(item => item.name.startsWith(name));
+	return matched.length > 0
+		? matched.map(item => ({ value: item.name, label: item.name, description: item.description }))
+		: null;
+}
+
+/** 帮助文本。 */
+function helpText(): string {
+	const rows = SUBCOMMANDS.map(item => {
+		const values = item.values && item.values.length > 0 ? ` <${item.values.join("|")}>` : "";
+		return { name: item.name, group: item.group, head: `${item.name}${values}`, description: item.description };
+	});
+	// 按显示宽度补空格：中文占两列，`padEnd` 数的是码点。
+	const width = (text: string) => [...text].reduce((sum, ch) => sum + (ch.codePointAt(0)! > 0x2000 ? 2 : 1), 0);
+	const column = Math.max(...rows.map(row => width(row.head))) + 2;
+	const lines = ["用法：/zh-cn <子命令>"];
+	for (const group of Object.keys(GROUP_LABEL) as ZhSubcommand["group"][]) {
+		lines.push(`【${GROUP_LABEL[group]}】`);
+		for (const row of rows) {
+			if (row.group !== group) continue;
+			lines.push(`  ${row.head}${" ".repeat(column - width(row.head))}${row.description}`);
+		}
+	}
+	return lines.join("\n");
+}
+
+/** 给宿主 `registerCommand` 用的 `getArgumentCompletions`。 */
+function commandCompleter(): InputHook {
+	return (text: string): Candidate[] | null => completeArguments(text);
 }
 
 // ── patches/commands.ts ──
@@ -1690,7 +1809,15 @@ interface __index_LoggerLike {
 
 interface ExtensionApiLike {
 	logger?: __index_LoggerLike;
-	registerCommand(name: string, spec: { description?: string; handler: (args: string, ctx: ExtensionContextLike) => unknown }): void;
+	registerCommand(
+		name: string,
+		spec: {
+			description?: string;
+			/** 输入 `/命令 ` 后的参数补全：composer 只从这个字段取候选，扩展的 provider 管不到参数层。 */
+			getArgumentCompletions?: InputHook;
+			handler: (args: string, ctx: ExtensionContextLike) => unknown;
+		},
+	): void;
 	on(event: string, handler: (event: unknown, ctx: ExtensionContextLike) => unknown): void;
 }
 
@@ -1988,18 +2115,7 @@ function doctorText(): string {
 	return lines.join("\n");
 }
 
-const HELP = [
-	"用法：/zh-cn [子命令]",
-	"  status              查看状态与各面统计（默认）",
-	"  doctor              全量自检：宿主入口、各面改写明细、孤儿/缺失词条、诊断",
-	"  on | enable         启用中文界面",
-	"  off | disable       关闭并还原为英文",
-	"  toggle              切换开关",
-	"  scope <范围>        all | settings | commands | chrome",
-	"  reload              重新读取词表（先还原再应用）",
-	"  capture [on|off]    收集未翻译的界面文案（无参切换）",
-	"  help                显示本帮助",
-].join("\n");
+const HELP = helpText();
 
 function persistConfig(): string {
 	return writeConfig(runtime.configFile, runtime.config) ? "" : "（配置未能写入磁盘，仅本次会话生效）";
@@ -2122,8 +2238,14 @@ function ompZh(pi: ExtensionApiLike): void {
 	if (runtime.config.enabled) applyAll();
 
 	const description = "中文界面开关：状态、启停、范围、热重载、缺词收集与自检";
-	pi.registerCommand("zh-cn", { description, handler: handleCommand });
-	pi.registerCommand("zhcn", { description: "中文界面开关（/zh-cn 的简写）", handler: handleCommand });
+	// 补全器必须挂在注册项上：composer 只从命令对象取 `getArgumentCompletions`，
+	// 扩展的 autocomplete provider 只在命令名层被询问，管不到参数。
+	pi.registerCommand("zh-cn", { description, getArgumentCompletions: commandCompleter(), handler: handleCommand });
+	pi.registerCommand("zhcn", {
+		description: "中文界面开关（/zh-cn 的简写）",
+		getArgumentCompletions: commandCompleter(),
+		handler: handleCommand,
+	});
 
 	pi.on("session_start", (_event, ctx) => {
 		refreshUpstream();
