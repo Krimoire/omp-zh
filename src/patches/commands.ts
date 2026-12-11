@@ -81,9 +81,49 @@ function tuiSnapshot(): readonly Record<string, unknown>[] {
 	return Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
 }
 
+/** 给一条命令（含子命令）装 getter；`original` 是这一层的英文原文。 */
+function hookCommand(
+	spec: CommandSpec,
+	layer: string,
+	ctx: PatchContext,
+	original: string,
+	hook: (target: object, key: string, sourceKey: string, original: string) => boolean,
+): void {
+	const name = spec.name as string;
+	if (original.length > 0) {
+		if (hook(spec, "description", name, original)) ctx.stats.commands++;
+	}
+	if (!Array.isArray(spec.subcommands)) return;
+	for (const entry of spec.subcommands) {
+		if (!entry || typeof entry !== "object") continue;
+		const sub = entry as Record<string, unknown>;
+		if (typeof sub.name !== "string") continue;
+		const subKey = `${name}:${sub.name}`;
+		const own = Object.getOwnPropertyDescriptor(sub, "description");
+		if (typeof own?.value !== "string" || own.value.length === 0) continue;
+		if (hook(sub, "description", subKey, own.value)) ctx.stats.subcommands++;
+	}
+}
+
+/** 注入层：`ALL` 三层齐装，`TABLE` 只装 TUI 快照（`/` 补全与内联提示读的那份）。 */
+export const Layers = { ALL: ["all"], TABLE: ["table"] } as const;
+export type Layer = (typeof Layers)[keyof typeof Layers];
+type LayerInput = readonly Layer[];
+
+interface PatchContext {
+	stats: CommandsStats;
+}
+
 export class CommandsPatch {
 	#restores: PropertySnapshot[] = [];
+	#byLayer = new Map<Layer, PropertySnapshot[]>();
+	#ctx = { translator: undefined, diagnostics: undefined, sources: undefined } as unknown as {
+		translator: Translator;
+		diagnostics: Diagnostics;
+		sources: Map<string, string>;
+	};
 	#applied = false;
+	#tableApplied = false;
 	#stats: CommandsStats = EMPTY_STATS();
 
 	get applied(): boolean {
@@ -167,8 +207,47 @@ export class CommandsPatch {
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", field: "BUILTIN_SLASH_COMMANDS_INTERNAL", reason });
 			throw new Error(reason);
 		}
-		const stats = EMPTY_STATS();
-		const restores: PropertySnapshot[] = [];
+		this.#ctx = { translator, diagnostics, sources };
+		this.#patch(Layers.ALL);
+		this.#applied = true;
+		return this.stats;
+	}
+
+	/**
+	 * TUI 命令清单那一层（`BUILTIN_SLASH_COMMANDS`）单独装。
+	 *
+	 * 入口在加载期装它，晚一步宿主就把英文物化进快照了；之后设为 `off` 只撤这一层，
+	 * `/` 补全立刻回到英文，而注册表与拷贝层仍留着 getter 给下一次 `on` 用。
+	 */
+	applyTable(ctx: { translator: Translator; diagnostics: Diagnostics; sources: Map<string, string> }): CommandsStats {
+		if (this.#tableApplied) return this.stats;
+		this.#ctx = ctx;
+		this.#patch(Layers.TABLE);
+		this.#tableApplied = true;
+		return this.stats;
+	}
+
+	/** 撤掉某一层；没装过就什么也不做。 */
+	revertLayer(layer: Layer): void {
+		const list = this.#byLayer.get(layer);
+		if (!list) return;
+		this.#restores = this.#restores.filter(snapshot => !list.includes(snapshot));
+		for (let i = list.length - 1; i >= 0; i--) restoreProperty(list[i]);
+		this.#byLayer.delete(layer);
+		if (layer === Layers.TABLE) this.#tableApplied = false;
+	}
+
+	/**
+	 * 逐层装 getter。
+	 *
+	 * `ALL` = 注册表 + 拷贝层 + TUI 快照；`TABLE` = 只装 TUI 快照。快照与注册表里的对象不是同一个，
+	 * 三层全覆盖才同时管得住 `/help`、内联提示与 `/` 补全。
+	 */
+	#patch(layers: LayerInput): void {
+		const { translator, diagnostics, sources } = this.#ctx;
+		const stats = this.#stats;
+		const restores = this.#restores;
+		const before = restores.length;
 		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
 			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
@@ -179,74 +258,41 @@ export class CommandsPatch {
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", key: ownerKey, field, reason: outcome.reason });
 			return false;
 		};
-		// 装 getter：读时按 key 算当前译文（并记进 `translator`，供补全候选按 key 取），
-		// 未命中回落到首次抓到的英文原文。`revert()` 不删 `sources`、也不撤 `overrides`：
-		// 之后重新 apply 时读到的仍是英文原文，才能继续查词表。
-		const hook = (target: object, key: string, original: string, sourceKey: string, field: string): boolean => {
+		// 英文原文由调用方从**同层**的属性描述符里取：三层里只有注册表是原始对象，
+		// 拷贝层与 TUI 快照的描述符拿到的可能是别人装上的 getter。
+		const hook = (target: object, key: string, sourceKey: string, original: string): boolean => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
 			const [name, sub] = sourceKey.split(":");
 			translator.setTranslation(sourceKey, translator.command(name, sub));
-			const ok = set(target, key, () => translator.current(sources.get(sourceKey)!, sources), field, sourceKey);
-			return ok;
+			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), key, sourceKey);
 		};
-
-		// 一条命令（含子命令）装 getter；同一对象出现多层时重复装无害。
-		const hookCommand = (spec: CommandSpec, layer: string) => {
-			const name = spec.name as string;
-			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
-			if (typeof description === "string" && description.length > 0) {
-				if (hook(spec, "description", description, name, `${layer}.description`)) stats.commands++;
-			}
-			if (!Array.isArray(spec.subcommands)) return;
-			for (const raw of spec.subcommands) {
-				if (!raw || typeof raw !== "object") continue;
-				const sub = raw as Record<string, unknown>;
-				if (typeof sub.name !== "string") continue;
-				const subKey = `${name}:${sub.name}`;
-				const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
-				if (typeof subDescription !== "string" || subDescription.length === 0) continue;
-				if (hook(sub, "description", subDescription, subKey, `${layer}.subcommands[].description`)) stats.subcommands++;
-			}
-		};
-
-		// 三层叠加：注册表（TUI 快照的物化源）、拷贝层（`description` 转发）、TUI 快照（`/` 补全直接读它）。
-		// 同一对象在多层出现时重复装 getter 无害，快照已经由 `patchProperty` 记录过原描述符。
-		const layers: Array<[string, readonly unknown[]]> = [
-			["internal", specs()],
-			["defs", defs().map(entry => entry as CommandSpec)],
-			["tui", tuiSnapshot().map(entry => entry as CommandSpec)],
-		];
-		for (const [layer, list] of layers) {
+		const lists: Array<[string, readonly unknown[], Layer]> = [];
+		if (layers.includes(Layers.ALL)) {
+			lists.push(["internal", specs(), Layers.ALL], ["defs", defs(), Layers.ALL], ["tui", tuiSnapshot(), Layers.TABLE]);
+		} else {
+			lists.push(["tui", tuiSnapshot(), Layers.TABLE]);
+		}
+		for (const [layer, list] of lists) {
 			for (const spec of list) {
 				if (!spec || typeof spec !== "object") continue;
-				if (typeof spec.name !== "string") {
+				const record = spec as CommandSpec;
+				if (typeof record.name !== "string") {
 					if (layer === "internal") {
 						stats.skipped++;
 						diagnostics.warning({ area: "commands", field: "name", reason: "命令 spec 没有字符串 name，已跳过" });
 					}
 					continue;
 				}
-				hookCommand(spec, layer);
+				const own = Object.getOwnPropertyDescriptor(record, "description");
+				hookCommand(record, layer, { stats }, typeof own?.value === "string" ? own.value : "", hook);
 			}
 		}
-
-		// 动态描述只包注册表那层：`getTuiAutocompleteDescription` 在物化时按引用传给快照，包一次两层都生效。
-		for (const spec of specs()) {
-			const name = typeof spec.name === "string" ? spec.name : undefined;
-			if (!name) continue;
-			const original = spec.getTuiAutocompleteDescription;
-			if (typeof original !== "function") continue;
-			const wrapped = function (this: unknown, ...args: unknown[]): unknown {
-				const value = (original as (...a: unknown[]) => unknown).apply(this, args);
-				return typeof value === "string" ? translator.text(value) : value;
-			};
-			if (set(spec, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
+		for (const [, , group] of lists) {
+			const own = this.#byLayer.get(group) ?? [];
+			own.push(...restores.slice(before));
+			this.#byLayer.set(group, own);
 		}
-
-		this.#restores = restores;
-		this.#stats = stats;
-		this.#applied = true;
-		return this.stats;
+		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE);
 	}
 
 	revert(diagnostics: Diagnostics): void {
@@ -264,7 +310,9 @@ export class CommandsPatch {
 			}
 		}
 		this.#restores = [];
+		this.#byLayer.clear();
 		this.#applied = false;
+		this.#tableApplied = false;
 		this.#stats = EMPTY_STATS();
 	}
 }

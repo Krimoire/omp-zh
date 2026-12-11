@@ -510,23 +510,22 @@ export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
 	runtime.config = readConfig(runtime.configFile);
 
-	// 加载期只做命令层：不调任何 session 运行时动作。顺序是硬约束：
-	//  0. 命令注入必须发生在宿主第一次读命令清单之前，必须先于一切读取；
-	//  1. 命令注入走的是 `BUILTIN_SLASH_COMMANDS_INTERNAL` 与 `BUILTIN_SLASH_COMMAND_DEFS` 两层——
-	//     后者是注册表的拷贝，`description` 转发到前者；TUI 的命令清单由后者物化，
-	//     所以两层都得装 getter，`/` 补全与内联提示才会跟着词表走；
-	//  2. 词表必须在这里读：`session_start` 比宿主读取命令清单晚，那时清单早已物化；
-	//  3. 设置面板层（`config/registry` 的对象）进 `session_start` 再装：要按配置开关、
-	//     且要在宿主自己动完命令描述之后再抓英文原文。
+	// 加载期只装命令层：不调任何 session 运行时动作。
 	//
-	// 命令层装在这里，是 `/` 补全里唯一能被走到的注入点；宿主一旦读走命令清单就物化成快照，
-	// 之后再改注册表都进不去。开了就直接用词表装，没开就先拿英文原文顶一份，同样装好 getter。
+	// 前一半（注册表 `BUILTIN_SLASH_COMMANDS_INTERNAL` + 拷贝层 `BUILTIN_SLASH_COMMAND_DEFS`）必须
+	// 留在英文原文上，直到 `session_start` 才换成译文：宿主要在启动时读 `theme.dark` 这类配置值
+	// 初始化主题、状态行与符号集，而这些值此刻正由我们装的 getter 提供。装早了，界面用中文主题名
+	// 去查主题，整块渲染退回默认；看上去就像“设置页没汉化”。
+	//
+	// 后一半（TUI 快照 `BUILTIN_SLASH_COMMANDS`）必须在这里装：宿主把命令清单物化成快照的动作
+	 // 就在加载期，晚一步 `/` 补全与内联提示就永远是英文。
 	refreshCatalog();
 	const bootSources = new Map<string, string>();
 	CommandsPatch.captureDescriptions(bootSources);
 	// 没开就用英文原文当“译文”：getter 也装上，`/zh-cn on` 之后下一次读立刻变中文。
 	if (!runtime.config.enabled) runtime.translator.replace({ ...emptyCatalog(), commands: Object.fromEntries(bootSources) });
-	applyFace("commands");
+	runtime.commands.applyTable({ translator: runtime.translator, diagnostics: runtime.diagnostics, sources: bootSources });
+	runtime.faces.commands = runtime.commands.stats.failed.length === 0 ? { ok: true } : { ok: false, error: `${runtime.commands.stats.failed.length} 处改写失败` };
 	runtime.translator.replace(runtime.catalog);
 	runtime.sources = bootSources;
 

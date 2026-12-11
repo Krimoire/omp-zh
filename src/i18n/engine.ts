@@ -184,6 +184,31 @@ export class Translator {
 	}
 
 	/**
+	 * 设置项译文：`id` 就是词表键，`en` 是首次注入时抓到的英文原文。
+	 *
+	 * 不按内容查 `settings`，因为宿主的英文描述与既有译文会重复（`Act (judge-picked clicks)`
+	 * 既是 label 又是 description），按内容查会把另一条译文套回来。
+	 */
+	#setting(key: string, en: string): { label?: string; description?: string } | undefined {
+		return this.#catalog.settings[key] ?? this.#catalog.settings[en];
+	}
+
+	/** 按 id 取设置项译文；传 `key` 时优先按 id。 */
+	setting(key: string, en: string): { label?: string; description?: string } | undefined {
+		return this.#setting(key, en);
+	}
+
+	/** 按分组名取译文：`key` 是注入时用的唯一键，`en` 是英文原文。 */
+	group(key: string, en: string): string | undefined {
+		return this.#catalog.groups[key] ?? this.#catalog.groups[en];
+	}
+
+	/** 按选项标签取译文：`key` 是注入时用的唯一键，`en` 是英文原文。 */
+	option(key: string, en: string): string | undefined {
+		return this.#catalog.options[key] ?? this.#catalog.options[en];
+	}
+
+	/**
 	 * 热更新用的“当前译文”：当前词表命中就用当前译文，否则回落到首次应用时抓到的英文原文。
 	 *
 	 * 供不改写宿主对象的注入面（动态 getter、补全包装）使用：它们每次读都要看到最新词表，
@@ -280,19 +305,6 @@ export class Translator {
 		const [start, end] = visibleSpan(line);
 		if (start === -1) return line;
 		return line.slice(0, start) + translated + line.slice(end);
-	}
-
-	/** 设置项翻译：命中返回部分字段。 */
-	setting(id: string): { label?: string; description?: string } | undefined {
-		return this.#catalog.settings[id];
-	}
-
-	option(label: string): string | undefined {
-		return this.#catalog.options[label];
-	}
-
-	group(name: string): string | undefined {
-		return this.#catalog.groups[name];
 	}
 
 	command(name: string, sub?: string): string | undefined {

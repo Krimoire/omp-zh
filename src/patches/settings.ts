@@ -221,10 +221,12 @@ export class SettingsPatch {
 			return false;
 		};
 		// 原文首见即存（装过 getter 的属性再读会拿到译文，不能当输入），getter 每次读都重新求值。
-		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (en: string) => string, field: string) => {
+		// 按 key 取译文：`id` 是词表键，`original` 是这一层首次见到的英文原文。
+		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (sourceKey: string, en: string) => string, field: string) => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
-			return set(target, key, () => translate(sources.get(sourceKey)!), field, sourceKey);
+			return set(target, key, () => translate(sourceKey, sources.get(sourceKey)!), field, sourceKey);
 		};
+
 
 		for (const setting of registry.all?.() ?? []) {
 			const ui = setting.ui;
@@ -234,21 +236,22 @@ export class SettingsPatch {
 			let changed = false;
 			if (typeof ui.label === "string" && ui.label.length > 0) {
 				stats.labels++;
-				changed = hook(ui, "label", `${id}.label`, ui.label, en => translator.setting(en)?.label ?? en, "ui.label") || changed;
+				changed = hook(ui, "label", `${id}.label`, ui.label, (key, en) => translator.setting(key, en)?.label ?? en, "ui.label") || changed;
 			}
 			if (typeof ui.description === "string" && ui.description.length > 0) {
 				stats.descriptions++;
-				changed = hook(ui, "description", `${id}.description`, ui.description, en => translator.setting(en)?.description ?? en, "ui.description") || changed;
+				changed = hook(ui, "description", `${id}.description`, ui.description, (key, en) => translator.setting(key, en)?.description ?? en, "ui.description") || changed;
 			}
 			if (changed) stats.settings++;
 
 			if (typeof ui.warning === "string" && ui.warning.length > 0) {
-				const warning = translator.text(ui.warning);
-				if (warning !== ui.warning) set(ui, "warning", () => warning, "ui.warning", id);
+				const key = `${id}.warning`;
+				sources.set(key, ui.warning);
+				set(ui, "warning", () => translator.text(sources.get(key)!), "ui.warning", key);
 			}
 
 			if (typeof ui.group === "string" && ui.group.length > 0) {
-				if (hook(ui, "group", `group:${id}`, ui.group, en => translator.group(en) ?? en, "ui.group")) stats.groups++;
+				if (hook(ui, "group", `group:${id}`, ui.group, (key, en) => translator.group(key, en) ?? en, "ui.group")) stats.groups++;
 			}
 
 			if (Array.isArray(ui.options)) {
@@ -261,11 +264,11 @@ export class SettingsPatch {
 					const item = option as Record<string, unknown>;
 					if (typeof item.label === "string" && item.label.length > 0) {
 						const key = `${id}.options[${index}].label`;
-						if (hook(item, "label", key, item.label, en => translator.option(en) ?? en, `ui.options[${index}].label`)) stats.options++;
+						if (hook(item, "label", key, item.label, (key, en) => translator.option(key, en) ?? en, `ui.options[${index}].label`)) stats.options++;
 					}
 					if (typeof item.description === "string" && item.description.length > 0) {
 						const key = `${id}.options[${index}].description`;
-						if (hook(item, "description", key, item.description, en => translator.text(en), `ui.options[${index}].description`)) stats.options++;
+						if (hook(item, "description", key, item.description, (_key, en) => translator.text(en), `ui.options[${index}].description`)) stats.options++;
 					}
 				});
 			}
@@ -290,7 +293,7 @@ export class SettingsPatch {
 					const en = list[i];
 					if (typeof en !== "string") continue;
 					const key = `TAB_GROUPS:${tab}:${i}`;
-					if (hook(list, String(i), key, en, en => translator.group(en) ?? en, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
+					if (hook(list, String(i), key, en, (key, src) => translator.group(key, src) ?? src, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
 				}
 			}
 		}

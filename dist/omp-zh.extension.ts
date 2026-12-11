@@ -196,6 +196,31 @@ class Translator {
 	}
 
 	/**
+	 * 设置项译文：`id` 就是词表键，`en` 是首次注入时抓到的英文原文。
+	 *
+	 * 不按内容查 `settings`，因为宿主的英文描述与既有译文会重复（`Act (judge-picked clicks)`
+	 * 既是 label 又是 description），按内容查会把另一条译文套回来。
+	 */
+	#setting(key: string, en: string): { label?: string; description?: string } | undefined {
+		return this.#catalog.settings[key] ?? this.#catalog.settings[en];
+	}
+
+	/** 按 id 取设置项译文；传 `key` 时优先按 id。 */
+	setting(key: string, en: string): { label?: string; description?: string } | undefined {
+		return this.#setting(key, en);
+	}
+
+	/** 按分组名取译文：`key` 是注入时用的唯一键，`en` 是英文原文。 */
+	group(key: string, en: string): string | undefined {
+		return this.#catalog.groups[key] ?? this.#catalog.groups[en];
+	}
+
+	/** 按选项标签取译文：`key` 是注入时用的唯一键，`en` 是英文原文。 */
+	option(key: string, en: string): string | undefined {
+		return this.#catalog.options[key] ?? this.#catalog.options[en];
+	}
+
+	/**
 	 * 热更新用的“当前译文”：当前词表命中就用当前译文，否则回落到首次应用时抓到的英文原文。
 	 *
 	 * 供不改写宿主对象的注入面（动态 getter、补全包装）使用：它们每次读都要看到最新词表，
@@ -292,19 +317,6 @@ class Translator {
 		const [start, end] = visibleSpan(line);
 		if (start === -1) return line;
 		return line.slice(0, start) + translated + line.slice(end);
-	}
-
-	/** 设置项翻译：命中返回部分字段。 */
-	setting(id: string): { label?: string; description?: string } | undefined {
-		return this.#catalog.settings[id];
-	}
-
-	option(label: string): string | undefined {
-		return this.#catalog.options[label];
-	}
-
-	group(name: string): string | undefined {
-		return this.#catalog.groups[name];
 	}
 
 	command(name: string, sub?: string): string | undefined {
@@ -1801,9 +1813,49 @@ function tuiSnapshot(): readonly Record<string, unknown>[] {
 	return Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
 }
 
+/** 给一条命令（含子命令）装 getter；`original` 是这一层的英文原文。 */
+function hookCommand(
+	spec: CommandSpec,
+	layer: string,
+	ctx: PatchContext,
+	original: string,
+	hook: (target: object, key: string, sourceKey: string, original: string) => boolean,
+): void {
+	const name = spec.name as string;
+	if (original.length > 0) {
+		if (hook(spec, "description", name, original)) ctx.stats.commands++;
+	}
+	if (!Array.isArray(spec.subcommands)) return;
+	for (const entry of spec.subcommands) {
+		if (!entry || typeof entry !== "object") continue;
+		const sub = entry as Record<string, unknown>;
+		if (typeof sub.name !== "string") continue;
+		const subKey = `${name}:${sub.name}`;
+		const own = Object.getOwnPropertyDescriptor(sub, "description");
+		if (typeof own?.value !== "string" || own.value.length === 0) continue;
+		if (hook(sub, "description", subKey, own.value)) ctx.stats.subcommands++;
+	}
+}
+
+/** 注入层：`ALL` 三层齐装，`TABLE` 只装 TUI 快照（`/` 补全与内联提示读的那份）。 */
+const Layers = { ALL: ["all"], TABLE: ["table"] } as const;
+type Layer = (typeof Layers)[keyof typeof Layers];
+type LayerInput = readonly Layer[];
+
+interface PatchContext {
+	stats: CommandsStats;
+}
+
 class CommandsPatch {
 	#restores: PropertySnapshot[] = [];
+	#byLayer = new Map<Layer, PropertySnapshot[]>();
+	#ctx = { translator: undefined, diagnostics: undefined, sources: undefined } as unknown as {
+		translator: Translator;
+		diagnostics: Diagnostics;
+		sources: Map<string, string>;
+	};
 	#applied = false;
+	#tableApplied = false;
 	#stats: CommandsStats = EMPTY_STATS();
 
 	get applied(): boolean {
@@ -1887,8 +1939,47 @@ class CommandsPatch {
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", field: "BUILTIN_SLASH_COMMANDS_INTERNAL", reason });
 			throw new Error(reason);
 		}
-		const stats = EMPTY_STATS();
-		const restores: PropertySnapshot[] = [];
+		this.#ctx = { translator, diagnostics, sources };
+		this.#patch(Layers.ALL);
+		this.#applied = true;
+		return this.stats;
+	}
+
+	/**
+	 * TUI 命令清单那一层（`BUILTIN_SLASH_COMMANDS`）单独装。
+	 *
+	 * 入口在加载期装它，晚一步宿主就把英文物化进快照了；之后设为 `off` 只撤这一层，
+	 * `/` 补全立刻回到英文，而注册表与拷贝层仍留着 getter 给下一次 `on` 用。
+	 */
+	applyTable(ctx: { translator: Translator; diagnostics: Diagnostics; sources: Map<string, string> }): CommandsStats {
+		if (this.#tableApplied) return this.stats;
+		this.#ctx = ctx;
+		this.#patch(Layers.TABLE);
+		this.#tableApplied = true;
+		return this.stats;
+	}
+
+	/** 撤掉某一层；没装过就什么也不做。 */
+	revertLayer(layer: Layer): void {
+		const list = this.#byLayer.get(layer);
+		if (!list) return;
+		this.#restores = this.#restores.filter(snapshot => !list.includes(snapshot));
+		for (let i = list.length - 1; i >= 0; i--) restoreProperty(list[i]);
+		this.#byLayer.delete(layer);
+		if (layer === Layers.TABLE) this.#tableApplied = false;
+	}
+
+	/**
+	 * 逐层装 getter。
+	 *
+	 * `ALL` = 注册表 + 拷贝层 + TUI 快照；`TABLE` = 只装 TUI 快照。快照与注册表里的对象不是同一个，
+	 * 三层全覆盖才同时管得住 `/help`、内联提示与 `/` 补全。
+	 */
+	#patch(layers: LayerInput): void {
+		const { translator, diagnostics, sources } = this.#ctx;
+		const stats = this.#stats;
+		const restores = this.#restores;
+		const before = restores.length;
 		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
 			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
@@ -1899,74 +1990,41 @@ class CommandsPatch {
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", key: ownerKey, field, reason: outcome.reason });
 			return false;
 		};
-		// 装 getter：读时按 key 算当前译文（并记进 `translator`，供补全候选按 key 取），
-		// 未命中回落到首次抓到的英文原文。`revert()` 不删 `sources`、也不撤 `overrides`：
-		// 之后重新 apply 时读到的仍是英文原文，才能继续查词表。
-		const hook = (target: object, key: string, original: string, sourceKey: string, field: string): boolean => {
+		// 英文原文由调用方从**同层**的属性描述符里取：三层里只有注册表是原始对象，
+		// 拷贝层与 TUI 快照的描述符拿到的可能是别人装上的 getter。
+		const hook = (target: object, key: string, sourceKey: string, original: string): boolean => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
 			const [name, sub] = sourceKey.split(":");
 			translator.setTranslation(sourceKey, translator.command(name, sub));
-			const ok = set(target, key, () => translator.current(sources.get(sourceKey)!, sources), field, sourceKey);
-			return ok;
+			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), key, sourceKey);
 		};
-
-		// 一条命令（含子命令）装 getter；同一对象出现多层时重复装无害。
-		const hookCommand = (spec: CommandSpec, layer: string) => {
-			const name = spec.name as string;
-			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
-			if (typeof description === "string" && description.length > 0) {
-				if (hook(spec, "description", description, name, `${layer}.description`)) stats.commands++;
-			}
-			if (!Array.isArray(spec.subcommands)) return;
-			for (const raw of spec.subcommands) {
-				if (!raw || typeof raw !== "object") continue;
-				const sub = raw as Record<string, unknown>;
-				if (typeof sub.name !== "string") continue;
-				const subKey = `${name}:${sub.name}`;
-				const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
-				if (typeof subDescription !== "string" || subDescription.length === 0) continue;
-				if (hook(sub, "description", subDescription, subKey, `${layer}.subcommands[].description`)) stats.subcommands++;
-			}
-		};
-
-		// 三层叠加：注册表（TUI 快照的物化源）、拷贝层（`description` 转发）、TUI 快照（`/` 补全直接读它）。
-		// 同一对象在多层出现时重复装 getter 无害，快照已经由 `patchProperty` 记录过原描述符。
-		const layers: Array<[string, readonly unknown[]]> = [
-			["internal", specs()],
-			["defs", defs().map(entry => entry as CommandSpec)],
-			["tui", tuiSnapshot().map(entry => entry as CommandSpec)],
-		];
-		for (const [layer, list] of layers) {
+		const lists: Array<[string, readonly unknown[], Layer]> = [];
+		if (layers.includes(Layers.ALL)) {
+			lists.push(["internal", specs(), Layers.ALL], ["defs", defs(), Layers.ALL], ["tui", tuiSnapshot(), Layers.TABLE]);
+		} else {
+			lists.push(["tui", tuiSnapshot(), Layers.TABLE]);
+		}
+		for (const [layer, list] of lists) {
 			for (const spec of list) {
 				if (!spec || typeof spec !== "object") continue;
-				if (typeof spec.name !== "string") {
+				const record = spec as CommandSpec;
+				if (typeof record.name !== "string") {
 					if (layer === "internal") {
 						stats.skipped++;
 						diagnostics.warning({ area: "commands", field: "name", reason: "命令 spec 没有字符串 name，已跳过" });
 					}
 					continue;
 				}
-				hookCommand(spec, layer);
+				const own = Object.getOwnPropertyDescriptor(record, "description");
+				hookCommand(record, layer, { stats }, typeof own?.value === "string" ? own.value : "", hook);
 			}
 		}
-
-		// 动态描述只包注册表那层：`getTuiAutocompleteDescription` 在物化时按引用传给快照，包一次两层都生效。
-		for (const spec of specs()) {
-			const name = typeof spec.name === "string" ? spec.name : undefined;
-			if (!name) continue;
-			const original = spec.getTuiAutocompleteDescription;
-			if (typeof original !== "function") continue;
-			const wrapped = function (this: unknown, ...args: unknown[]): unknown {
-				const value = (original as (...a: unknown[]) => unknown).apply(this, args);
-				return typeof value === "string" ? translator.text(value) : value;
-			};
-			if (set(spec, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
+		for (const [, , group] of lists) {
+			const own = this.#byLayer.get(group) ?? [];
+			own.push(...restores.slice(before));
+			this.#byLayer.set(group, own);
 		}
-
-		this.#restores = restores;
-		this.#stats = stats;
-		this.#applied = true;
-		return this.stats;
+		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE);
 	}
 
 	revert(diagnostics: Diagnostics): void {
@@ -1984,7 +2042,9 @@ class CommandsPatch {
 			}
 		}
 		this.#restores = [];
+		this.#byLayer.clear();
 		this.#applied = false;
+		this.#tableApplied = false;
 		this.#stats = EMPTY_STATS();
 	}
 }
@@ -2210,10 +2270,12 @@ class SettingsPatch {
 			return false;
 		};
 		// 原文首见即存（装过 getter 的属性再读会拿到译文，不能当输入），getter 每次读都重新求值。
-		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (en: string) => string, field: string) => {
+		// 按 key 取译文：`id` 是词表键，`original` 是这一层首次见到的英文原文。
+		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (sourceKey: string, en: string) => string, field: string) => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
-			return set(target, key, () => translate(sources.get(sourceKey)!), field, sourceKey);
+			return set(target, key, () => translate(sourceKey, sources.get(sourceKey)!), field, sourceKey);
 		};
+
 
 		for (const setting of __patches_settings_registry.all?.() ?? []) {
 			const ui = setting.ui;
@@ -2223,21 +2285,22 @@ class SettingsPatch {
 			let changed = false;
 			if (typeof ui.label === "string" && ui.label.length > 0) {
 				stats.labels++;
-				changed = hook(ui, "label", `${id}.label`, ui.label, en => translator.setting(en)?.label ?? en, "ui.label") || changed;
+				changed = hook(ui, "label", `${id}.label`, ui.label, (key, en) => translator.setting(key, en)?.label ?? en, "ui.label") || changed;
 			}
 			if (typeof ui.description === "string" && ui.description.length > 0) {
 				stats.descriptions++;
-				changed = hook(ui, "description", `${id}.description`, ui.description, en => translator.setting(en)?.description ?? en, "ui.description") || changed;
+				changed = hook(ui, "description", `${id}.description`, ui.description, (key, en) => translator.setting(key, en)?.description ?? en, "ui.description") || changed;
 			}
 			if (changed) stats.settings++;
 
 			if (typeof ui.warning === "string" && ui.warning.length > 0) {
-				const warning = translator.text(ui.warning);
-				if (warning !== ui.warning) set(ui, "warning", () => warning, "ui.warning", id);
+				const key = `${id}.warning`;
+				sources.set(key, ui.warning);
+				set(ui, "warning", () => translator.text(sources.get(key)!), "ui.warning", key);
 			}
 
 			if (typeof ui.group === "string" && ui.group.length > 0) {
-				if (hook(ui, "group", `group:${id}`, ui.group, en => translator.group(en) ?? en, "ui.group")) stats.groups++;
+				if (hook(ui, "group", `group:${id}`, ui.group, (key, en) => translator.group(key, en) ?? en, "ui.group")) stats.groups++;
 			}
 
 			if (Array.isArray(ui.options)) {
@@ -2250,11 +2313,11 @@ class SettingsPatch {
 					const item = option as Record<string, unknown>;
 					if (typeof item.label === "string" && item.label.length > 0) {
 						const key = `${id}.options[${index}].label`;
-						if (hook(item, "label", key, item.label, en => translator.option(en) ?? en, `ui.options[${index}].label`)) stats.options++;
+						if (hook(item, "label", key, item.label, (key, en) => translator.option(key, en) ?? en, `ui.options[${index}].label`)) stats.options++;
 					}
 					if (typeof item.description === "string" && item.description.length > 0) {
 						const key = `${id}.options[${index}].description`;
-						if (hook(item, "description", key, item.description, en => translator.text(en), `ui.options[${index}].description`)) stats.options++;
+						if (hook(item, "description", key, item.description, (_key, en) => translator.text(en), `ui.options[${index}].description`)) stats.options++;
 					}
 				});
 			}
@@ -2279,7 +2342,7 @@ class SettingsPatch {
 					const en = list[i];
 					if (typeof en !== "string") continue;
 					const key = `TAB_GROUPS:${tab}:${i}`;
-					if (hook(list, String(i), key, en, en => translator.group(en) ?? en, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
+					if (hook(list, String(i), key, en, (key, src) => translator.group(key, src) ?? src, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
 				}
 			}
 		}
@@ -2908,23 +2971,22 @@ function ompZh(pi: ExtensionApiLike): void {
 	runtime.missingLog = join(dirname(runtime.configFile), "omp-zh-missing.log");
 	runtime.config = readConfig(runtime.configFile);
 
-	// 加载期只做命令层：不调任何 session 运行时动作。顺序是硬约束：
-	//  0. 命令注入必须发生在宿主第一次读命令清单之前，必须先于一切读取；
-	//  1. 命令注入走的是 `BUILTIN_SLASH_COMMANDS_INTERNAL` 与 `BUILTIN_SLASH_COMMAND_DEFS` 两层——
-	//     后者是注册表的拷贝，`description` 转发到前者；TUI 的命令清单由后者物化，
-	//     所以两层都得装 getter，`/` 补全与内联提示才会跟着词表走；
-	//  2. 词表必须在这里读：`session_start` 比宿主读取命令清单晚，那时清单早已物化；
-	//  3. 设置面板层（`config/registry` 的对象）进 `session_start` 再装：要按配置开关、
-	//     且要在宿主自己动完命令描述之后再抓英文原文。
+	// 加载期只装命令层：不调任何 session 运行时动作。
 	//
-	// 命令层装在这里，是 `/` 补全里唯一能被走到的注入点；宿主一旦读走命令清单就物化成快照，
-	// 之后再改注册表都进不去。开了就直接用词表装，没开就先拿英文原文顶一份，同样装好 getter。
+	// 前一半（注册表 `BUILTIN_SLASH_COMMANDS_INTERNAL` + 拷贝层 `BUILTIN_SLASH_COMMAND_DEFS`）必须
+	// 留在英文原文上，直到 `session_start` 才换成译文：宿主要在启动时读 `theme.dark` 这类配置值
+	// 初始化主题、状态行与符号集，而这些值此刻正由我们装的 getter 提供。装早了，界面用中文主题名
+	// 去查主题，整块渲染退回默认；看上去就像“设置页没汉化”。
+	//
+	// 后一半（TUI 快照 `BUILTIN_SLASH_COMMANDS`）必须在这里装：宿主把命令清单物化成快照的动作
+	 // 就在加载期，晚一步 `/` 补全与内联提示就永远是英文。
 	refreshCatalog();
 	const bootSources = new Map<string, string>();
 	CommandsPatch.captureDescriptions(bootSources);
 	// 没开就用英文原文当“译文”：getter 也装上，`/zh-cn on` 之后下一次读立刻变中文。
 	if (!runtime.config.enabled) runtime.translator.replace({ ...emptyCatalog(), commands: Object.fromEntries(bootSources) });
-	applyFace("commands");
+	runtime.commands.applyTable({ translator: runtime.translator, diagnostics: runtime.diagnostics, sources: bootSources });
+	runtime.faces.commands = runtime.commands.stats.failed.length === 0 ? { ok: true } : { ok: false, error: `${runtime.commands.stats.failed.length} 处改写失败` };
 	runtime.translator.replace(runtime.catalog);
 	runtime.sources = bootSources;
 
