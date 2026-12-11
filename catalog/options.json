@@ -511,5 +511,20 @@
 	"Yes": "是",
 	"Yolo": "Yolo",
 	"ZFS": "ZFS",
-	"zrok": "zrok"
+	"zrok": "zrok",
+	"128K tokens": "128K token",
+	"32K tokens": "32K token",
+	"48K tokens": "48K token",
+	"5 seconds": "5 秒",
+	"64K tokens": "64K token",
+	"96K tokens": "96K token",
+	"Brave": "Brave",
+	"Chromium": "Chromium",
+	"Google Chrome": "Google Chrome",
+	"Google Chrome Beta": "Google Chrome Beta",
+	"Google Chrome Canary": "Google Chrome Canary",
+	"Google Chrome Dev": "Google Chrome Dev",
+	"Helium": "Helium",
+	"Smolscan": "Smolscan",
+	"Spotlight": "Spotlight"
 }

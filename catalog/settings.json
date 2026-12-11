@@ -65,7 +65,7 @@
 	},
 	"async.printWake": {
 		"label": "任务结果唤醒 print 模式",
-		"description": "在 print 模式（-p、--mode json）下，本次运行的后台任务活跃时，最后一条提示词之后继续运行，并用每个任务的结果在同一会话里开始下一轮；无任务或结果待处理时退出。关闭：print 模式在提示词后退出并取消运行中的任务，慢的 bash/eval 调用也不会自动转后台"
+		"description": "在 print 模式（-p、--mode json）下，最后一条提示词之后继续等待受管任务的结果，并唤醒会话处理这些结果；用 `&` 留在后台运行的 shell 子进程不会拖住最终回复。关闭：print 模式在提示词后退出，慢的 bash/eval 调用留在前台"
 	},
 	"async.widgets": {
 		"label": "后台任务实时组件",
@@ -305,7 +305,7 @@
 	},
 	"compaction.idleEnabled": {
 		"label": "空闲压缩",
-		"description": "空闲且 token 数超过阈值时压缩上下文"
+		"description": "空闲超过阈值时压缩上下文（前缀稳定的方法在空闲计时器上执行，无前缀方法留到冷恢复时执行）"
 	},
 	"compaction.idleThresholdTokens": {
 		"label": "空闲压缩阈值",
@@ -1569,7 +1569,7 @@
 	},
 	"task.agentIdleTtlMs": {
 		"label": "代理空闲存活时长",
-		"description": "空闲子代理在内存中保持存活多久后被停放（写入磁盘）（毫秒）。被停放的代理在收到消息或恢复时自动复活。0 表示空闲代理一直存活到退出"
+		"description": "空闲子代理在内存中保持存活多久后被停放（写入磁盘）（毫秒）。被停放的代理在收到消息或恢复时自动复活。0 表示关闭计时器，“空闲代理上限”仍然生效"
 	},
 	"task.autoParallel": {
 		"label": "自动并行",
@@ -1577,7 +1577,7 @@
 	},
 	"task.batch": {
 		"label": "批量任务调用",
-		"description": "把 task 工具切到批量形态：一次调用携带 { context, tasks[] }——每项一个子代理，可逐项指定 agent（默认用会话的派生策略代理）、逐项隔离，以及前置到每份任务的必填共享 context。async.enabled=true 时每次派生作为独立后台代理运行，走正常的空闲/停放生命周期；否则调用阻塞并返回合并结果。关闭则恢复扁平的单个派生 schema"
+		"description": "把 task 工具切到批量形态：一次调用携带 { context, tasks[] }——每项一个子代理，可逐项指定 agent（默认用会话的派生策略代理）、逐项隔离，以及前置到每份任务的必填共享 context。非阻塞代理返回任务 ID，阻塞代理直接返回结果。关闭则恢复扁平的单个派生 schema"
 	},
 	"task.completionProbe": {
 		"label": "子代理完成度探测",
@@ -2086,5 +2086,29 @@
 	"worktree.onStart": {
 		"label": "启动时处理工作树",
 		"description": "新的交互式会话是否在新的链接工作树里启动"
+	},
+	"browser.relayBrowser": {
+		"label": "浏览器中继的目标浏览器",
+		"description": "`omp browser-relay install` 注册扩展、`omp browser-relay chill` 重启所用的浏览器。自动：装了 Google Chrome 就用它，否则用找到的第一个受支持的浏览器；指定的浏览器没装会如实报错，绝不换成别的"
+	},
+	"compaction.idleMethodOrder": {
+		"label": "空闲压缩方法顺序",
+		"description": "空闲压缩的优先回退顺序；无前缀方法（spotlight、shake、smolscan、snapcompact）留到冷恢复时执行，前缀稳定的方法（remote、handoff、soft）在空闲计时器上执行"
+	},
+	"compaction.spotlightTargetTokens": {
+		"label": "Spotlight 目标 token 数",
+		"description": "Spotlight 上下文压缩与逐步裁剪的目标 token 预算"
+	},
+	"composer.predictionTimeoutMs": {
+		"label": "补全预测超时",
+		"description": "等待补全预测的时长；超过仍未到达的预测不再显示。在预测经常超时的慢速提供方上可调高"
+	},
+	"dev.perfSampling": {
+		"label": "后台 CPU 采样",
+		"description": "代理运行期间，每隔 5-20 秒的随机间隔对每个线程做一次 CPU 采样；守护进程把 CPU 热点与事件循环卡顿汇总到代理目录下的 perf/perf.db 里"
+	},
+	"task.maxIdleAgents": {
+		"label": "空闲子代理上限",
+		"description": "同时有多少个已完成的子代理留在内存里。超出后，空闲最久的立即停放写入磁盘，哪怕还没到空闲存活时长；收到消息或恢复时自动复活。0 表示不设上限"
 	}
 }

@@ -25,8 +25,8 @@
 	"commit": "只提交本代理及其子代理所做的改动",
 	"compact": "手动压缩会话上下文",
 	"compact:handoff": "后台生成交接摘要并原地压缩",
-	"compact:remote": "用 OpenAI 兼容的服务端压缩生成摘要，失败回退到本地摘要",
-	"compact:snapcompact": "把历史归档为模型可读回的稠密位图（不调用 LLM）",
+	"compact:remote": "用 OpenAI 兼容或 Anthropic 服务端压缩生成摘要，失败回退到本地摘要",
+	"compact:snapcompact": "把历史归档为密集位图，供模型读回（不调用 LLM）",
 	"compact:soft": "用当前模型本地生成摘要（跳过服务端压缩）",
 	"computer": "开关本会话的电脑操作",
 	"context": "浏览上下文用量与详细内容",
@@ -248,5 +248,9 @@
 	"usage:reset": "使用一次已保存的提供方限流重置",
 	"usage:show": "显示提供方用量与限额",
 	"vibe": "开关随性模式（直接、持久的快/好工人会话；只读工具集）",
-	"wt": "把本会话移入新工作树，改动一并带入"
+	"wt": "把本会话移入新工作树，改动一并带入",
+	"compact:shake": "逐步压缩并就地省略耗资源大的工具结果、参数与块（不调用 LLM）",
+	"compact:smolscan": "用 @smol 针对后续问题提取并原样标记关键轮次",
+	"compact:spotlight": "用 Spotlight 按后续问题给上下文排序，逐步裁剪到预算内",
+	"perf": "显示 CPU 采样报告：最耗 CPU 的部分与最严重的卡顿"
 }

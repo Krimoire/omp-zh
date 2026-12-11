@@ -149,7 +149,16 @@
 		"tmpfiles.org",
 		"uint8",
 		"vgy.me",
-		"zrok"
+		"zrok",
+		"Brave",
+		"Chromium",
+		"Google Chrome",
+		"Google Chrome Beta",
+		"Google Chrome Canary",
+		"Google Chrome Dev",
+		"Helium",
+		"Smolscan",
+		"Spotlight"
 	],
 	"uiExact": [
 		"-y @modelcontextprotocol/server-github",
