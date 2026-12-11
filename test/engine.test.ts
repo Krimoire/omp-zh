@@ -106,10 +106,14 @@ describe("查找接口与统计", () => {
 	);
 
 	test("setting / option / group / command", () => {
-		expect(t.setting("advisor.enabled")).toEqual({ label: "启用顾问", description: "被动审查" });
-		expect(t.setting("missing")).toBeUndefined();
-		expect(t.option("Global")).toBe("全局");
-		expect(t.group("Theme")).toBe("主题");
+		// 两个参数：key 是注入面拿到的唯一键（设置项是 `id.label`），en 是首次抓到的英文原文。
+		expect(t.setting("advisor.enabled.label", "Enable advisor")).toEqual({ label: "启用顾问", description: "被动审查" });
+		expect(t.setting("advisor.enabled", "Enable advisor")).toEqual({ label: "启用顾问", description: "被动审查" });
+		expect(t.setting("missing.label", "Missing")).toBeUndefined();
+		expect(t.option("Global", "Global")).toBe("全局");
+		expect(t.option("Global", "global")).toBe("全局");
+		expect(t.group("Theme", "Theme")).toBe("主题");
+		expect(t.group("group:advisor.enabled", "Theme")).toBe("主题");
 		expect(t.command("advisor")).toBe("切换顾问");
 		expect(t.command("advisor", "on")).toBe("启用顾问");
 	});

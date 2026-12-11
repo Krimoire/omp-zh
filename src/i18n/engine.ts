@@ -190,7 +190,8 @@ export class Translator {
 	 * 既是 label 又是 description），按内容查会把另一条译文套回来。
 	 */
 	#setting(key: string, en: string): { label?: string; description?: string } | undefined {
-		return this.#catalog.settings[key] ?? this.#catalog.settings[en];
+		// 注入面传的是 `id.label` / `id.description`；词表按设置项 id 存整条。
+		return this.#catalog.settings[key] ?? this.#catalog.settings[key.replace(/\.(label|description|warning)$/, "")] ?? this.#catalog.settings[en];
 	}
 
 	/** 按 id 取设置项译文；传 `key` 时优先按 id。 */
