@@ -28,6 +28,71 @@ export interface Catalog {
 	groups: Record<string, string>;
 	/** 斜杠命令："name" 或 "name:sub" -> 中文说明。 */
 	commands: Record<string, string>;
+	/** 问题词表（`catalog/issues.json`）：词表自身的问题声明，一行一条，由 doctor 上报。 */
+	knownIssues: KnownIssue[];
+}
+
+/**
+ * 词表主动申报的问题：上游改了英文、译文待更，但上游条目本身在（不是新功能）。
+ *
+ * `source` 必须与上游当前英文逐字一致；上游再改就自动失效并作为「译文过期」报出，强迫复查。
+ */
+export interface KnownIssue {
+	area: "settings" | "commands" | "options" | "groups";
+	key: string;
+	kind: "stale" | "keep";
+	reason: string;
+	/** kind = stale 时的上游英文原文。 */
+	source?: string;
+}
+
+const KNOWN_ISSUE_AREAS = new Set(["settings", "commands", "options", "groups"]);
+const KNOWN_ISSUE_KINDS = new Set(["stale", "keep"]);
+
+/** 解析并校验 `catalog/issues.json`；非法条目带上 "issue N:" 前缀交给诊断。 */
+export function parseKnownIssues(raw: unknown): { issues: KnownIssue[]; problems: string[] } {
+	const issues: KnownIssue[] = [];
+	const problems: string[] = [];
+	if (raw === undefined || raw === null) return { issues, problems };
+	if (typeof raw !== "object") return { issues, problems: ["issues 必须是数组"] };
+	const list = (raw as Record<string, unknown>).issues;
+	if (!Array.isArray(list)) return { issues, problems: ["issues 文件缺 `issues` 数组"] };
+	list.forEach((item, index) => {
+		const at = `issue N=${index}`;
+		if (!item || typeof item !== "object") {
+			problems.push(`${at}：不是对象`);
+			return;
+		}
+		const entry = item as Record<string, unknown>;
+		if (typeof entry.area !== "string" || !KNOWN_ISSUE_AREAS.has(entry.area)) {
+			problems.push(`${at}：area 必须是 settings / commands / options / groups`);
+			return;
+		}
+		if (typeof entry.key !== "string" || entry.key.length === 0) {
+			problems.push(`${at}：缺 key`);
+			return;
+		}
+		if (typeof entry.kind !== "string" || !KNOWN_ISSUE_KINDS.has(entry.kind)) {
+			problems.push(`${at}（${entry.key}）：kind 必须是 stale / keep`);
+			return;
+		}
+		if (typeof entry.reason !== "string" || entry.reason.length === 0) {
+			problems.push(`${at}（${entry.key}）：缺 reason`);
+			return;
+		}
+		if (entry.kind === "stale" && (typeof entry.source !== "string" || entry.source.length === 0)) {
+			problems.push(`${at}（${entry.key}）：kind=stale 必须带 source（上游英文原文）`);
+			return;
+		}
+		issues.push({
+			area: entry.area as KnownIssue["area"],
+			key: entry.key,
+			kind: entry.kind as KnownIssue["kind"],
+			reason: entry.reason,
+			...(typeof entry.source === "string" ? { source: entry.source } : {}),
+		});
+	});
+	return { issues, problems };
 }
 
 /** ANSI / OSC 转义序列（含光标控制、超链接）。 */
@@ -36,7 +101,7 @@ const ESCAPE = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-
 const WORD = /[A-Za-z0-9]/;
 
 export function emptyCatalog(): Catalog {
-	return { exact: {}, prefix: [], regex: [], span: [], settings: {}, options: {}, groups: {}, commands: {} };
+	return { exact: {}, prefix: [], regex: [], span: [], settings: {}, options: {}, groups: {}, commands: {}, knownIssues: [] };
 }
 
 export function stripAnsi(text: string): string {
@@ -48,6 +113,8 @@ const LATIN = /[A-Za-z]/;
 
 interface Compiled {
 	exact: Map<string, string>;
+	/** 选项标签（`options`）也按整条精确命中：渲染层拿到的就是标签本身，不是整句文案。 */
+	options: Map<string, string>;
 	prefix: Array<[string, string]>;
 	regex: Array<[RegExp, string]>;
 	span: Array<[string, string]>;
@@ -64,6 +131,7 @@ function compile(catalog: Catalog): Compiled {
 	}
 	return {
 		exact: new Map(Object.entries(catalog.exact)),
+		options: new Map(Object.entries(catalog.options)),
 		prefix: [...catalog.prefix].sort((a, b) => b[0].length - a[0].length),
 		regex,
 		span: [...catalog.span].sort((a, b) => b[0].length - a[0].length),
@@ -97,6 +165,20 @@ export class Translator {
 		this.#spanCache.clear();
 	}
 
+	/**
+	 * 热更新用的“当前译文”：当前词表命中就用当前译文，否则回落到首次应用时抓到的英文原文。
+	 *
+	 * 供不改写宿主对象的注入面（动态 getter、补全包装）使用：它们每次读都要看到最新词表，
+	 * 又不能拿被改写过的值当输入，所以原文在 `apply()` 时抓一次存进 `sources`。
+	 * `sources` 里没有这个原文（例如说明文案的整句翻译仍在 `exact` 里）就用传入的原文。
+	 */
+	current(source: string, sources?: Map<string, string>): string {
+		const zh = this.text(source);
+		if (zh !== source) return zh;
+		const original = sources?.get(source);
+		return original !== undefined ? this.text(original) : source;
+	}
+
 	/** 可见文本层面的翻译：命中返回译文，否则原样返回（同一引用）。 */
 	text(text: string): string {
 		if (!text || !LATIN.test(text)) return text;
@@ -122,14 +204,14 @@ export class Translator {
 
 	/** 只做可见文本替换，不做首尾 trim（供已有固定词表命中的整条文案）。 */
 	#resolve(text: string): string {
-		const { exact, prefix, regex } = this.#compiled;
+		const { exact, options, prefix, regex } = this.#compiled;
 
-		const direct = exact.get(text);
+		const direct = exact.get(text) ?? options.get(text);
 		if (direct !== undefined) return direct;
 
 		const trimmed = text.trim();
 		if (trimmed !== text) {
-			const inner = exact.get(trimmed);
+			const inner = exact.get(trimmed) ?? options.get(trimmed);
 			if (inner !== undefined) return text.replace(trimmed, inner);
 		}
 
@@ -266,22 +348,23 @@ export function visibleSpan(line: string): [number, number] {
  * 因此统一走 defineProperty 并保存原始描述符，还原时逐字放回。
  */
 export interface PropertySnapshot {
-	target: Record<string, unknown>;
+	target: object;
 	key: string;
 	descriptor: PropertyDescriptor | undefined;
 }
 
 export type PatchOutcome = { ok: true; snapshot: PropertySnapshot } | { ok: false; reason: string };
 
-export function snapshotProperty(target: object, key: string): PropertySnapshot {
-	return { target: target as Record<string, unknown>, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
+function snapshotProperty(target: object, key: string): PropertySnapshot {
+	return { target, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
 }
 
 /**
- * 改写一个属性。失败时返回具体原因（不可写 / 不可配置 / 对象不可扩展 / defineProperty 抛错），
+ * 把一个属性换成给定的值或 getter，返回描述符快照供 `restoreProperty` 逐字还原。
+ * 失败时返回具体原因（不可写 / 不可配置 / 对象不可扩展 / defineProperty 抛错），
  * 调用方必须把原因记进诊断，不得静默跳过。
  */
-export function patchProperty(target: object, key: string, value: unknown): PatchOutcome {
+export function patchProperty(target: object, key: string, get: () => unknown): PatchOutcome {
 	if (!target || typeof target !== "object") return { ok: false, reason: "目标不是对象" };
 	const snapshot = snapshotProperty(target, key);
 	const descriptor = snapshot.descriptor;
@@ -297,10 +380,10 @@ export function patchProperty(target: object, key: string, value: unknown): Patc
 	}
 	try {
 		Object.defineProperty(target, key, {
-			value,
+			get,
+			set: undefined,
 			configurable: descriptor?.configurable ?? true,
 			enumerable: descriptor?.enumerable ?? true,
-			writable: descriptor ? ("value" in descriptor ? descriptor.writable : true) : true,
 		});
 		return { ok: true, snapshot };
 	} catch (error) {
@@ -308,11 +391,11 @@ export function patchProperty(target: object, key: string, value: unknown): Patc
 	}
 }
 
-/** 按快照原样还原（值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。失败返回原因。 */
+/** 按快照原样还原（访问器、值、可写性、可配置性、可枚举性）；原本不存在的属性删掉。失败返回原因。 */
 export function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 	try {
 		if (snapshot.descriptor) Object.defineProperty(snapshot.target, snapshot.key, snapshot.descriptor);
-		else delete snapshot.target[snapshot.key];
+		else delete (snapshot.target as Record<string, unknown>)[snapshot.key];
 		return undefined;
 	} catch (error) {
 		return `还原失败：${error instanceof Error ? error.message : String(error)}`;

@@ -1,9 +1,13 @@
 /**
  * 斜杠命令说明汉化。
  *
- * `BUILTIN_SLASH_COMMANDS_INTERNAL` 里的 spec 被 `BUILTIN_SLASH_COMMAND_DEFS` 的 getter
- * 实时读取，改写 `description` / `subcommands[].description` 后 `/help`、补全与 ACP 同步变中文。
- * 动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
+ * 注入方式是**装 getter**（`description` / `subcommands[].description`），不是把属性值改成译文：
+ *  getter → 当前词表命中就用当前译文，否则回落到首次 `apply()` 抓到的英文原文 → `translator.current()`；
+ *  动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
+ *
+ * 这样 `/zh-cn reload`、`/zh-cn on|off`、`/zh-cn scope` 都即时生效：宿主每次读描述都会经过这里的 getter，
+ * 不需要重扫注册表，也不会出现“先改值再还原、还原后读到旧译文”的问题。`revert()` 只把 getter
+ * 换回原描述符，之后读到的就是宿主原始英文。
  *
  * 命令名、`value`、`icon`、`usage` 一律不动；每处改写失败都记具体命令名 + 字段。
  */
@@ -60,7 +64,7 @@ export class CommandsPatch {
 		return specs().length > 0;
 	}
 
-	/** 上游命令清单（含子命令），供 doctor 比对孤儿/缺失词条。 */
+	/** 上游命令清单（含子命令），供 doctor 比对孤儿/缺失/未译词条。 */
 	static upstream(): { names: string[]; subNames: string[]; dynamic: string[] } {
 		const names: string[] = [];
 		const subNames: string[] = [];
@@ -79,7 +83,50 @@ export class CommandsPatch {
 		return { names, subNames, dynamic };
 	}
 
-	apply(translator: Translator, diagnostics: Diagnostics): CommandsStats {
+	/**
+	 * 在 `apply()` 之前逐条抓下所有命令的英文描述（`name` 与 `name:sub`）。
+	 *
+	 * 给“参数层补全”用：补全候选里的 `description` 往往就是命令描述，apply 之后直接从 spec 读会拿到译文。
+	 */
+	static captureDescriptions(sources: Map<string, string>): void {
+		for (const spec of specs()) {
+			if (typeof spec.name !== "string") continue;
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			if (typeof description === "string" && !sources.has(spec.name)) sources.set(spec.name, description);
+			if (!Array.isArray(spec.subcommands)) continue;
+			for (const raw of spec.subcommands) {
+				if (!raw || typeof raw !== "object") continue;
+				const sub = raw as { name?: unknown; description?: unknown };
+				if (typeof sub.name !== "string") continue;
+				const key = `${spec.name}:${sub.name}`;
+				const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
+				if (typeof subDescription === "string" && !sources.has(key)) sources.set(key, subDescription);
+			}
+		}
+	}
+
+	/** 快照校准用：与 extract.ts 探针同口径的当前命令清单（apply 之前调用）。 */
+	static snapshotSource() {
+		return specs().flatMap(spec => {
+			if (typeof spec.name !== "string") return [];
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			const subcommands = Array.isArray(spec.subcommands)
+				? spec.subcommands.flatMap(raw => {
+						if (!raw || typeof raw !== "object") return [];
+						const sub = raw as { name?: unknown; description?: unknown };
+						if (typeof sub.name !== "string") return [];
+						return [{ name: sub.name, description: typeof sub.description === "string" ? sub.description : null }];
+					})
+				: [];
+			return [{ name: spec.name, description: typeof description === "string" ? description : null, subcommands }];
+		});
+	}
+
+	/**
+	 * `sources` 存上游英文描述：首次 apply 时抓一次、之后不覆盖（已装 getter 的描述再读会拿到译文，
+	 * 不能拿它当原文）。宿主自身改写原描述时，`revert()` 之后再 `apply()` 会重新抓到新原文。
+	 */
+	apply(translator: Translator, diagnostics: Diagnostics, sources: Map<string, string>): CommandsStats {
 		if (this.#applied) return this.stats;
 		if (!this.available) {
 			const reason = "BUILTIN_SLASH_COMMANDS_INTERNAL 不可用（空数组或未导出）";
@@ -88,8 +135,8 @@ export class CommandsPatch {
 		}
 		const stats = EMPTY_STATS();
 		const restores: PropertySnapshot[] = [];
-		const set = (target: object, key: string, field: string, value: unknown, ownerKey: string): boolean => {
-			const outcome = patchProperty(target, key, value);
+		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
+			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
 				restores.push(outcome.snapshot);
 				return true;
@@ -97,6 +144,12 @@ export class CommandsPatch {
 			stats.failed.push({ key: ownerKey, field, reason: outcome.reason });
 			diagnostics.error({ area: "commands", symbol: "slash-commands/builtin-registry", key: ownerKey, field, reason: outcome.reason });
 			return false;
+		};
+		// 装 getter：每次读都查当前词表，未命中回落到首次抓到的英文原文。
+		// 注意 `revert()` 不删 `sources`：之后重新 apply 时读到的仍是英文原文，才能继续查词表。
+		const hook = (target: object, key: string, original: string, sourceKey: string, field: string) => {
+			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
+			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), field, sourceKey);
 		};
 
 		for (const spec of specs()) {
@@ -106,9 +159,9 @@ export class CommandsPatch {
 				diagnostics.warning({ area: "commands", field: "name", reason: "命令 spec 没有字符串 name，已跳过" });
 				continue;
 			}
-			const zh = translator.command(name);
-			if (zh && typeof spec.description === "string" && spec.description !== zh) {
-				if (set(spec, "description", "description", zh, name)) stats.commands++;
+			const description = Object.getOwnPropertyDescriptor(spec, "description")?.value ?? spec.description;
+			if (typeof description === "string" && description.length > 0) {
+				if (hook(spec, "description", description, name, "description")) stats.commands++;
 			}
 
 			if (Array.isArray(spec.subcommands)) {
@@ -118,14 +171,12 @@ export class CommandsPatch {
 						diagnostics.warning({ area: "commands", key: name, field: "subcommands[]", reason: "子命令不是对象，已跳过" });
 						continue;
 					}
-					const sub = raw as { name?: unknown; description?: unknown };
+					const sub = raw as Record<string, unknown>;
 					if (typeof sub.name !== "string") continue;
 					const subKey = `${name}:${sub.name}`;
-					if (typeof sub.description !== "string") continue;
-					const subZh = translator.command(name, sub.name);
-					if (subZh && subZh !== sub.description && set(sub, "description", "subcommands[].description", subZh, subKey)) {
-						stats.subcommands++;
-					}
+					const subDescription = Object.getOwnPropertyDescriptor(sub, "description")?.value ?? sub.description;
+					if (typeof subDescription !== "string" || subDescription.length === 0) continue;
+					if (hook(sub, "description", subDescription, subKey, "subcommands[].description")) stats.subcommands++;
 				}
 			}
 
@@ -136,7 +187,7 @@ export class CommandsPatch {
 					const value = (original as (...a: unknown[]) => unknown).apply(this, args);
 					return typeof value === "string" ? translator.text(value) : value;
 				};
-				if (set(spec, "getTuiAutocompleteDescription", "getTuiAutocompleteDescription", wrapped, name)) stats.dynamic++;
+				if (set(spec, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
 			}
 		}
 

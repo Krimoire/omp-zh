@@ -75,7 +75,60 @@ export function translateCompletionItem<T extends CompletionItem>(translator: Tr
 	return next ?? item;
 }
 
-/** 补全 provider 的包装工厂：保持 async 契约与其余方法原样透传。 */
+/**
+ * 扩展命令的参数补全包装器：向内层要候选，只翻译说明字段。
+ *
+ * 宿主在 `/命令 参数` 这一层只问命令自己的 `getArgumentCompletions`（见下），内置命令的候选
+ * 不经过扩展的 autocomplete provider，所以扩展命令要套这一层，才不至于在参数层显示英文说明。
+ *
+ * 候选的说明常常就是另一条命令的英文描述：`sources` 里存的是英文原文，所以先按原文查当前词表，
+ * 查不到再把候选说明本身当输入翻译（文件路径、临时提示等）。
+ */
+export function createArgumentTranslator(translator: Translator, isActive: () => boolean, sources: Map<string, string>) {
+	return (inner: InputHook): InputHook => {
+		return (text: string): CompletionItem[] | null => {
+			const result = inner(text);
+			if (!Array.isArray(result) || !isActive()) return result;
+			const fromSource = (value: string) => {
+				const original = sources.get(value);
+				return original === undefined ? translator.text(value) : translator.current(original, sources);
+			};
+			let changed = false;
+			const items = result.map(item => {
+				const keys = ["description", "nativeDetail", "hint", "state"] as const;
+				let next: CompletionItem | undefined;
+				for (const key of keys) {
+					const value = item[key];
+					if (typeof value !== "string" || value.length === 0) continue;
+					const zh = fromSource(value);
+					if (zh === value) continue;
+					next ??= { ...item };
+					next[key] = zh as never;
+				}
+				if (!next) return item;
+				changed = true;
+				return next;
+			});
+			return changed ? items : result;
+		};
+	};
+}
+
+/**
+ * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
+ *
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.4.10 的 composer 会带着命令对象
+ * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
+ * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
+ */
+export type InputHook = (text: string) => CompletionItem[] | null;
+
+/**
+ * 补全 provider 的包装工厂：只翻译候选的说明字段，其余方法原样透传。
+ *
+ * 注意它管不到 `/命令 参数` 那一层：composer 在参数层直接问命令对象的 `getArgumentCompletions`，
+ * 压根不会转到 provider。
+ */
 export function createCompletionFactory(translator: Translator, isActive: () => boolean) {
 	return (current: Record<string, unknown>): Record<string, unknown> => {
 		const translateResult = (result: unknown): unknown => {

@@ -121,11 +121,25 @@ describe("查找接口与统计", () => {
 	});
 });
 
+describe("Translator.current（热更新）", () => {
+	test("当前词表命中就用新译文，未命中回落到首次抓到的原文", () => {
+		// sources 存“英文枚举标签 -> 英文原文”，值即 label 原文；命中词表时优先用当前译文。
+		const sources = new Map([["Dark", "Dark"], ["Dark theme", "Dark theme"]]);
+		const t = new Translator(catalog({ options: { Dark: "深色" } }));
+		expect(t.current("Dark", sources)).toBe("深色");
+		t.replace(catalog({ options: { Dark: "暗色" } }));
+		expect(t.current("Dark", sources)).toBe("暗色");
+		// 新词表把这条撤掉：回到英文原文，而不是保留旧译文。
+		t.replace(catalog({}));
+		expect(t.current("Dark", sources)).toBe("Dark");
+	});
+});
+
 describe("描述符快照", () => {
 	test("改写可写数据属性后逐字还原", () => {
 		const target = Object.defineProperty({}, "label", { value: "Dark", writable: true, enumerable: false, configurable: true });
 		const before = JSON.stringify(Object.getOwnPropertyDescriptor(target, "label"));
-		const outcome = patchProperty(target, "label", "深色");
+		const outcome = patchProperty(target, "label", () => "深色");
 		expect(outcome.ok).toBe(true);
 		expect(target).toHaveProperty("label", "深色");
 		if (outcome.ok) restoreProperty(outcome.snapshot);
@@ -138,7 +152,7 @@ describe("描述符快照", () => {
 			enumerable: true,
 			configurable: true,
 		});
-		const outcome = patchProperty(spec, "description", "译文");
+		const outcome = patchProperty(spec, "description", () => "译文");
 		expect(outcome.ok).toBe(true);
 		expect(spec).toHaveProperty("description", "译文");
 		if (outcome.ok) restoreProperty(outcome.snapshot);
@@ -146,9 +160,21 @@ describe("描述符快照", () => {
 		expect(typeof Object.getOwnPropertyDescriptor(spec, "description")!.get).toBe("function");
 	});
 
+	test("装上去的 getter 每次读都重新求值，词表换了立即生效", () => {
+		const target = { label: "Dark" };
+		let zh = "深色";
+		const outcome = patchProperty(target, "label", () => zh);
+		expect(outcome.ok).toBe(true);
+		expect(target.label).toBe("深色");
+		zh = "暗色";
+		expect(target.label).toBe("暗色");
+		if (outcome.ok) restoreProperty(outcome.snapshot);
+		expect(target.label).toBe("Dark");
+	});
+
 	test("原本不存在的属性还原时被删除", () => {
 		const target: Record<string, unknown> = {};
-		const outcome = patchProperty(target, "x", 1);
+		const outcome = patchProperty(target, "x", () => 1);
 		expect(outcome.ok).toBe(true);
 		if (outcome.ok) restoreProperty(outcome.snapshot);
 		expect("x" in target).toBe(false);
@@ -156,7 +182,7 @@ describe("描述符快照", () => {
 
 	test("不可写不可配置的属性拒绝改写", () => {
 		const frozen = Object.defineProperty({}, "label", { value: "Frozen", writable: false, configurable: false });
-		const outcome = patchProperty(frozen, "label", "x");
+		const outcome = patchProperty(frozen, "label", () => "x");
 		expect(outcome.ok).toBe(false);
 		if (!outcome.ok) expect(outcome.reason).toContain("不可写");
 		expect(frozen).toHaveProperty("label", "Frozen");

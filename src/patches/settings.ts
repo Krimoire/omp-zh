@@ -7,7 +7,9 @@
  * 分组必须**成对**改：`ui.group` 与 `TAB_GROUPS[tab]` 里的同名元素同时替换，否则
  * `getSettingsForTab` 用 `order.indexOf(group)` 排序会得到 -1，分组顺序错乱。
  *
- * 每处改写都保存属性描述符快照；失败时记录具体 key + 字段 + 原因，不静默跳过。
+ * 注入方式是把属性换成**查当前词表的 getter**（英文原文首见即存进 `sources`），宿主每次读都即时求值：
+ * `/zh-cn reload`、`/zh-cn scope`、`on/off` 之后无需重开面板。每处改动都保存属性描述符快照，
+ * 还原时逐字放回；失败时记录具体 key + 字段 + 原因，不静默跳过。
  */
 // 根包的副作用会注册全部设置项；不先加载它，registry.all() 会返回空数组。
 import "@oh-my-pi/pi-coding-agent";
@@ -41,8 +43,12 @@ export interface FaceFailure {
 }
 
 export interface SettingsStats {
-	/** 改写的设置项条目数（label 或 description 命中）。 */
+	/** 改名（装上取词表的 getter）的设置项条目数。 */
 	settings: number;
+	/** 设置项 label 中命中词表的条数。 */
+	labels: number;
+	/** 设置项 description 中命中词表的条数。 */
+	descriptions: number;
 	/** 改写的选项标签/说明数。 */
 	options: number;
 	/** 改写的 ui.group 数。 */
@@ -53,7 +59,37 @@ export interface SettingsStats {
 	failed: FaceFailure[];
 }
 
-const EMPTY_STATS = (): SettingsStats => ({ settings: 0, options: 0, groups: 0, groupTitles: 0, skipped: 0, failed: [] });
+const EMPTY_STATS = (): SettingsStats => ({
+	settings: 0,
+	labels: 0,
+	descriptions: 0,
+	options: 0,
+	groups: 0,
+	groupTitles: 0,
+	skipped: 0,
+	failed: [],
+});
+
+/**
+ * `TAB_GROUPS` 槽位 → 英文原文。
+ *
+ * `ui.group` 与 `TAB_GROUPS[i]` 必须成对改（排序靠 `order.indexOf(group)`），改完再读就只剩译文，
+ * 校准快照、分组缺词判定都拿不到原文。所以在 apply 之前先抓一份。
+ */
+let capturedGroups: string[][] | undefined;
+
+/** 在 apply 之前调用：把每个分组的英文标题抄下来（只认字符串槽位）。 */
+export function captureGroups(): void {
+	capturedGroups = Object.values(defs.TAB_GROUPS ?? {}).map(list => (Array.isArray(list) ? list.map((item: unknown) => String(item)) : []));
+}
+
+/** 分组槽位的英文原文；没捕获过就返回当前读取值。 */
+function originalGroup(list: readonly unknown[], index: number): string {
+	if (!capturedGroups) return String(list[index]);
+	const tabIndex = Object.values(defs.TAB_GROUPS ?? {}).indexOf(list);
+	const captured = tabIndex >= 0 ? capturedGroups[tabIndex]?.[index] : undefined;
+	return captured ?? String(list[index]);
+}
 
 export class SettingsPatch {
 	#restores: PropertySnapshot[] = [];
@@ -72,8 +108,28 @@ export class SettingsPatch {
 		return typeof registry.all === "function";
 	}
 
-	/** 上游清单（用于 doctor 比对）：全部设置项 id、去重分组标题、标签页顺序。 */
-	static upstream(): { settingIds: string[]; groups: string[]; tabs: string[] } {
+	/**
+	 * 上游清单（用于 doctor 比对与快照校准）：全部设置项 id、去重分组标题、标签页顺序，
+	 * 以及原始 `settings` / `TAB_GROUPS` 数据（在生产译文之前抓，才是英文原文）。
+	 *
+	 * 分组标题在 `apply()` 之后读会拿到译文（getter），所以用 `captureGroups()` 抢先抄下的原文，
+	 * 否则“缺词”判定会把已译分组全报成缺词。
+	 */
+	static upstream(): {
+		settingIds: string[];
+		groups: string[];
+		tabs: string[];
+		source: Array<{
+			id: string;
+			tab: string | null;
+			group: string | null;
+			label: string | null;
+			description: string | null;
+			warning: string | null;
+			options: Array<{ value: string; label: string | null; description: string | null }> | null;
+		}>;
+		tabsRaw: { settingTabs: string[]; groups: Record<string, unknown[]> };
+	} {
 		const settingIds: string[] = [];
 		for (const setting of typeof registry.all === "function" ? registry.all() : []) {
 			if (typeof setting.id === "string") settingIds.push(setting.id);
@@ -82,14 +138,47 @@ export class SettingsPatch {
 		const seen = new Set<string>();
 		for (const list of Object.values(defs.TAB_GROUPS ?? {})) {
 			if (!Array.isArray(list)) continue;
-			for (const group of list) {
-				if (typeof group !== "string" || seen.has(group)) continue;
+			for (let i = 0; i < list.length; i++) {
+				const group = originalGroup(list, i);
+				if (seen.has(group)) continue;
 				seen.add(group);
 				groups.push(group);
 			}
 		}
 		const tabs = Array.isArray(defs.SETTING_TABS) ? (defs.SETTING_TABS as unknown[]).filter((tab): tab is string => typeof tab === "string") : [];
-		return { settingIds, groups, tabs };
+		// 与 extract.ts 探针同口径：只收字符串，选项缺 label 也是 null。
+		const text = (value: unknown) => (typeof value === "string" ? value : null);
+		const source = (typeof registry.all === "function" ? registry.all() : []).flatMap(setting => {
+			if (typeof setting.id !== "string") return [];
+			const ui = setting.ui ?? ({} as UiMeta);
+			const options = Array.isArray(ui.options)
+				? ui.options.map(option => {
+						const item = (option ?? {}) as { value?: unknown; label?: unknown; description?: unknown };
+						return { value: String(item.value), label: text(item.label), description: text(item.description) };
+					})
+				: null;
+			return [
+				{
+					id: setting.id,
+					tab: text(ui.tab),
+					group: text(ui.group),
+					label: text(ui.label),
+					description: text(ui.description),
+					warning: text(ui.warning),
+					options,
+				},
+			];
+		});
+		const tabsRaw = {
+			settingTabs: tabs,
+			groups: Object.fromEntries(
+				Object.entries(defs.TAB_GROUPS ?? {}).map(([tab, list]) => [
+					tab,
+					Array.isArray(list) ? list.map((_, index) => originalGroup(list, index)) : [],
+				]),
+			),
+		};
+		return { settingIds, groups, tabs, source, tabsRaw };
 	}
 
 	/** 只有带 ui 元数据（label 或 description）的设置项会进词表与设置面板。 */
@@ -104,7 +193,14 @@ export class SettingsPatch {
 		return ids;
 	}
 
-	apply(translator: Translator, diagnostics: Diagnostics): SettingsStats {
+	/**
+	 * 装 getter：label / description / 选项标签与说明 / `TAB_GROUPS` 元素都按当前词表即时求值，
+	 * `/zh-cn reload`、`/zh-cn scope` 改动后设置面板无需重开也会跟着变；`warning` 只有一次改写。
+	 *
+	 * `sources` 存上游英文原文（每个 key 首见即存，之后不覆盖）：装过 getter 的属性再读会拿到译文，
+	 * 不能拿它当输入。
+	 */
+	apply(translator: Translator, diagnostics: Diagnostics, sources: Map<string, string>): SettingsStats {
 		if (this.#applied) return this.stats;
 		if (!this.available) {
 			const reason = "config/registry 未导出 all()";
@@ -113,8 +209,9 @@ export class SettingsPatch {
 		}
 		const stats = EMPTY_STATS();
 		const restores: PropertySnapshot[] = [];
-		const set = (target: object, key: string, field: string, value: unknown, ownerKey: string): boolean => {
-			const outcome = patchProperty(target, key, value);
+		// 装 getter 并记快照；失败逐键报诊断，不静默跳过。
+		const set = (target: object, key: string, get: () => unknown, field: string, ownerKey: string): boolean => {
+			const outcome = patchProperty(target, key, get);
 			if (outcome.ok) {
 				restores.push(outcome.snapshot);
 				return true;
@@ -123,31 +220,35 @@ export class SettingsPatch {
 			diagnostics.error({ area: "settings", symbol: "setting.ui", key: ownerKey, field, reason: outcome.reason });
 			return false;
 		};
+		// 原文首见即存（装过 getter 的属性再读会拿到译文，不能当输入），getter 每次读都重新求值。
+		const hook = (target: object, key: string, sourceKey: string, original: string, translate: (en: string) => string, field: string) => {
+			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
+			return set(target, key, () => translate(sources.get(sourceKey)!), field, sourceKey);
+		};
 
-		const settings = registry.all?.() ?? [];
-		for (const setting of settings) {
+		for (const setting of registry.all?.() ?? []) {
 			const ui = setting.ui;
 			if (!ui || typeof ui !== "object") continue;
 			const id = typeof setting.id === "string" ? setting.id : "(unknown)";
-			const entry = typeof setting.id === "string" ? translator.setting(setting.id) : undefined;
 
 			let changed = false;
-			if (entry?.label && typeof ui.label === "string" && ui.label !== entry.label) {
-				changed = set(ui, "label", "ui.label", entry.label, id) || changed;
+			if (typeof ui.label === "string" && ui.label.length > 0) {
+				stats.labels++;
+				changed = hook(ui, "label", `${id}.label`, ui.label, en => translator.setting(en)?.label ?? en, "ui.label") || changed;
 			}
-			if (entry?.description && typeof ui.description === "string" && ui.description !== entry.description) {
-				changed = set(ui, "description", "ui.description", entry.description, id) || changed;
+			if (typeof ui.description === "string" && ui.description.length > 0) {
+				stats.descriptions++;
+				changed = hook(ui, "description", `${id}.description`, ui.description, en => translator.setting(en)?.description ?? en, "ui.description") || changed;
 			}
 			if (changed) stats.settings++;
 
 			if (typeof ui.warning === "string" && ui.warning.length > 0) {
 				const warning = translator.text(ui.warning);
-				if (warning !== ui.warning) set(ui, "warning", "ui.warning", warning, id);
+				if (warning !== ui.warning) set(ui, "warning", () => warning, "ui.warning", id);
 			}
 
-			if (typeof ui.group === "string") {
-				const group = translator.group(ui.group);
-				if (group && group !== ui.group && set(ui, "group", "ui.group", group, id)) stats.groups++;
+			if (typeof ui.group === "string" && ui.group.length > 0) {
+				if (hook(ui, "group", `group:${id}`, ui.group, en => translator.group(en) ?? en, "ui.group")) stats.groups++;
 			}
 
 			if (Array.isArray(ui.options)) {
@@ -158,13 +259,13 @@ export class SettingsPatch {
 						return;
 					}
 					const item = option as Record<string, unknown>;
-					if (typeof item.label === "string") {
-						const zh = translator.option(item.label);
-						if (zh && zh !== item.label && set(item, "label", `ui.options[${index}].label`, zh, id)) stats.options++;
+					if (typeof item.label === "string" && item.label.length > 0) {
+						const key = `${id}.options[${index}].label`;
+						if (hook(item, "label", key, item.label, en => translator.option(en) ?? en, `ui.options[${index}].label`)) stats.options++;
 					}
-					if (typeof item.description === "string") {
-						const zh = translator.text(item.description);
-						if (zh !== item.description && set(item, "description", `ui.options[${index}].description`, zh, id)) stats.options++;
+					if (typeof item.description === "string" && item.description.length > 0) {
+						const key = `${id}.options[${index}].description`;
+						if (hook(item, "description", key, item.description, en => translator.text(en), `ui.options[${index}].description`)) stats.options++;
 					}
 				});
 			}
@@ -188,9 +289,8 @@ export class SettingsPatch {
 				for (let i = 0; i < list.length; i++) {
 					const en = list[i];
 					if (typeof en !== "string") continue;
-					const zh = translator.group(en);
-					if (!zh || zh === en) continue;
-					if (set(list, String(i), `TAB_GROUPS.${tab}[${i}]`, zh, en)) stats.groupTitles++;
+					const key = `TAB_GROUPS:${tab}:${i}`;
+					if (hook(list, String(i), key, en, en => translator.group(en) ?? en, `TAB_GROUPS.${tab}[${i}]`)) stats.groupTitles++;
 				}
 			}
 		}
