@@ -13,7 +13,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Catalog, emptyCatalog } from "./engine";
+import { type Catalog, emptyCatalog, parseKnownIssues } from "./engine";
+
+/** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
+const SNAPSHOT_FILE_NAME = "snapshot-19.4.10.json";
 
 /**
  * 仓库根。
@@ -34,6 +37,9 @@ export interface LayoutCheck {
 	candidates: string[];
 	packageRoot: string;
 	catalogDir: string;
+	/** 快照目录（按宿主版本取文件，见 doctor.loadSnapshot）。 */
+	snapshotDir: string;
+	/** 上次校准过的快照（仅用于诊断展示与打包检查）。 */
 	snapshotFile: string;
 	missing: string[];
 	/** 失败时的完整说明；成功为空。 */
@@ -42,7 +48,9 @@ export interface LayoutCheck {
 
 export const PACKAGE_ROOT = resolveLayout(import.meta.url).packageRoot;
 export const CATALOG_DIR = join(PACKAGE_ROOT, "catalog");
-export const SNAPSHOT_FILE = join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.json");
+/** 快照目录：文件名带宿主版本（`snapshot-<ompVersion>.json`）。 */
+export const SNAPSHOT_DIR = join(PACKAGE_ROOT, "scripts");
+export const SNAPSHOT_FILE = join(SNAPSHOT_DIR, SNAPSHOT_FILE_NAME);
 
 /**
  * 路径推导：入口既可能是 `dist/omp-zh.extension.ts`（仓根下一级），也可能是 `src/index.ts`（仓根下两级）。
@@ -59,10 +67,11 @@ export function resolveLayout(loadUrl: string = import.meta.url, options: { need
 	const candidates = [here, resolve(here, ".."), resolve(here, "../..")];
 	const catalogDir = candidates.map(dir => join(dir, "catalog")).find(dir => existsSync(dir));
 	const packageRoot = catalogDir ? dirname(catalogDir) : resolve(here, "..");
-	const snapshotFile = join(packageRoot, "scripts/snapshot-19.4.9.json");
+	const snapshotDir = join(packageRoot, "scripts");
+	const snapshotFile = join(snapshotDir, SNAPSHOT_FILE_NAME);
 	const missing: string[] = [];
 	if (!catalogDir) missing.push(...[...new Set(candidates.map(dir => join(dir, "catalog")))]);
-	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(snapshotFile);
+	if (options.needSnapshot !== false && !existsSync(snapshotFile)) missing.push(`${snapshotDir}/snapshot-*.json`);
 	return {
 		ok: missing.length === 0,
 		loadUrl,
@@ -72,6 +81,7 @@ export function resolveLayout(loadUrl: string = import.meta.url, options: { need
 		candidates,
 		packageRoot,
 		catalogDir: catalogDir ?? join(packageRoot, "catalog"),
+		snapshotDir,
 		snapshotFile,
 		missing,
 		error:
@@ -239,7 +249,7 @@ export function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 	}
 	let names: string[] = [];
 	try {
-		names = readdirSync(dir).filter(name => name.endsWith(".json")).sort();
+		names = readdirSync(dir).filter((name: string) => name.endsWith(".json")).sort();
 	} catch (error) {
 		report({ file: dir, reason: `目录读取失败：${error instanceof Error ? error.message : String(error)}` });
 		return { catalog, files, issues };
@@ -253,7 +263,16 @@ export function loadCatalog(dir = CATALOG_DIR): LoadedCatalog {
 			report({ file: path, line: result.line, reason: result.error ?? "未知解析错误" });
 			continue;
 		}
-		absorb(catalog, path, result.data, name.slice(0, -".json".length), report);
+		const shard = name.slice(0, -".json".length);
+		if (shard === "issues") {
+			// 问题词表不是翻译条目：结构校验交给 parseKnownIssues，逐条报错后照常收下合法条目。
+			const parsed = parseKnownIssues(result.data);
+			for (const problem of parsed.problems) report({ file: path, reason: problem });
+			catalog.knownIssues.push(...parsed.issues);
+			files.push(path);
+			continue;
+		}
+		absorb(catalog, path, result.data, shard, report);
 		files.push(path);
 	}
 	return { catalog, files, issues };
