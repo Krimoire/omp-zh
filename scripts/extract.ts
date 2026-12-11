@@ -1,5 +1,5 @@
 /**
- * 抓取 omp 19.4.9 的上游清单快照（`scripts/snapshot-19.4.9.json`）。
+ * 抓取当前宿主版本的上游清单快照（`scripts/snapshot-<ompVersion>.json`）。
  *
  * 用法：
  *   bun scripts/extract.ts            # 只打印探针路径与用法
@@ -18,13 +18,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PACKAGE_ROOT } from "../src/i18n/catalog";
 
+/** 当前 omp 版本：探针在宿主进程内读 `pi.version`，这里退回 `omp --version`。 */
+const VERSION = (() => {
+	const raw = Bun.spawnSync(["omp", "--version"]).stdout?.toString() ?? "";
+	return /(\d+\.\d+\.\d+)/.exec(raw)?.[1] ?? "unknown";
+})();
+
 const PROBE = `// 由 scripts/extract.ts 生成：omp-zh 快照探针（顶层静态 import）。
 import { writeFileSync } from "node:fs";
 import { all } from "@oh-my-pi/pi-coding-agent/config/registry";
 import { SETTING_TABS, TAB_GROUPS } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import { BUILTIN_SLASH_COMMANDS_INTERNAL } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 
-const OUT = ${JSON.stringify(join(PACKAGE_ROOT, "scripts/snapshot-19.4.9.runtime.json"))};
+const OUT = ${JSON.stringify(join(PACKAGE_ROOT, `scripts/snapshot-${VERSION}.runtime.json`))};
 const str = (v: unknown) => (typeof v === "string" ? v : null);
 
 const settings = all().map((setting: any) => {
@@ -64,7 +70,7 @@ const stats = {
 	subcommands: commands.reduce((n: number, c: any) => n + c.subcommands.length, 0),
 };
 
-writeFileSync(OUT, JSON.stringify({ ompVersion: "19.4.9", generatedAt: new Date().toISOString(), settings, commands, tabs, stats }, null, "\\t") + "\\n");
+writeFileSync(OUT, JSON.stringify({ ompVersion: ${JSON.stringify(VERSION)}, generatedAt: new Date().toISOString(), settings, commands, tabs, stats }, null, "\\t") + "\\n");
 export default function probe() {}
 `;
 
@@ -72,4 +78,4 @@ const path = join(tmpdir(), "omp-zh-extract.ts");
 writeFileSync(path, PROBE, "utf8");
 console.log(`探针已写入：${path}`);
 console.log(`运行：omp -p "ok" -e ${path}`);
-console.log(`产物：scripts/snapshot-19.4.9.runtime.json（与 uiStrings 合并后写回 snapshot-19.4.9.json）`);
+console.log(`产物：scripts/snapshot-${VERSION}.runtime.json（与 uiStrings 合并后写回 scripts/snapshot-${VERSION}.json）`);
