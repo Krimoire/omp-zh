@@ -63,14 +63,6 @@ export function zhClock(text: string): string {
 	});
 }
 
-/** 宿主在次日凌晨只留下 12 小时制时刻（已去掉 AM/PM），这里换算成 24 小时制。 */
-function zhClockAfterMidnight(clock: string): string {
-	return clock.replace(/^(\d{1,2})(?::(\d{2}))?$/, (_, h: string, min: string | undefined) => {
-		const hour = Number(h) % 12;
-		return min === undefined ? `${hour} 点` : `${String(hour).padStart(2, "0")}:${min}`;
-	});
-}
-
 /** `287 million` → `2.87 亿`；`1.2 billion` → `12 亿`；`3.5 million` → `350 万`。 */
 function zhBigNumber(text: string): string {
 	return text
@@ -167,12 +159,13 @@ function translateCard(card: WrappedCardLike): void {
 	}
 	if (id === "latest-night") {
 		card.kicker = "最晚的一夜";
-		card.hero = zhClock(card.hero ?? "");
+		const endZh = zhClock(card.hero ?? "");
+		card.hero = endZh;
 		card.unit = "终于停下的时刻";
 		card.copy = card.copy?.replace(
 			/^On (.+) you sat down with omp at (.+)\. Your last prompt came at (.+?)( the next morning)?, ([\d.]+) hours and ([\d,.]+) prompts? later\.$/,
-			(_, startDate: string, startClock: string, endClock: string, nextMorning: string | undefined, hours: string, prompts: string) =>
-				`${zhDates(startDate)} ${zhClock(startClock)}，你在 omp 前坐下。最后一条提示词${nextMorning ? `直到次日凌晨 ${zhClockAfterMidnight(endClock)}` : `停在 ${zhClock(endClock)}`}——${hours} 小时、${prompts} 条提示词之后。`,
+			(_, startDate: string, startClock: string, _endClock: string, nextMorning: string | undefined, hours: string, prompts: string) =>
+				`${zhDates(startDate)} ${zhClock(startClock)}，你在 omp 前坐下。最后一条提示词${nextMorning ? `直到次日凌晨 ${endZh}` : `停在 ${endZh}`}——${hours} 小时、${prompts} 条提示词之后。`,
 		);
 		const visual = card.visual;
 		if (visual && typeof visual.caption === "string") {
@@ -241,7 +234,7 @@ function translateCard(card: WrappedCardLike): void {
 					const goZh = quote.replace(/” \((\d+)\)$/, "”（$1 次）");
 					const runners = rest
 						.replace(/^ Runners-up: (.+)\.$/, (__, list: string) => {
-							const items = list.replace(/” \((\d+)\)/g, "”（$1 次）").replace(/ and /g, "、");
+							const items = list.replace(/” \((\d+)\)/g, "”（$1 次）").replace(/, /g, "、").replace(/ and /g, "、");
 							return `其次是：${items}。`;
 						});
 					return `你的口头禅是：${goZh}。${runners}`;
@@ -572,7 +565,7 @@ function zhWorth(worth: string): string {
 	return worth
 		.replace(/^([\d,.]+) copies? of War and Peace$/, "$1 本《战争与和平》")
 		.replace(/^([\d,.]+) pages?$/, "$1 页")
-		.replace(/^([\d,.]+) tweets?' worth$/, "相当于 $1 条推文");
+		.replace(/^([\d,.]+) tweets?' worth$/, "$1 条推文");
 }
 
 function zhDuration(reading: string): string {

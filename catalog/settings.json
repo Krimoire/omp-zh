@@ -137,7 +137,7 @@
 	},
 	"browser.cmux": {
 		"label": "cmux 浏览器",
-		"description": "有 cmux 套接字时用 cmux WKWebView 表面做浏览器自动化（Subagent 不用）。设 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 覆盖"
+		"description": "有 cmux 套接字时用 cmux WKWebView 表面做浏览器自动化（Subagent 不使用）。设 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 覆盖"
 	},
 	"browser.enabled": {
 		"label": "浏览器",
@@ -265,7 +265,7 @@
 	},
 	"commit.enabled": {
 		"label": "选择性提交",
-		"description": "启用 commit eval 前奏与 /commit：只提交本 Agent 及其 Subagent 写的行"
+		"description": "启用 commit eval 前奏与 /commit：只提交当前 Agent 及其 Subagent 写的行"
 	},
 	"compaction.asyncEnabled": {
 		"label": "异步压缩",

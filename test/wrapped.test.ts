@@ -155,6 +155,109 @@ describe("wrapped 卡片翻译", () => {
 		expect(card.copy).toBe("你在 9 月 8 日离开，又在 11 月 9 日回来。有些东西，值得回头。");
 	});
 
+	test("分支变体：无时长拆分、同日深夜、推文单位与连续纪录收尾", () => {
+		const cards: WrappedCardLike[] = [
+			{
+				id: "hours",
+				kicker: "Hours with omp",
+				hero: "1",
+				unit: "hour",
+				copy: "That's how long you and omp spent together in 2026.",
+			},
+			{
+				id: "streak",
+				kicker: "The streak",
+				hero: "17",
+				unit: "days in a row",
+				copy: "November 16 to December 2 without skipping a day. You showed up on 93 of 353 days.",
+			},
+			{
+				id: "latest-night",
+				kicker: "Your latest night",
+				hero: "11:56 PM",
+				unit: "when you finally stopped",
+				copy: "On December 5 you sat down with omp at 10:00 PM. Your last prompt came at 11:56, 1.2 hours and 16 prompts later.",
+			},
+			{
+				id: "words",
+				kicker: "You wrote a library",
+				hero: "3,800",
+				unit: "words typed",
+				copy: "That's 95 tweets' worth, all of them about code: 1,551 prompts on 93 different days.",
+			},
+		];
+		translateWrappedCards(cards);
+		expect(cards[0]).toMatchObject({ unit: "小时", copy: "这是你和 omp 在 2026 年共度的时光。" });
+		expect(cards[1].copy).toBe("11 月 16 日至 12 月 2 日，一天不落。353 天里你有 93 天来过。");
+		expect(cards[2]).toMatchObject({
+			hero: "23:56",
+			copy: "12 月 5 日 22:00，你在 omp 前坐下。最后一条提示词停在 23:56——1.2 小时、16 条提示词之后。",
+		});
+		expect(cards[3].copy).toBe("折合 95 条推文，字字皆代码：1,551 条提示词，分布在 93 天里。");
+	});
+
+	test("分支变体：share 与附加句、growth 两种句式、biggest-month 倍数分支", () => {
+		const cards: WrappedCardLike[] = [
+			{
+				id: "ride-or-die",
+				kicker: "Ride or die",
+				hero: "1,162",
+				unit: "prompts to DeepSeek V4 Flash",
+				copy: "1 in 1 of everything you typed this year. You met on Aug 2. Since then it took 75% of your prompts, and it was there on every one of the 93 days you coded.",
+				foot: "every square: a day since Aug 2 · all 93 lit",
+			},
+			{
+				id: "ride-or-die",
+				kicker: "Ride or die",
+				hero: "500",
+				unit: "prompts to DeepSeek V4 Flash",
+				copy: "1 in 4 of everything you typed this year. You met on Aug 2. Since then it took 99% of your prompts, and showed up on 66 of the 93 days you coded.",
+				foot: "every square: a day since Aug 2 · 66 of 93 lit",
+			},
+			{
+				id: "growth",
+				kicker: "Growth curve",
+				hero: "1.2×",
+				unit: "more omp, same you",
+				copy: "You typed about as much in December as in August (1.2×). omp did 3.5× more with it: 12,306 requests became 42,588.",
+			},
+			{
+				id: "growth",
+				kicker: "Growth curve",
+				hero: "3.5×",
+				unit: "more omp",
+				copy: "You typed 2.4× more in December than in August. omp did 3.5× more with it: 12,306 requests became 42,588.",
+			},
+			{
+				id: "biggest-month",
+				kicker: "Your biggest month",
+				hero: "December",
+				unit: "90 hours",
+				copy: "August was 10 hours. By December you'd more than tripled it.",
+			},
+			{
+				id: "biggest-month",
+				kicker: "Your biggest month",
+				hero: "December",
+				unit: "30 hours",
+				copy: "August was 10 hours. By December you'd more than doubled it.",
+			},
+		];
+		translateWrappedCards(cards);
+		expect(cards[0]).toMatchObject({
+			copy: "今年你敲下的每一条，都给了它。你们在 8 月 2 日相遇。自那以后，它接下了你 75% 的提示词，在你写代码的 93 天里从未缺席。",
+			foot: "每格代表自 8 月 2 日起的一天 · 全部 93 天已点亮",
+		});
+		expect(cards[1]).toMatchObject({
+			copy: "今年你敲下的内容，每 4 条就有 1 条给了它。你们在 8 月 2 日相遇。自那以后，它接下了你 99% 的提示词，在你写代码的 93 天里出现了 66 天。",
+			foot: "每格代表自 8 月 2 日起的一天 · 66 / 93 已点亮",
+		});
+		expect(cards[2].copy).toBe("12 月和 8 月，你输入的体量不相上下（1.2×）。omp 用这些输入完成了 3.5× 的工作：请求数从 12,306 涨到 42,588。");
+		expect(cards[3].copy).toBe("12 月你输入的体量是 8 月的 2.4 倍。omp 用这些输入完成了 3.5× 的工作：请求数从 12,306 涨到 42,588。");
+		expect(cards[4].copy).toBe("8 月是 10 小时；到了 12 月，它涨到了原来的三倍以上。");
+		expect(cards[5].copy).toBe("8 月是 10 小时；到了 12 月，它涨到了原来的两倍以上。");
+	});
+
 	test("保留 Agent / Subagent 专名并润色口头禅列表", () => {
 		const cards: WrappedCardLike[] = [
 			{
@@ -176,7 +279,7 @@ describe("wrapped 卡片翻译", () => {
 				kicker: "The swear jar",
 				hero: "$5",
 				unit: "owed at $1 a swear",
-				copy: "Your go-to: “d*mn” (4). Runners-up: “h*ll” (1).",
+				copy: "Your go-to: “d*mn” (4). Runners-up: “h*ll” (2), “cr*p” (1) and “d*rn” (1).",
 			},
 		];
 		translateWrappedCards(cards);
@@ -187,7 +290,7 @@ describe("wrapped 卡片翻译", () => {
 		});
 		expect(cards[2]).toMatchObject({
 			kicker: "脏话存钱罐",
-			copy: "你的口头禅是：“d*mn”（4 次）。其次是：“h*ll”（1 次）。",
+			copy: "你的口头禅是：“d*mn”（4 次）。其次是：“h*ll”（2 次）、“cr*p”（1 次）、“d*rn”（1 次）。",
 		});
 	});
 });

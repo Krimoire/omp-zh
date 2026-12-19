@@ -22,7 +22,7 @@
 	"collab:status": "显示链接与参与者",
 	"collab:stop": "停止共享",
 	"collab:view": "分享只读链接（访客可观看，不能提问）",
-	"commit": "只提交本 Agent 及其 Subagent 所做的改动",
+	"commit": "只提交当前 Agent 及其 Subagent 所做的改动",
 	"compact": "手动压缩会话上下文",
 	"compact:handoff": "后台生成交接摘要并原地压缩",
 	"compact:remote": "用 OpenAI 兼容或 Anthropic 服务端压缩生成摘要，失败回退到本地摘要",
