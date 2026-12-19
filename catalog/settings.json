@@ -141,7 +141,7 @@
 	},
 	"browser.enabled": {
 		"label": "浏览器",
-		"description": "启用浏览器 eval 前奏，用于脚本化浏览器自动化"
+		"description": "启用浏览器 eval 前奏，以及读取 URL 时的无头浏览器回退"
 	},
 	"browser.freezeOnTurnEnd": {
 		"label": "Freeze 浏览器 Tabs On Turn End",
@@ -389,7 +389,7 @@
 	},
 	"defaultThinkingLevel": {
 		"label": "思考等级",
-		"description": "支持思考的模型的推理深度"
+		"description": "支持思考的模型的推理深度或模式"
 	},
 	"dev.autoqa": {
 		"label": "Auto QA 自动报障",
@@ -434,14 +434,6 @@
 	"display.shimmer": {
 		"label": "微光",
 		"description": "工作/加载消息的动画风格；在 reduced 或 none 动效下关闭"
-	},
-	"display.showTokenUsage": {
-		"label": "显示 token 用量",
-		"description": "在助手消息上显示逐轮 token 用量"
-	},
-	"display.showTurnTime": {
-		"label": "显示轮次耗时",
-		"description": "在助手消息用量行显示从提示到让出的总耗时（含工具调用）"
 	},
 	"display.smoothStreaming": {
 		"label": "平滑流式",
@@ -493,7 +485,7 @@
 	},
 	"edit.recoverInlineEdits": {
 		"label": "恢复内联编辑载荷",
-		"description": "把模型以纯文本发出的编辑载荷转换为编辑工具调用后执行"
+		"description": "对于以文本写出工具调用的模型，把模型以纯文本写出的编辑载荷转换为编辑工具调用后执行。跟随“运行以文本写出的工具调用”，并共享其警告"
 	},
 	"edit.streamingAbort": {
 		"label": "预览失败即中止",
@@ -549,7 +541,7 @@
 	},
 	"extensionHandlers.modeControl": {
 		"label": "扩展模式控制",
-		"description": "允许扩展通过 ctx.sessionModes.set() 进入和退出计划、随性、目标与循环模式；读取模式状态始终可用"
+		"description": "允许扩展通过 ctx.sessionModes.set() 进入和退出计划、随性、精确、目标与循环模式；读取模式状态始终可用"
 	},
 	"extensionHandlers.toolCallTimeoutMs": {
 		"label": "工具调用处理器超时（毫秒）",
@@ -817,7 +809,7 @@
 	},
 	"live.endpoint": {
 		"label": "实时端点",
-		"description": "OpenAI Realtime WebRTC 兼容服务器的基础地址（例如 http://127.0.0.1:8080/v1），用于实时语音而不是 Codex；留空用 Codex"
+		"description": "OpenAI Realtime WebRTC 兼容服务器的基础地址（例如 http://127.0.0.1:8080/v1），用于实时语音而不是 Codex 或 Stencil Cloud；留空使用 live.provider"
 	},
 	"live.sleepPrevention": {
 		"label": "实时防休眠",
@@ -825,7 +817,7 @@
 	},
 	"live.voice": {
 		"label": "实时语音",
-		"description": "实时语音会话的音色；自定义实时端点可用其他名称（在配置中设置）"
+		"description": "实时语音会话的音色，可按 id 或名称指定；留空使用你在 ChatGPT 账号中选定的音色（Stencil Cloud：marin）。Stencil Cloud 与自定义实时端点接受其他名称（在配置中设置）"
 	},
 	"loop.conditionTimeoutMs": {
 		"label": "循环条件超时（毫秒）",
@@ -917,7 +909,7 @@
 	},
 	"mcp.evalNamespaces": {
 		"label": "MCP Eval 命名空间",
-		"description": "把每个 MCP 服务器暴露为 eval 全局（github.create_issue(...)），而不是顶层工具或工具命令"
+		"description": "把每个 MCP 服务器暴露为 eval 全局（github.create_issue(...)），而不是顶层工具或工具命令；超过命名空间阈值的服务器无论如何都会获得命名空间"
 	},
 	"mcp.idleStopMinutes": {
 		"label": "MCP 空闲停止",
@@ -1063,10 +1055,6 @@
 		"label": "省略思考摘要",
 		"description": "指示上游提供方在响应中完全省略思考摘要（在支持时）"
 	},
-	"out.enabled": {
-		"label": "中途回复（out://）",
-		"description": "允许代理在任务中途通过写 out:// 回复，像响应一样显示但不结束回合。未设置：交互式 TUI 开启，print、RPC、ACP 关闭"
-	},
 	"ovnfs.path": {
 		"label": "ovnfs 二进制",
 		"description": "ovnfs 可执行文件；未设置则在 PATH 上找 `ovnfs`。找到后，ovnfs 检出（文件夹的写时复制视图，任意大小约一秒就绪）服务于每一份独立副本：系统提示词让代理打开检出而不是 git 工作树或副本；且当 `isolation.backend` 为 auto 时，隔离子代理（在允许时）在检出中运行而不是原生克隆，`/wt` 会把会话移入检出而不是链接工作树"
@@ -1131,10 +1119,6 @@
 		"label": "仅正文思考",
 		"description": "思考摘要里省略代码块，用省略号代替"
 	},
-	"provider.appendOnlyContext": {
-		"label": "只追加上下文",
-		"description": "缓存系统提示词 + 工具规格，并保持只追加的消息日志，让提供方前缀缓存（DeepSeek、Xiaomi/SGLang、Anthropic）以最高命中率生效。Auto 对已知前缀缓存提供方启用"
-	},
 	"providers.anthropic.cacheKeepalive": {
 		"label": "Anthropic 缓存保活",
 		"description": "你活跃时保持 Claude 订阅会话的 1 小时提示词缓存热态，每 30 秒续期（Anthropic `cache-keepalive-2026-09-03` beta，账号支持时）。续期期间缓存约在最后一次续期后 5 分钟过期，而不是最后一次请求后 1 小时"
@@ -1181,7 +1165,7 @@
 	},
 	"providers.maxInFlightRequests": {
 		"label": "最大并发请求数",
-		"description": "每个提供方 id（例如 \"openai\" 或 \"anthropic\"）的最大并发 LLM 请求数，使用同一配置根的本地 OMP 进程共享。未列出的提供方不限制"
+		"description": "每个提供方 id（例如 \"openai\" 或 \"anthropic\"）的最大并发 LLM 请求数，使用同一配置根的本地 OMP 进程共享。未列出的提供方使用其认证规则的上限（如有），否则不限制；此处的条目可以降低该上限，但绝不能提高"
 	},
 	"providers.muse-code.storeResponses": {
 		"label": "Muse Code 已存响应",
@@ -1425,7 +1409,7 @@
 	},
 	"speech.cloud": {
 		"label": "云端语音朗读",
-		"description": "通过 modelRoles.speech 及其回退里配置的云端语音模型（openai-speech/xai-tts）朗读，把每个朗读片段发到该端点。关闭则朗读留在本地 Phonon"
+		"description": "通过 modelRoles.speech 及其回退里配置的云端语音模型（openai-speech/xai-tts/xiaomi-tts）朗读，把每个朗读片段发到该端点。关闭则朗读留在本地 Phonon"
 	},
 	"speech.enabled": {
 		"label": "语音朗读",
@@ -1601,7 +1585,7 @@
 	},
 	"task.maxEffort": {
 		"label": "每次派生最大推理强度",
-		"description": "task 工具的逐派生推理强度提示或逐调用模型所允许的最高推理强度。显式的 `:level` 会被夹到该上限及以下的最高支持强度；省略 `:level` 则继承代理的思考等级并按此值封顶；冷复活会重新应用上限。未设置、`:inherit` 与 `:off` 保持原义。逐调用模型必须支持该上限及以下的强度；默认保留模型完整范围"
+		"description": "task 工具的逐派生推理强度提示或逐调用模型所允许的最高推理强度。显式的 `:level` 会被夹到该上限及以下的最高支持强度；省略 `:level` 则继承代理的思考等级并按此值封顶；冷复活会重新应用上限。未设置、`:inherit` 与 `:off` 保持原义。逐调用模型必须支持该上限及以下的强度；即使 `max` 也不含 persistent 模式"
 	},
 	"task.maxRecursionDepth": {
 		"label": "最大任务递归深度",
@@ -2102,5 +2086,77 @@
 	"providers.webSearchProviderChoice": {
 		"label": "由模型选择搜索引擎",
 		"description": "允许模型为每次请求从你的联网搜索链里挑一个引擎。被挑中的引擎不会回退到链上的其余引擎"
+	},
+	"providers.stencilDeltaTunnel": {
+		"label": "Stencil 增量隧道",
+		"description": "每个会话通过一条 WebSocket 发送 omp pass 请求，只上传自上次请求以来变化的内容；服务器拒绝时回退到 HTTP"
+	},
+	"providers.geminiStreamToolArguments": {
+		"label": "Gemini 流式工具参数",
+		"description": "在 Gemini 3+ 生成工具调用参数时流式传输（Vertex AI、Google AI Ultra）。长调用会显示进度而不是静默流式，但以格式错误失败的情况频繁得多"
+	},
+	"context.applyToolChangesImmediately": {
+		"label": "立即应用工具变更",
+		"description": "启用、停用或连接工具与 MCP 服务器后立即让模型感知。每次变更都会重写已缓存的提示词前缀，因此下一次请求要按完整输入价格计费（提示词缓存失效）。关闭时在缓存仍热时暂存变更并告知模型改了什么；变更会在下次刷新、压缩或 /reload 时应用。提示词缓存不过期的模型无论如何都会立即应用变更"
+	},
+	"tools.textToolCalls": {
+		"label": "运行以文本写出的工具调用",
+		"description": "恢复模型以文本写出而不是调用工具的工具调用：DeepSeek、Kimi K2 与 Qwen-on-Ollama 的调用，不支持工具调用的模型的工具调用（见工具调用模式），以及回复里写出的编辑载荷。警告：这种恢复并不可靠。模型从文件、网页或图像里复述的调用，并不总能与它真正想执行的调用区分开，可能会被执行。关闭后这类调用会改为按失败上报；只影响上述模型"
+	},
+	"composer.bar": {
+		"label": "输入区栏",
+		"description": "原生输入区栏（Tern 的）在模型、effort 与发送旁显示什么。文件夹、分支与拉取请求固定在其余项之前，花费固定在它们之后；其余项按此顺序从左到右显示，栏太窄时从最后一项开始隐藏"
+	},
+	"images.evictionStep": {
+		"label": "图像淘汰步长",
+		"description": "当会话持有的图像数量（或图像字节数）超过提供方允许的上限时，按该上限的这个百分比为步长丢弃最旧的图像。步长越大一次丢弃越多，但重写已缓存提示词的次数越少；0 只丢弃超出的部分，导致每新增一张超出上限的图像都破坏提示词缓存"
+	},
+	"display.usage.enabled": {
+		"label": "用量行",
+		"description": "在助手回复下显示用量；用“用量项”选择显示哪些内容"
+	},
+	"display.usage.items": {
+		"label": "用量项",
+		"description": "轮次项在结束一轮的答案下画一行；请求项在每次请求下画一行"
+	},
+	"steeringTarget": {
+		"label": "引导目标",
+		"description": "代理工作时按 Enter 做什么：steer 把消息发给代理；aside 以代理的口吻立即回答，来自每次运行的一条旁支对话，并且只在需要代理执行的请求上引导代理"
+	},
+	"computer.agentCursor": {
+		"label": "电脑操作代理光标",
+		"description": "在代理指向、点击和拖动的位置显示一个独立的动态光标（绝不移动你的指针；不会出现在截图里）。在下次桌面操作会话生效"
+	},
+	"mcp.namespaceThreshold": {
+		"label": "MCP 命名空间阈值",
+		"description": "工具数超过此值的 MCP 服务器会呈现为一个命名空间——一个 eval 全局对象和一个 mcp-<server> bash 命令——并按共享名称前缀（auth_*、cloud_*）分组其工具；0 停用"
+	},
+	"live.provider": {
+		"label": "实时提供方",
+		"description": "运行实时语音通话的服务；live.endpoint 可覆盖它"
+	},
+	"live.inputDevice": {
+		"label": "实时麦克风",
+		"description": "本机上实时语音会话的麦克风，按设备 id 指定；留空使用系统默认"
+	},
+	"live.outputDevice": {
+		"label": "实时扬声器",
+		"description": "本机上实时语音会话的扬声器，按设备 id 指定；留空使用系统默认"
+	},
+	"live.echoCancellation": {
+		"label": "实时回声消除",
+		"description": "从本机麦克风里去掉通话自身的声音，这样不用耳机也能用扬声器"
+	},
+	"live.noiseSuppression": {
+		"label": "实时噪声抑制",
+		"description": "在实时通话中抑制本机麦克风里的持续背景噪声"
+	},
+	"live.autoGain": {
+		"label": "实时自动增益",
+		"description": "在实时通话中自动调整本机麦克风的音量"
+	},
+	"spotlight.model": {
+		"label": "Spotlight 模型",
+		"description": "Spotlight 使用的排序模型。自定义端点请在 spotlight.model 中设置其模型 ID"
 	}
 }

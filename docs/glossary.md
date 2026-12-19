@@ -55,6 +55,7 @@
 | aside | 旁注 | |
 | plan mode | 计划模式 | 模式名不译时保留原词 |
 | vibe mode | 随性模式 | |
+| precise mode | 精确模式 | |
 | goal mode | 目标模式 | |
 | loop mode | 循环模式 | |
 | MCP server | MCP 服务器 | |
@@ -85,3 +86,11 @@
 - 列表分隔用中文顿号 `、`，并列短语之间用 `；`。
 - 引号用中文引号 `“”`，代码/标识符仍用反引号或原样。
 - 命令名（`/compact`）、配置键（`bash.enabled`）、路径、URL、模型 id、枚举值一律原样。
+
+## 不译的参数词
+
+设置项选项标签若本身是参数值/枚举词，原样保留英文，不译；白名单在 `scripts/proper-nouns.json`：
+
+- 思考强度：`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`
+- 文本冗长度：`Low`、`Medium`、`High`
+- TTSR 中断模式：`always`、`prose-only`、`tool-only`、`never`
