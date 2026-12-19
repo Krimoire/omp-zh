@@ -1,16 +1,16 @@
 {
-	"ompVersion": "19.5.0",
-	"generatedAt": "2026-12-11T16:21:21.949Z",
+	"ompVersion": "19.8.2",
+	"generatedAt": "2026-12-19T06:14:21.036Z",
 	"source": "runtime-probe（bun scripts/extract.ts 探针）；uiStrings 沿用 19.4.9 的 strings 抽取结果（宿主没有可导出的注入面）",
 	"stats": {
-		"settings": 697,
-		"settingsWithUi": 526,
-		"settingsWithOptions": 165,
-		"optionsTotal": 841,
+		"settings": 713,
+		"settingsWithUi": 540,
+		"settingsWithOptions": 170,
+		"optionsTotal": 882,
 		"settingsWithWarning": 1,
-		"commands": 94,
-		"commandsWithDynamicDescription": 0,
-		"subcommands": 160
+		"commands": 96,
+		"commandsWithDynamicDescription": 29,
+		"subcommands": 164
 	},
 	"settings": [
 		{
@@ -628,7 +628,7 @@
 			"tab": "tasks",
 			"group": "Subagents",
 			"label": "Maximum Per-Spawn Effort",
-			"description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; the default preserves the model's full range.",
+			"description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; even `max` excludes persistent mode.",
 			"warning": null,
 			"options": [
 				{
@@ -947,7 +947,7 @@
 			"tab": "tools",
 			"group": "Extensions",
 			"label": "Extension Mode Control",
-			"description": "Let extensions enter and exit plan, vibe, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available",
+			"description": "Let extensions enter and exit plan, vibe, precise, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available",
 			"warning": null,
 			"options": null
 		},
@@ -1012,7 +1012,13 @@
 			"label": "Unpaused Providers",
 			"description": "Turn providers we paused back on: login, token refresh and stored credentials work again. Each pause names the account risk you accept. Project settings cannot set this",
 			"warning": null,
-			"options": []
+			"options": [
+				{
+					"value": "yolo-auto",
+					"label": "Yolo-Auto",
+					"description": "Yolo-Auto shut down on 2026-12-18."
+				}
+			]
 		},
 		{
 			"id": "usage.refreshInterval",
@@ -1110,6 +1116,15 @@
 			"options": null
 		},
 		{
+			"id": "modelPreset",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "modelTags",
 			"tab": null,
 			"group": null,
@@ -1137,240 +1152,7 @@
 			"options": null
 		},
 		{
-			"id": "workspace.additionalDirectories",
-			"tab": "context",
-			"group": "General",
-			"label": "Additional Workspace Dirs",
-			"description": "Extra workspace directories added to every session as additional roots (multi-root workspace). Managed live via /add-dir and /remove-dir. Paths resolve relative to cwd; absolute paths recommended. The agent is told these roots exist and can read/grep/glob them.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "contextFiles.extra",
-			"tab": "context",
-			"group": "General",
-			"label": "Extra Context Files",
-			"description": "Extra instruction filenames loaded beside AGENTS.md. Use a JSON list of names, not paths, e.g. [\"AGENTS.local.md\"]; [] disables extras. Start a new session to load them.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "contextPromotion.enabled",
-			"tab": "context",
-			"group": "General",
-			"label": "Auto-Promote Context",
-			"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by Retry Model Fallback",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "extendedContext",
-			"tab": "context",
-			"group": "General",
-			"label": "Extended Context",
-			"description": "Use larger context windows where supported; may incur premium pricing. Off keeps default or standard-pricing windows",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.enabled",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Auto-Compact",
-			"description": "Automatically compact context when it gets too large",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.experimentalContextManagement",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Notes-backed context windows (experimental)",
-			"description": "Keep persistent notes and searchable raw history across context windows.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.midTurnEnabled",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Mid-Turn Compaction",
-			"description": "Check thresholds at safe mid-turn tool-loop boundaries before the next provider request; subagents always check, since their whole assignment is one turn",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.methodOrder",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Compaction Method Order",
-			"description": "Preferred fallback order for automatic context maintenance; unavailable or failed methods advance to the next choice",
-			"warning": null,
-			"options": [
-				{
-					"value": "remote",
-					"label": "Server compaction",
-					"description": "Use provider-native server compaction (OpenAI Responses compact, Anthropic compaction beta, including on Bedrock) when the active route supports it"
-				},
-				{
-					"value": "snapcompact",
-					"label": "Snapcompact",
-					"description": "Archive history onto dense bitmap images the active vision model reads back; no LLM call"
-				},
-				{
-					"value": "handoff",
-					"label": "Handoff",
-					"description": "Generate a handoff document and continue from it as the compaction summary"
-				},
-				{
-					"value": "spotlight",
-					"label": "Spotlight",
-					"description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
-				},
-				{
-					"value": "shake",
-					"label": "Shake",
-					"description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
-				},
-				{
-					"value": "smolscan",
-					"label": "Smolscan",
-					"description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
-				},
-				{
-					"value": "soft",
-					"label": "Soft compaction",
-					"description": "Summarize in place with a compaction model without using server compaction"
-				}
-			]
-		},
-		{
-			"id": "compaction.thresholdPercent",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Compaction Threshold",
-			"description": "Percent threshold for context maintenance; set to Default to use legacy reserve-based behavior",
-			"warning": null,
-			"options": [
-				{
-					"value": "default",
-					"label": "Default",
-					"description": "Window less its reserve, at most 690K tokens"
-				},
-				{
-					"value": "10",
-					"label": "10%",
-					"description": "Extremely early maintenance"
-				},
-				{
-					"value": "20",
-					"label": "20%",
-					"description": "Very early maintenance"
-				},
-				{
-					"value": "30",
-					"label": "30%",
-					"description": "Early maintenance"
-				},
-				{
-					"value": "40",
-					"label": "40%",
-					"description": "Moderately early maintenance"
-				},
-				{
-					"value": "50",
-					"label": "50%",
-					"description": "Halfway point"
-				},
-				{
-					"value": "60",
-					"label": "60%",
-					"description": "Moderate context usage"
-				},
-				{
-					"value": "70",
-					"label": "70%",
-					"description": "Balanced"
-				},
-				{
-					"value": "75",
-					"label": "75%",
-					"description": "Slightly aggressive"
-				},
-				{
-					"value": "80",
-					"label": "80%",
-					"description": "Typical threshold"
-				},
-				{
-					"value": "85",
-					"label": "85%",
-					"description": "Aggressive context usage"
-				},
-				{
-					"value": "90",
-					"label": "90%",
-					"description": "Very aggressive"
-				},
-				{
-					"value": "95",
-					"label": "95%",
-					"description": "Near context limit"
-				}
-			]
-		},
-		{
-			"id": "compaction.thresholdTokens",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Compaction Token Limit",
-			"description": "Fixed token limit for context maintenance; overrides percentage if set",
-			"warning": null,
-			"options": [
-				{
-					"value": "default",
-					"label": "Default",
-					"description": "Use percentage-based threshold"
-				},
-				{
-					"value": "25000",
-					"label": "25K tokens",
-					"description": "1/8 of a 200K window"
-				},
-				{
-					"value": "50000",
-					"label": "50K tokens",
-					"description": "1/4 of a 200K window"
-				},
-				{
-					"value": "100000",
-					"label": "100K tokens",
-					"description": "1/2 of a 200K window"
-				},
-				{
-					"value": "150000",
-					"label": "150K tokens",
-					"description": "3/4 of a 200K window"
-				},
-				{
-					"value": "200000",
-					"label": "200K tokens",
-					"description": "Full standard context window"
-				},
-				{
-					"value": "300000",
-					"label": "300K tokens",
-					"description": "Large context window"
-				},
-				{
-					"value": "500000",
-					"label": "500K tokens",
-					"description": "Very large context window"
-				}
-			]
-		},
-		{
-			"id": "compaction.modelThresholds",
+			"id": "models.noJudge",
 			"tab": null,
 			"group": null,
 			"label": null,
@@ -1379,7 +1161,7 @@
 			"options": null
 		},
 		{
-			"id": "compaction.modelThresholdsEnabled",
+			"id": "models.noSpotlight",
 			"tab": null,
 			"group": null,
 			"label": null,
@@ -1388,538 +1170,7 @@
 			"options": null
 		},
 		{
-			"id": "compaction.handoffSaveToDisk",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Save Handoff Docs",
-			"description": "Save generated handoff documents to markdown files for the auto-handoff flow",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.handoffTimeoutSeconds",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Handoff Timeout",
-			"description": "Seconds a handoff document may take to generate before it fails and automatic compaction tries the next method; 0 disables the limit",
-			"warning": null,
-			"options": [
-				{
-					"value": "0",
-					"label": "Off",
-					"description": "No time limit"
-				},
-				{
-					"value": "300",
-					"label": "5 minutes",
-					"description": null
-				},
-				{
-					"value": "600",
-					"label": "10 minutes",
-					"description": null
-				},
-				{
-					"value": "1800",
-					"label": "30 minutes",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "compaction.remoteStreamingV2Enabled",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Remote Compaction V2",
-			"description": "Use Responses streaming compaction for compatible remote compaction models",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.asyncEnabled",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Async Compaction",
-			"description": "Speculatively summarize in the background as context nears the compaction threshold, then splice the ready result in when the threshold is crossed",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.reserveTokens",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.summaryMaxTokens",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.keepRecentTokens",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.autoContinue",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.remoteEndpoint",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.v2RetainedMessageBudget",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.idleEnabled",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Idle Compaction",
-			"description": "Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.idleMethodOrder",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Idle Compaction Method Order",
-			"description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
-			"warning": null,
-			"options": [
-				{
-					"value": "remote",
-					"label": "Server compaction",
-					"description": "Use provider-native server compaction (OpenAI Responses compact, Anthropic compaction beta, including on Bedrock) when the active route supports it"
-				},
-				{
-					"value": "snapcompact",
-					"label": "Snapcompact",
-					"description": "Archive history onto dense bitmap images the active vision model reads back; no LLM call"
-				},
-				{
-					"value": "handoff",
-					"label": "Handoff",
-					"description": "Generate a handoff document and continue from it as the compaction summary"
-				},
-				{
-					"value": "spotlight",
-					"label": "Spotlight",
-					"description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
-				},
-				{
-					"value": "shake",
-					"label": "Shake",
-					"description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
-				},
-				{
-					"value": "smolscan",
-					"label": "Smolscan",
-					"description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
-				},
-				{
-					"value": "soft",
-					"label": "Soft compaction",
-					"description": "Summarize in place with a compaction model without using server compaction"
-				}
-			]
-		},
-		{
-			"id": "compaction.idleThresholdTokens",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Idle Compaction Threshold",
-			"description": "Token count above which idle compaction triggers",
-			"warning": null,
-			"options": [
-				{
-					"value": "100000",
-					"label": "100K tokens",
-					"description": null
-				},
-				{
-					"value": "200000",
-					"label": "200K tokens",
-					"description": null
-				},
-				{
-					"value": "300000",
-					"label": "300K tokens",
-					"description": null
-				},
-				{
-					"value": "400000",
-					"label": "400K tokens",
-					"description": null
-				},
-				{
-					"value": "500000",
-					"label": "500K tokens",
-					"description": null
-				},
-				{
-					"value": "600000",
-					"label": "600K tokens",
-					"description": null
-				},
-				{
-					"value": "700000",
-					"label": "700K tokens",
-					"description": null
-				},
-				{
-					"value": "800000",
-					"label": "800K tokens",
-					"description": null
-				},
-				{
-					"value": "900000",
-					"label": "900K tokens",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "compaction.idleTimeoutSeconds",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Idle Compaction Delay",
-			"description": "Seconds to wait while idle before compacting; with a 1-hour prompt cache, compaction instead runs just before the cache expires",
-			"warning": null,
-			"options": [
-				{
-					"value": "60",
-					"label": "1 minute",
-					"description": null
-				},
-				{
-					"value": "120",
-					"label": "2 minutes",
-					"description": null
-				},
-				{
-					"value": "300",
-					"label": "5 minutes",
-					"description": null
-				},
-				{
-					"value": "600",
-					"label": "10 minutes",
-					"description": null
-				},
-				{
-					"value": "1800",
-					"label": "30 minutes",
-					"description": null
-				},
-				{
-					"value": "3600",
-					"label": "1 hour",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "compaction.supersedeReads",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Supersede Stale Reads",
-			"description": "Prune older read results when the same file is read again (cache-aware, runs every turn)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.dropUseless",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Elide Uneventful Results",
-			"description": "Prune tool results flagged contextually useless (no matches, timed-out waits) once consumed (cache-aware)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "compaction.spotlightTargetTokens",
-			"tab": "context",
-			"group": "Compaction",
-			"label": "Spotlight Target Tokens",
-			"description": "Target token budget for Spotlight contextual compaction and progressive trimming",
-			"warning": null,
-			"options": [
-				{
-					"value": "32000",
-					"label": "32K tokens",
-					"description": null
-				},
-				{
-					"value": "48000",
-					"label": "48K tokens",
-					"description": null
-				},
-				{
-					"value": "64000",
-					"label": "64K tokens",
-					"description": null
-				},
-				{
-					"value": "96000",
-					"label": "96K tokens",
-					"description": null
-				},
-				{
-					"value": "128000",
-					"label": "128K tokens",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "snapcompact.systemPrompt",
-			"tab": "context",
-			"group": "Experimental",
-			"label": "Snapcompact System Prompt",
-			"description": "Experimental: render selected system prompt text as dense PNG image(s) and attach to the first user message (vision models only). Saves tokens; loses prompt caching for imaged text.",
-			"warning": null,
-			"options": [
-				{
-					"value": "none",
-					"label": "None",
-					"description": "Keep the system prompt as text."
-				},
-				{
-					"value": "agents-md",
-					"label": "AGENTS.md",
-					"description": "Only move loaded context-file instructions to images, when that saves tokens."
-				},
-				{
-					"value": "all",
-					"label": "All",
-					"description": "Move the full system prompt to images, when that saves tokens."
-				}
-			]
-		},
-		{
-			"id": "snapcompact.toolResults",
-			"tab": "context",
-			"group": "Experimental",
-			"label": "Snapcompact Tool Results",
-			"description": "Experimental: render large tool results, the newest one included, as dense PNG image(s) instead of text (vision models only). Saves tokens on accumulated search and command output; read results stay text unless the model is known to edit exactly from images.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "tools.format",
-			"tab": "context",
-			"group": "Experimental",
-			"label": "Tool Calling Mode",
-			"description": "Controls how tools are exposed to the model. Auto uses provider-native tool calls unless the selected model is marked as not supporting them, then falls back to the GLM owned dialect. Native forces provider-native tools; the other values force the named owned dialect.",
-			"warning": null,
-			"options": [
-				{
-					"value": "auto",
-					"label": "Auto",
-					"description": "Use native tool calls unless the model is known not to support them."
-				},
-				{
-					"value": "native",
-					"label": "Native",
-					"description": "Use provider-native tool calls."
-				},
-				{
-					"value": "glm",
-					"label": "GLM",
-					"description": "Use GLM-style in-band tool calls."
-				},
-				{
-					"value": "hermes",
-					"label": "Hermes",
-					"description": "Use Hermes-style in-band tool calls."
-				},
-				{
-					"value": "kimi",
-					"label": "Kimi",
-					"description": "Use Kimi-style in-band tool calls."
-				},
-				{
-					"value": "xml",
-					"label": "XML",
-					"description": "Use generic XML in-band tool calls."
-				},
-				{
-					"value": "anthropic",
-					"label": "Anthropic",
-					"description": "Use Anthropic-style in-band tool calls."
-				},
-				{
-					"value": "deepseek",
-					"label": "DeepSeek",
-					"description": "Use DeepSeek-style in-band tool calls."
-				},
-				{
-					"value": "harmony",
-					"label": "Harmony",
-					"description": "Use Harmony-style in-band tool calls."
-				},
-				{
-					"value": "qwen3",
-					"label": "Qwen3",
-					"description": "Use the Qwen3 owned dialect."
-				},
-				{
-					"value": "gemini",
-					"label": "Gemini",
-					"description": "Use the Gemini owned dialect."
-				},
-				{
-					"value": "gemma",
-					"label": "Gemma",
-					"description": "Use the Gemma owned dialect."
-				},
-				{
-					"value": "minimax",
-					"label": "MiniMax",
-					"description": "Use the MiniMax owned dialect."
-				}
-			]
-		},
-		{
-			"id": "snapcompact.shape",
-			"tab": "context",
-			"group": "Experimental",
-			"label": "Snapcompact Frame Layout",
-			"description": "Grid layout for compaction archives and inline images. Auto picks a layout tuned for the current model. Imaging requires one installed font that covers the text.",
-			"warning": null,
-			"options": [
-				{
-					"value": "auto",
-					"label": "Auto",
-					"description": "Picks a shape tuned for the current model, falling back to its provider family."
-				},
-				{
-					"value": "8x8r-bw",
-					"label": "8x8 repeated, black",
-					"description": "Square cells in black ink; each line repeats on a pale highlight band."
-				},
-				{
-					"value": "8x8r-sent",
-					"label": "8x8 repeated, sentence hues",
-					"description": "Repeated grid with ink cycling six hues at sentence boundaries."
-				},
-				{
-					"value": "8x8u-bw",
-					"label": "8x8, black",
-					"description": "Square cells, single-printed lines, black ink."
-				},
-				{
-					"value": "8x8u-sent",
-					"label": "8x8, sentence hues",
-					"description": "Square cells with sentence-hue ink."
-				},
-				{
-					"value": "6x6u-bw",
-					"label": "6x6 dense, black",
-					"description": "Dense 6x6 cells fit more characters per frame, in black ink."
-				},
-				{
-					"value": "6x6u-sent",
-					"label": "6x6 dense, sentence hues",
-					"description": "Densest cell with sentence-hue ink."
-				},
-				{
-					"value": "5x8-bw",
-					"label": "5x8 legacy, black",
-					"description": "Original 5x8 grid on the 2576px frame, black ink."
-				},
-				{
-					"value": "5x8-sent",
-					"label": "5x8 legacy, sentence hues",
-					"description": "The original snapcompact shape (pre-shape-table sessions rendered this)."
-				},
-				{
-					"value": "6x12-dim",
-					"label": "6x12, dimmed stopwords",
-					"description": "6x12 cells, black ink, function words dimmed gray."
-				},
-				{
-					"value": "8x13-bw",
-					"label": "8x13, black",
-					"description": "8x13 cells, black ink."
-				},
-				{
-					"value": "8on16-bw",
-					"label": "8x16, black",
-					"description": "8x16 cells with extra line spacing, black ink."
-				},
-				{
-					"value": "8on22-bw",
-					"label": "8x22 with extra leading, black",
-					"description": "8x22 cells with extra line spacing so rows don't crowd. Default for OpenAI/Google."
-				},
-				{
-					"value": "11on16-bw",
-					"label": "11x16 with extra tracking, black",
-					"description": "11x16 cells with extra spacing between characters. Default for Anthropic."
-				},
-				{
-					"value": "cjk16-bw",
-					"label": "CJK 16x22, black",
-					"description": "16px-wide cells with extra row spacing. Each wide character uses one cell."
-				},
-				{
-					"value": "doc-8on16-bw",
-					"label": "Doc 8on16, black",
-					"description": "Two word-wrapped columns of 8x16 cells, black ink."
-				},
-				{
-					"value": "doc-8on16-sent",
-					"label": "Doc 8on16, sentence hues",
-					"description": "Two-column doc layout with sentence-hue ink."
-				},
-				{
-					"value": "doc-8on16-sent-dim",
-					"label": "Doc 8on16, sentence hues + dimmed stopwords",
-					"description": "Two-column doc layout, sentence-hue ink, function words dimmed gray."
-				}
-			]
-		},
-		{
-			"id": "branchSummary.enabled",
-			"tab": "context",
-			"group": "General",
-			"label": "Branch Summaries",
-			"description": "Prompt to summarize when leaving a branch",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "branchSummary.reserveTokens",
+			"id": "models.offline",
 			"tab": null,
 			"group": null,
 			"label": null,
@@ -2057,7 +1308,7 @@
 			"tab": "providers",
 			"group": "Services",
 			"label": "Max In-Flight Requests",
-			"description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers are unlimited.",
+			"description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers use their auth rule's cap, if any, and are otherwise unlimited; an entry may lower that cap but never raise it.",
 			"warning": null,
 			"options": null
 		},
@@ -2075,7 +1326,7 @@
 			"tab": "model",
 			"group": "Thinking",
 			"label": "Thinking Level",
-			"description": "Reasoning depth for thinking-capable models",
+			"description": "Reasoning depth or mode for thinking-capable models",
 			"warning": null,
 			"options": [
 				{
@@ -2112,6 +1363,11 @@
 					"value": "max",
 					"label": "max",
 					"description": "Maximum reasoning the model supports"
+				},
+				{
+					"value": "persistent",
+					"label": "persistent",
+					"description": "Sustained reasoning for long-running tasks"
 				}
 			]
 		},
@@ -3360,6 +2616,15 @@
 			"options": null
 		},
 		{
+			"id": "providers.stencilDeltaTunnel",
+			"tab": "providers",
+			"group": "Protocol",
+			"label": "Stencil Delta Tunnel",
+			"description": "Send omp pass requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it",
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "providers.openaiLiveSteering",
 			"tab": "providers",
 			"group": "Protocol",
@@ -3369,11 +2634,29 @@
 			"options": null
 		},
 		{
+			"id": "providers.geminiStreamToolArguments",
+			"tab": "providers",
+			"group": "Protocol",
+			"label": "Gemini Streamed Tool Arguments",
+			"description": "Stream Gemini 3+ tool-call arguments as they are generated (Vertex AI, Google AI Ultra). Long calls show progress instead of a silent stream, but fail as malformed far more often",
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "providers.muse-code.storeResponses",
 			"tab": "providers",
 			"group": "Protocol",
 			"label": "Muse Code Stored Responses",
 			"description": "Store Muse Code results on Meta's servers so a turn whose connection drops is recovered instead of re-run. Stored runs keep prompts and outputs on Meta's side.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "providers.antigravity-cli.conversationSweep",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
 			"warning": null,
 			"options": null
 		},
@@ -3883,31 +3166,6 @@
 			"options": null
 		},
 		{
-			"id": "provider.appendOnlyContext",
-			"tab": "providers",
-			"group": "Protocol",
-			"label": "Append-Only Context",
-			"description": "Cache system prompt + tool specs and keep an append-only message log so provider prefix caches (DeepSeek, Xiaomi/SGLang, Anthropic) hit at maximum rate. Auto enables for known prefix-cache providers.",
-			"warning": null,
-			"options": [
-				{
-					"value": "auto",
-					"label": "Auto",
-					"description": "Enable for known prefix-cache providers (recommended)"
-				},
-				{
-					"value": "on",
-					"label": "On",
-					"description": "Always enable append-only context"
-				},
-				{
-					"value": "off",
-					"label": "Off",
-					"description": "Disable append-only context"
-				}
-			]
-		},
-		{
 			"id": "thinkingBudgets.minimal",
 			"tab": null,
 			"group": null,
@@ -3972,6 +3230,815 @@
 		},
 		{
 			"id": "session.maxCost",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "workspace.additionalDirectories",
+			"tab": "context",
+			"group": "General",
+			"label": "Additional Workspace Dirs",
+			"description": "Extra workspace directories added to every session as additional roots (multi-root workspace). Managed live via /add-dir and /remove-dir. Paths resolve relative to cwd; absolute paths recommended. The agent is told these roots exist and can read/grep/glob them.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "contextFiles.extra",
+			"tab": "context",
+			"group": "General",
+			"label": "Extra Context Files",
+			"description": "Extra instruction filenames loaded beside AGENTS.md. Use a JSON list of names, not paths, e.g. [\"AGENTS.local.md\"]; [] disables extras. Start a new session to load them.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "context.applyToolChangesImmediately",
+			"tab": "context",
+			"group": "General",
+			"label": "Apply Tool Changes Immediately",
+			"description": "Enabling, disabling or connecting tools and MCP servers reaches the model at once. Each change rewrites the cached prompt prefix, so the next request pays full input price (a prompt cache break). Off holds changes while the cache is warm and tells the model what changed; they apply at the next refresh, compaction, or /reload. Models whose prompt cache does not expire apply changes immediately either way.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "contextPromotion.enabled",
+			"tab": "context",
+			"group": "General",
+			"label": "Auto-Promote Context",
+			"description": "Promote to the model's contextPromotionTarget on context overflow instead of compacting. Retry fallback switches are controlled by Retry Model Fallback",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "extendedContext",
+			"tab": "context",
+			"group": "General",
+			"label": "Extended Context",
+			"description": "Use larger context windows where supported; may incur premium pricing. Off keeps default or standard-pricing windows",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.enabled",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Auto-Compact",
+			"description": "Automatically compact context when it gets too large",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.experimentalContextManagement",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Notes-backed context windows (experimental)",
+			"description": "Keep persistent notes and searchable raw history across context windows.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.midTurnEnabled",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Mid-Turn Compaction",
+			"description": "Check thresholds at safe mid-turn tool-loop boundaries before the next provider request; subagents always check, since their whole assignment is one turn",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.methodOrder",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Compaction Method Order",
+			"description": "Preferred fallback order for automatic context maintenance; unavailable or failed methods advance to the next choice",
+			"warning": null,
+			"options": [
+				{
+					"value": "remote",
+					"label": "Server compaction",
+					"description": "Use provider-native server compaction (OpenAI Responses compact, Anthropic compaction beta, including on Bedrock) when the active route supports it"
+				},
+				{
+					"value": "snapcompact",
+					"label": "Snapcompact",
+					"description": "Archive history onto dense bitmap images the active vision model reads back; no LLM call"
+				},
+				{
+					"value": "handoff",
+					"label": "Handoff",
+					"description": "Generate a handoff document and continue from it as the compaction summary"
+				},
+				{
+					"value": "spotlight",
+					"label": "Spotlight",
+					"description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
+				},
+				{
+					"value": "shake",
+					"label": "Shake",
+					"description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
+				},
+				{
+					"value": "smolscan",
+					"label": "Smolscan",
+					"description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
+				},
+				{
+					"value": "soft",
+					"label": "Soft compaction",
+					"description": "Summarize in place with a compaction model without using server compaction"
+				}
+			]
+		},
+		{
+			"id": "compaction.thresholdPercent",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Compaction Threshold",
+			"description": "Percent threshold for context maintenance; set to Default to use legacy reserve-based behavior",
+			"warning": null,
+			"options": [
+				{
+					"value": "default",
+					"label": "Default",
+					"description": "Window less its reserve, at most 690K tokens"
+				},
+				{
+					"value": "10",
+					"label": "10%",
+					"description": "Extremely early maintenance"
+				},
+				{
+					"value": "20",
+					"label": "20%",
+					"description": "Very early maintenance"
+				},
+				{
+					"value": "30",
+					"label": "30%",
+					"description": "Early maintenance"
+				},
+				{
+					"value": "40",
+					"label": "40%",
+					"description": "Moderately early maintenance"
+				},
+				{
+					"value": "50",
+					"label": "50%",
+					"description": "Halfway point"
+				},
+				{
+					"value": "60",
+					"label": "60%",
+					"description": "Moderate context usage"
+				},
+				{
+					"value": "70",
+					"label": "70%",
+					"description": "Balanced"
+				},
+				{
+					"value": "75",
+					"label": "75%",
+					"description": "Slightly aggressive"
+				},
+				{
+					"value": "80",
+					"label": "80%",
+					"description": "Typical threshold"
+				},
+				{
+					"value": "85",
+					"label": "85%",
+					"description": "Aggressive context usage"
+				},
+				{
+					"value": "90",
+					"label": "90%",
+					"description": "Very aggressive"
+				},
+				{
+					"value": "95",
+					"label": "95%",
+					"description": "Near context limit"
+				}
+			]
+		},
+		{
+			"id": "compaction.thresholdTokens",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Compaction Token Limit",
+			"description": "Fixed token limit for context maintenance; overrides percentage if set",
+			"warning": null,
+			"options": [
+				{
+					"value": "default",
+					"label": "Default",
+					"description": "Use percentage-based threshold"
+				},
+				{
+					"value": "25000",
+					"label": "25K tokens",
+					"description": "1/8 of a 200K window"
+				},
+				{
+					"value": "50000",
+					"label": "50K tokens",
+					"description": "1/4 of a 200K window"
+				},
+				{
+					"value": "100000",
+					"label": "100K tokens",
+					"description": "1/2 of a 200K window"
+				},
+				{
+					"value": "150000",
+					"label": "150K tokens",
+					"description": "3/4 of a 200K window"
+				},
+				{
+					"value": "200000",
+					"label": "200K tokens",
+					"description": "Full standard context window"
+				},
+				{
+					"value": "300000",
+					"label": "300K tokens",
+					"description": "Large context window"
+				},
+				{
+					"value": "500000",
+					"label": "500K tokens",
+					"description": "Very large context window"
+				}
+			]
+		},
+		{
+			"id": "compaction.modelThresholds",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.modelThresholdsEnabled",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.handoffSaveToDisk",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Save Handoff Docs",
+			"description": "Save generated handoff documents to markdown files for the auto-handoff flow",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.handoffTimeoutSeconds",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Handoff Timeout",
+			"description": "Seconds a handoff document may take to generate before it fails and automatic compaction tries the next method; 0 disables the limit",
+			"warning": null,
+			"options": [
+				{
+					"value": "0",
+					"label": "Off",
+					"description": "No time limit"
+				},
+				{
+					"value": "300",
+					"label": "5 minutes",
+					"description": null
+				},
+				{
+					"value": "600",
+					"label": "10 minutes",
+					"description": null
+				},
+				{
+					"value": "1800",
+					"label": "30 minutes",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "compaction.remoteStreamingV2Enabled",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Remote Compaction V2",
+			"description": "Use Responses streaming compaction for compatible remote compaction models",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.asyncEnabled",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Async Compaction",
+			"description": "Speculatively summarize in the background as context nears the compaction threshold, then splice the ready result in when the threshold is crossed",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.reserveTokens",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.summaryMaxTokens",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.keepRecentTokens",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.autoContinue",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.remoteEndpoint",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.v2RetainedMessageBudget",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.idleEnabled",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Idle Compaction",
+			"description": "Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.idleMethodOrder",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Idle Compaction Method Order",
+			"description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
+			"warning": null,
+			"options": [
+				{
+					"value": "remote",
+					"label": "Server compaction",
+					"description": "Use provider-native server compaction (OpenAI Responses compact, Anthropic compaction beta, including on Bedrock) when the active route supports it"
+				},
+				{
+					"value": "snapcompact",
+					"label": "Snapcompact",
+					"description": "Archive history onto dense bitmap images the active vision model reads back; no LLM call"
+				},
+				{
+					"value": "handoff",
+					"label": "Handoff",
+					"description": "Generate a handoff document and continue from it as the compaction summary"
+				},
+				{
+					"value": "spotlight",
+					"label": "Spotlight",
+					"description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
+				},
+				{
+					"value": "shake",
+					"label": "Shake",
+					"description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
+				},
+				{
+					"value": "smolscan",
+					"label": "Smolscan",
+					"description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
+				},
+				{
+					"value": "soft",
+					"label": "Soft compaction",
+					"description": "Summarize in place with a compaction model without using server compaction"
+				}
+			]
+		},
+		{
+			"id": "compaction.idleThresholdTokens",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Idle Compaction Threshold",
+			"description": "Token count above which idle compaction triggers",
+			"warning": null,
+			"options": [
+				{
+					"value": "100000",
+					"label": "100K tokens",
+					"description": null
+				},
+				{
+					"value": "200000",
+					"label": "200K tokens",
+					"description": null
+				},
+				{
+					"value": "300000",
+					"label": "300K tokens",
+					"description": null
+				},
+				{
+					"value": "400000",
+					"label": "400K tokens",
+					"description": null
+				},
+				{
+					"value": "500000",
+					"label": "500K tokens",
+					"description": null
+				},
+				{
+					"value": "600000",
+					"label": "600K tokens",
+					"description": null
+				},
+				{
+					"value": "700000",
+					"label": "700K tokens",
+					"description": null
+				},
+				{
+					"value": "800000",
+					"label": "800K tokens",
+					"description": null
+				},
+				{
+					"value": "900000",
+					"label": "900K tokens",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "compaction.idleTimeoutSeconds",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Idle Compaction Delay",
+			"description": "Seconds to wait while idle before compacting; with a 1-hour prompt cache, compaction instead runs just before the cache expires",
+			"warning": null,
+			"options": [
+				{
+					"value": "60",
+					"label": "1 minute",
+					"description": null
+				},
+				{
+					"value": "120",
+					"label": "2 minutes",
+					"description": null
+				},
+				{
+					"value": "300",
+					"label": "5 minutes",
+					"description": null
+				},
+				{
+					"value": "600",
+					"label": "10 minutes",
+					"description": null
+				},
+				{
+					"value": "1800",
+					"label": "30 minutes",
+					"description": null
+				},
+				{
+					"value": "3600",
+					"label": "1 hour",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "compaction.supersedeReads",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Supersede Stale Reads",
+			"description": "Prune older read results when the same file is read again (cache-aware, runs every turn)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.dropUseless",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Elide Uneventful Results",
+			"description": "Prune tool results flagged contextually useless (no matches, timed-out waits) once consumed (cache-aware)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "compaction.spotlightTargetTokens",
+			"tab": "context",
+			"group": "Compaction",
+			"label": "Spotlight Target Tokens",
+			"description": "Target token budget for Spotlight contextual compaction and progressive trimming",
+			"warning": null,
+			"options": [
+				{
+					"value": "32000",
+					"label": "32K tokens",
+					"description": null
+				},
+				{
+					"value": "48000",
+					"label": "48K tokens",
+					"description": null
+				},
+				{
+					"value": "64000",
+					"label": "64K tokens",
+					"description": null
+				},
+				{
+					"value": "96000",
+					"label": "96K tokens",
+					"description": null
+				},
+				{
+					"value": "128000",
+					"label": "128K tokens",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "snapcompact.systemPrompt",
+			"tab": "context",
+			"group": "Experimental",
+			"label": "Snapcompact System Prompt",
+			"description": "Experimental: render selected system prompt text as dense PNG image(s) and attach to the first user message (vision models only). Saves tokens; loses prompt caching for imaged text.",
+			"warning": null,
+			"options": [
+				{
+					"value": "none",
+					"label": "None",
+					"description": "Keep the system prompt as text."
+				},
+				{
+					"value": "agents-md",
+					"label": "AGENTS.md",
+					"description": "Only move loaded context-file instructions to images, when that saves tokens."
+				},
+				{
+					"value": "all",
+					"label": "All",
+					"description": "Move the full system prompt to images, when that saves tokens."
+				}
+			]
+		},
+		{
+			"id": "snapcompact.toolResults",
+			"tab": "context",
+			"group": "Experimental",
+			"label": "Snapcompact Tool Results",
+			"description": "Experimental: render large tool results, the newest one included, as dense PNG image(s) instead of text (vision models only). Saves tokens on accumulated search and command output; read results stay text unless the model is known to edit exactly from images.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "tools.textToolCalls",
+			"tab": "context",
+			"group": "Experimental",
+			"label": "Run Tool Calls Written As Text",
+			"description": "Recover tool calls a model writes as text instead of calling the tool: DeepSeek, Kimi K2 and Qwen-on-Ollama calls, tool calling for models without tool support (see Tool Calling Mode), and edit payloads written in a reply. Warning: this recovery is not sound. A call the model repeats from a file, a web page or an image cannot always be told from one it meant, and may run. Turn it off to have such calls reported as failed instead; only the models above are affected",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "tools.format",
+			"tab": "context",
+			"group": "Experimental",
+			"label": "Tool Calling Mode",
+			"description": "Controls how tools are exposed to the model. Auto uses provider-native tool calls unless the selected model is marked as not supporting them, then falls back to the GLM owned dialect. Native forces provider-native tools; the other values force the named owned dialect.",
+			"warning": null,
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto",
+					"description": "Use native tool calls unless the model is known not to support them."
+				},
+				{
+					"value": "native",
+					"label": "Native",
+					"description": "Use provider-native tool calls."
+				},
+				{
+					"value": "glm",
+					"label": "GLM",
+					"description": "Use GLM-style in-band tool calls."
+				},
+				{
+					"value": "hermes",
+					"label": "Hermes",
+					"description": "Use Hermes-style in-band tool calls."
+				},
+				{
+					"value": "kimi",
+					"label": "Kimi",
+					"description": "Use Kimi-style in-band tool calls."
+				},
+				{
+					"value": "xml",
+					"label": "XML",
+					"description": "Use generic XML in-band tool calls."
+				},
+				{
+					"value": "anthropic",
+					"label": "Anthropic",
+					"description": "Use Anthropic-style in-band tool calls."
+				},
+				{
+					"value": "deepseek",
+					"label": "DeepSeek",
+					"description": "Use DeepSeek-style in-band tool calls."
+				},
+				{
+					"value": "harmony",
+					"label": "Harmony",
+					"description": "Use Harmony-style in-band tool calls."
+				},
+				{
+					"value": "qwen3",
+					"label": "Qwen3",
+					"description": "Use the Qwen3 owned dialect."
+				},
+				{
+					"value": "gemini",
+					"label": "Gemini",
+					"description": "Use the Gemini owned dialect."
+				},
+				{
+					"value": "gemma",
+					"label": "Gemma",
+					"description": "Use the Gemma owned dialect."
+				},
+				{
+					"value": "minimax",
+					"label": "MiniMax",
+					"description": "Use the MiniMax owned dialect."
+				}
+			]
+		},
+		{
+			"id": "snapcompact.shape",
+			"tab": "context",
+			"group": "Experimental",
+			"label": "Snapcompact Frame Layout",
+			"description": "Grid layout for compaction archives and inline images. Auto picks a layout tuned for the current model. Imaging requires one installed font that covers the text.",
+			"warning": null,
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto",
+					"description": "Picks a shape tuned for the current model, falling back to its provider family."
+				},
+				{
+					"value": "8x8r-bw",
+					"label": "8x8 repeated, black",
+					"description": "Square cells in black ink; each line repeats on a pale highlight band."
+				},
+				{
+					"value": "8x8r-sent",
+					"label": "8x8 repeated, sentence hues",
+					"description": "Repeated grid with ink cycling six hues at sentence boundaries."
+				},
+				{
+					"value": "8x8u-bw",
+					"label": "8x8, black",
+					"description": "Square cells, single-printed lines, black ink."
+				},
+				{
+					"value": "8x8u-sent",
+					"label": "8x8, sentence hues",
+					"description": "Square cells with sentence-hue ink."
+				},
+				{
+					"value": "6x6u-bw",
+					"label": "6x6 dense, black",
+					"description": "Dense 6x6 cells fit more characters per frame, in black ink."
+				},
+				{
+					"value": "6x6u-sent",
+					"label": "6x6 dense, sentence hues",
+					"description": "Densest cell with sentence-hue ink."
+				},
+				{
+					"value": "5x8-bw",
+					"label": "5x8 legacy, black",
+					"description": "Original 5x8 grid on the 2576px frame, black ink."
+				},
+				{
+					"value": "5x8-sent",
+					"label": "5x8 legacy, sentence hues",
+					"description": "The original snapcompact shape (pre-shape-table sessions rendered this)."
+				},
+				{
+					"value": "6x12-dim",
+					"label": "6x12, dimmed stopwords",
+					"description": "6x12 cells, black ink, function words dimmed gray."
+				},
+				{
+					"value": "8x13-bw",
+					"label": "8x13, black",
+					"description": "8x13 cells, black ink."
+				},
+				{
+					"value": "8on16-bw",
+					"label": "8x16, black",
+					"description": "8x16 cells with extra line spacing, black ink."
+				},
+				{
+					"value": "8on22-bw",
+					"label": "8x22 with extra leading, black",
+					"description": "8x22 cells with extra line spacing so rows don't crowd. Default for OpenAI/Google."
+				},
+				{
+					"value": "11on16-bw",
+					"label": "11x16 with extra tracking, black",
+					"description": "11x16 cells with extra spacing between characters. Default for Anthropic."
+				},
+				{
+					"value": "cjk16-bw",
+					"label": "CJK 16x22, black",
+					"description": "16px-wide cells with extra row spacing. Each wide character uses one cell."
+				},
+				{
+					"value": "doc-8on16-bw",
+					"label": "Doc 8on16, black",
+					"description": "Two word-wrapped columns of 8x16 cells, black ink."
+				},
+				{
+					"value": "doc-8on16-sent",
+					"label": "Doc 8on16, sentence hues",
+					"description": "Two-column doc layout with sentence-hue ink."
+				},
+				{
+					"value": "doc-8on16-sent-dim",
+					"label": "Doc 8on16, sentence hues + dimmed stopwords",
+					"description": "Two-column doc layout, sentence-hue ink, function words dimmed gray."
+				}
+			]
+		},
+		{
+			"id": "branchSummary.enabled",
+			"tab": "context",
+			"group": "General",
+			"label": "Branch Summaries",
+			"description": "Prompt to summarize when leaving a branch",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "branchSummary.reserveTokens",
 			"tab": null,
 			"group": null,
 			"label": null,
@@ -4093,6 +4160,121 @@
 			"description": "In the native composer bar, lead the model name with the provider's icon: the one set in the /model hub (`providerIcons` in models.yml), else Tern's logo for it.",
 			"warning": null,
 			"options": null
+		},
+		{
+			"id": "composer.bar",
+			"tab": "appearance",
+			"group": "Composer",
+			"label": "Composer Bar",
+			"description": "What the native composer bar (Tern's) shows beside the model, effort and Send. The folder, branch and pull request keep their place before the rest and the cost its place after them; the rest show left to right in this order, and when the bar is too narrow, the last ones go first",
+			"warning": null,
+			"options": [
+				{
+					"value": "mode",
+					"label": "Mode",
+					"description": "Plan, a goal and its budget, a loop and its limit"
+				},
+				{
+					"value": "path",
+					"label": "Folder",
+					"description": "Where the session works; click to move it"
+				},
+				{
+					"value": "git",
+					"label": "Branch",
+					"description": "The branch and what changed"
+				},
+				{
+					"value": "pr",
+					"label": "Pull request",
+					"description": "The branch's pull request"
+				},
+				{
+					"value": "cost",
+					"label": "Cost",
+					"description": "What the session spent"
+				},
+				{
+					"value": "usage",
+					"label": "Plan usage",
+					"description": "Your subscription's limits"
+				},
+				{
+					"value": "tree",
+					"label": "Session tree",
+					"description": "Where you are when off the latest turn"
+				},
+				{
+					"value": "cache",
+					"label": "Prompt cache",
+					"description": "Whether the next message reads from cache"
+				},
+				{
+					"value": "cache_hit",
+					"label": "Cache hit rate",
+					"description": null
+				},
+				{
+					"value": "cache_read",
+					"label": "Cache reads",
+					"description": null
+				},
+				{
+					"value": "cache_write",
+					"label": "Cache writes",
+					"description": null
+				},
+				{
+					"value": "token_total",
+					"label": "Tokens",
+					"description": null
+				},
+				{
+					"value": "token_in",
+					"label": "Input tokens",
+					"description": null
+				},
+				{
+					"value": "token_out",
+					"label": "Output tokens",
+					"description": null
+				},
+				{
+					"value": "time_spent",
+					"label": "Time spent",
+					"description": "How long the agent worked"
+				},
+				{
+					"value": "time",
+					"label": "Clock",
+					"description": null
+				},
+				{
+					"value": "status",
+					"label": "Extension status",
+					"description": "What extensions report, as one item"
+				},
+				{
+					"value": "collab",
+					"label": "Collab",
+					"description": "Who shares the session"
+				},
+				{
+					"value": "stream",
+					"label": "Stream",
+					"description": "Viewers of a streamed session"
+				},
+				{
+					"value": "hostname",
+					"label": "Host",
+					"description": null
+				},
+				{
+					"value": "session",
+					"label": "Session ID",
+					"description": null
+				}
+			]
 		},
 		{
 			"id": "statusLine.preset",
@@ -4285,6 +4467,36 @@
 			"description": "Render images inline in the terminal",
 			"warning": null,
 			"options": null
+		},
+		{
+			"id": "images.evictionStep",
+			"tab": "appearance",
+			"group": "Images",
+			"label": "Image Eviction Step",
+			"description": "When a conversation holds more images (or image bytes) than the provider accepts, drop the oldest ones in steps of this percent of the limit. Larger steps drop more at once but rewrite the cached prompt less often; 0 drops exactly what is over, which breaks the prompt cache on every new image past the limit.",
+			"warning": null,
+			"options": [
+				{
+					"value": "0",
+					"label": "0%",
+					"description": "Drop exactly what is over; a cache break per new image"
+				},
+				{
+					"value": "10",
+					"label": "10%",
+					"description": "Small steps"
+				},
+				{
+					"value": "25",
+					"label": "25%",
+					"description": "Default"
+				},
+				{
+					"value": "50",
+					"label": "50%",
+					"description": "Large steps; fewest cache breaks"
+				}
+			]
 		},
 		{
 			"id": "images.noAutoResize",
@@ -4809,22 +5021,83 @@
 			]
 		},
 		{
-			"id": "display.showTokenUsage",
+			"id": "display.usage.enabled",
 			"tab": "appearance",
 			"group": "Display",
-			"label": "Show Token Usage",
-			"description": "Show per-turn token usage on assistant messages",
+			"label": "Usage Lines",
+			"description": "Show usage under assistant replies; Usage Items picks what they hold",
 			"warning": null,
 			"options": null
 		},
 		{
-			"id": "display.showTurnTime",
+			"id": "display.usage.items",
 			"tab": "appearance",
 			"group": "Display",
-			"label": "Show Turn Time",
-			"description": "Show the total prompt-to-yield time (including tool calls) on assistant message usage rows",
+			"label": "Usage Items",
+			"description": "Turn items draw one line under the answer that ends a turn; request items draw a row under each request",
 			"warning": null,
-			"options": null
+			"options": [
+				{
+					"value": "turn.time",
+					"label": "Turn time",
+					"description": "Prompt to yield, tool calls included"
+				},
+				{
+					"value": "turn.tokens",
+					"label": "Turn tokens",
+					"description": "Prompt and output tokens of every request"
+				},
+				{
+					"value": "turn.cost",
+					"label": "Turn cost",
+					"description": null
+				},
+				{
+					"value": "request.stamp",
+					"label": "Request time",
+					"description": "When the request finished"
+				},
+				{
+					"value": "request.delta",
+					"label": "Request delta",
+					"description": "Prompt to this request (Δ)"
+				},
+				{
+					"value": "request.duration",
+					"label": "Request duration",
+					"description": "How long this API call took"
+				},
+				{
+					"value": "request.input",
+					"label": "Request input",
+					"description": "Prompt tokens, cache writes included"
+				},
+				{
+					"value": "request.output",
+					"label": "Request output",
+					"description": null
+				},
+				{
+					"value": "request.cache",
+					"label": "Request cache",
+					"description": "Cache-read tokens"
+				},
+				{
+					"value": "request.ttft",
+					"label": "Request TTFT",
+					"description": "Time to first token"
+				},
+				{
+					"value": "request.rate",
+					"label": "Request speed",
+					"description": "Output tokens per second"
+				},
+				{
+					"value": "request.cost",
+					"label": "Request cost",
+					"description": "What this API call cost"
+				}
+			]
 		},
 		{
 			"id": "display.stepSummaries",
@@ -4948,6 +5221,15 @@
 			"group": "Input",
 			"label": "/btw Steering Inject",
 			"description": "When you ask /btw for a steering prompt, it drafts one in <inject> tags, highlighted in the answer; Alt+I (app.btw.inject) sends it to the main session",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "steeringTarget",
+			"tab": "interaction",
+			"group": "Input",
+			"label": "Steering Target",
+			"description": "What Enter does while the agent works: steer sends the message to the agent; aside answers it right away in the agent's voice, from one side conversation per run, and steers the agent only with requests it must act on",
 			"warning": null,
 			"options": null
 		},
@@ -5823,42 +6105,6 @@
 			"options": null
 		},
 		{
-			"id": "autolearn.enabled",
-			"tab": "memory",
-			"group": "Auto-Learn",
-			"label": "Auto-Learn (experimental)",
-			"description": "After the agent stops, nudge it to capture lessons to memory and create/enhance isolated managed skills",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "autolearn.autoContinue",
-			"tab": "memory",
-			"group": "Auto-Learn",
-			"label": "Auto-run capture at stop",
-			"description": "When on, auto-run one private capture turn at stop (uses extra tokens). When off, only standing auto-learn guidance remains.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "autolearn.minToolCalls",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "autolearn.maxTurns",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
 			"id": "mnemopi.dbPath",
 			"tab": "memory",
 			"group": "Mnemopi",
@@ -6046,6 +6292,15 @@
 			"options": null
 		},
 		{
+			"id": "mnemopi.denseMinCosine",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "mnemopi.llmMode",
 			"tab": "memory",
 			"group": "Mnemopi",
@@ -6148,549 +6403,6 @@
 			"group": null,
 			"label": null,
 			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.apiUrl",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight API URL",
-			"description": "Hindsight server URL (Cloud or self-hosted)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.apiToken",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight API Token",
-			"description": "Bearer token for authenticated Hindsight servers",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.bankId",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Bank ID",
-			"description": "Memory bank identifier (default: project name)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.bankIdPrefix",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.scoping",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Scoping",
-			"description": "global = one shared bank; per-project = isolated bank per cwd; per-project-tagged = shared bank with project tags so global + project memories merge on recall",
-			"warning": null,
-			"options": [
-				{
-					"value": "global",
-					"label": "Global",
-					"description": "One shared bank — every project sees the same memories"
-				},
-				{
-					"value": "per-project",
-					"label": "Per project",
-					"description": "Isolated bank per cwd basename — projects cannot see each other's memories"
-				},
-				{
-					"value": "per-project-tagged",
-					"label": "Per project (tagged)",
-					"description": "Shared bank, retains tagged with project:<cwd>. Recall surfaces project + untagged global memories together"
-				}
-			]
-		},
-		{
-			"id": "hindsight.globalScope",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Global Scope",
-			"description": "Let retain and learn take scope: global, which stores a memory without the project tag so every project recalls it. Needs global or per-project-tagged scoping",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.bankMission",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.retainMission",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.autoRecall",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Auto Recall",
-			"description": "Recall memories on the first turn of each session",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.autoRetain",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Auto Retain",
-			"description": "Retain transcript every N turns and at session boundaries",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.retainMode",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Retain Mode",
-			"description": "full-session = upsert one document per session, last-turn = chunked",
-			"warning": null,
-			"options": [
-				{
-					"value": "full-session",
-					"label": "Full session",
-					"description": "Upsert one document per session (recommended)"
-				},
-				{
-					"value": "last-turn",
-					"label": "Last turn",
-					"description": "Chunked retention sliced by turn boundaries"
-				}
-			]
-		},
-		{
-			"id": "hindsight.retainEveryNTurns",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.retainOverlapTurns",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.retainContext",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.conversationTags",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallBudget",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallMaxTokens",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallContextTurns",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallMaxQueryChars",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallTypes",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.debug",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.requestTimeoutMs",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.reflectTimeoutMs",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.recallTimeoutMs",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.retainTimeoutMs",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.mentalModelsEnabled",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Mental Models",
-			"description": "Read curated reflect summaries (mental models) into developer instructions at boot. Loads existing models on the bank — does not write. Pair with hindsight.mentalModelAutoSeed to also auto-create the built-in seed set.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.mentalModelAutoSeed",
-			"tab": "memory",
-			"group": "Hindsight",
-			"label": "Hindsight Mental Model Auto-Seed",
-			"description": "At session start, create any built-in mental models (project-conventions, project-decisions, user-preferences) that do not yet exist on the bank.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.mentalModelMaxTokens",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "hindsight.mentalModelMaxRenderChars",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "ttsr.enabled",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "TTSR",
-			"description": "Interrupt the agent mid-stream when output matches rule patterns (Time-Traveling Stream Rules)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "ttsr.judge",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "Judged Rules",
-			"description": "Ask the judge model role each `question` rule about completed replies, reasoning, and tool calls; a yes injects the rule as a warning",
-			"warning": null,
-			"options": [
-				{
-					"value": "auto",
-					"label": "Auto",
-					"description": "Judge only when the judge role resolves to a native TypeSafe jev model"
-				},
-				{
-					"value": "on",
-					"label": "On",
-					"description": "Always judge, whichever model the judge role resolves to"
-				},
-				{
-					"value": "off",
-					"label": "Off",
-					"description": "Never judge; question rules stay inactive"
-				}
-			]
-		},
-		{
-			"id": "ttsr.contextMode",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "TTSR Context Mode",
-			"description": "What to do with partial output when TTSR triggers",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "ttsr.interruptMode",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "TTSR Interrupt Mode",
-			"description": "When to interrupt mid-stream vs inject warning after completion",
-			"warning": null,
-			"options": [
-				{
-					"value": "always",
-					"label": "always",
-					"description": "Interrupt on prose and tool streams"
-				},
-				{
-					"value": "prose-only",
-					"label": "prose-only",
-					"description": "Interrupt only on reply/thinking matches"
-				},
-				{
-					"value": "tool-only",
-					"label": "tool-only",
-					"description": "Interrupt only on tool-call argument matches"
-				},
-				{
-					"value": "never",
-					"label": "never",
-					"description": "Never interrupt; inject warning after completion"
-				}
-			]
-		},
-		{
-			"id": "ttsr.repeatMode",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "TTSR Repeat Mode",
-			"description": "How rules can repeat: once per session or after a message gap",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "ttsr.repeatGap",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "TTSR Repeat Gap",
-			"description": "Messages before a rule can trigger again",
-			"warning": null,
-			"options": [
-				{
-					"value": "5",
-					"label": "5 messages",
-					"description": null
-				},
-				{
-					"value": "10",
-					"label": "10 messages",
-					"description": null
-				},
-				{
-					"value": "15",
-					"label": "15 messages",
-					"description": null
-				},
-				{
-					"value": "20",
-					"label": "20 messages",
-					"description": null
-				},
-				{
-					"value": "30",
-					"label": "30 messages",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "ttsr.builtinRules",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "Built-in Rules",
-			"description": "Load the default rules shipped with the agent (override individually with ttsr.disabledRules)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "ttsr.disabledRules",
-			"tab": "context",
-			"group": "Rules (TTSR)",
-			"label": "Disabled Rules",
-			"description": "Rule names to ignore entirely (applies to bundled defaults and your own rules)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.mode",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Edit Mode",
-			"description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.magic.model",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Magic Edit Model",
-			"description": "Model selector or role alias (@slow) for the model that applies magic-mode changes, empty = smol role",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.modelVariants",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.fuzzyMatch",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Fuzzy Match",
-			"description": "Accept high-confidence fuzzy matches for whitespace differences",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.fuzzyThreshold",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Fuzzy Match Threshold",
-			"description": "Similarity threshold (0-1) for accepting fuzzy matches",
-			"warning": null,
-			"options": [
-				{
-					"value": "0.85",
-					"label": "0.85",
-					"description": "Lenient"
-				},
-				{
-					"value": "0.90",
-					"label": "0.90",
-					"description": "Moderate"
-				},
-				{
-					"value": "0.95",
-					"label": "0.95",
-					"description": "Default"
-				},
-				{
-					"value": "0.98",
-					"label": "0.98",
-					"description": "Strict"
-				}
-			]
-		},
-		{
-			"id": "edit.streamingAbort",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Abort on Failed Preview",
-			"description": "Abort streaming edit tool calls when patch preview fails",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.recoverInlineEdits",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Recover Inline Edit Payloads",
-			"description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.blockAutoGenerated",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Block Auto-Generated Files",
-			"description": "Prevent editing of files that appear to be auto-generated (protoc, sqlc, swagger, etc.)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.enforceSeenLines",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Enforce Seen-Line Guard",
-			"description": "Reject edits anchored on lines a prior read/search never displayed in full",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.blackbox.enabled",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Record Parse Regressions",
-			"description": "Append full before/after source when an edit introduces an AST parse failure",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "edit.autoRepair.enabled",
-			"tab": "files",
-			"group": "Editing",
-			"label": "Auto-Repair Parse Regressions",
-			"description": "When an edit breaks a file's AST parse, ask the smol model to fix the broken region (validated by re-parse; falls back to a warning)",
 			"warning": null,
 			"options": null
 		},
@@ -6853,6 +6565,162 @@
 			"group": null,
 			"label": null,
 			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "autolearn.enabled",
+			"tab": "memory",
+			"group": "Auto-Learn",
+			"label": "Auto-Learn (experimental)",
+			"description": "After the agent stops, nudge it to capture lessons to memory and create/enhance isolated managed skills",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "autolearn.autoContinue",
+			"tab": "memory",
+			"group": "Auto-Learn",
+			"label": "Auto-run capture at stop",
+			"description": "When on, auto-run one private capture turn at stop (uses extra tokens). When off, only standing auto-learn guidance remains.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "autolearn.minToolCalls",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "autolearn.maxTurns",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.mode",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Edit Mode",
+			"description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.magic.model",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Magic Edit Model",
+			"description": "Model selector or role alias (@slow) for the model that applies magic-mode changes, empty = smol role",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.modelVariants",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.fuzzyMatch",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Fuzzy Match",
+			"description": "Accept high-confidence fuzzy matches for whitespace differences",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.fuzzyThreshold",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Fuzzy Match Threshold",
+			"description": "Similarity threshold (0-1) for accepting fuzzy matches",
+			"warning": null,
+			"options": [
+				{
+					"value": "0.85",
+					"label": "0.85",
+					"description": "Lenient"
+				},
+				{
+					"value": "0.90",
+					"label": "0.90",
+					"description": "Moderate"
+				},
+				{
+					"value": "0.95",
+					"label": "0.95",
+					"description": "Default"
+				},
+				{
+					"value": "0.98",
+					"label": "0.98",
+					"description": "Strict"
+				}
+			]
+		},
+		{
+			"id": "edit.streamingAbort",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Abort on Failed Preview",
+			"description": "Abort streaming edit tool calls when patch preview fails",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.recoverInlineEdits",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Recover Inline Edit Payloads",
+			"description": "For models that write tool calls as text, run edit payloads the model writes as plain text by converting them into edit tool calls. Follows Run Tool Calls Written As Text, and shares its warning",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.blockAutoGenerated",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Block Auto-Generated Files",
+			"description": "Prevent editing of files that appear to be auto-generated (protoc, sqlc, swagger, etc.)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.enforceSeenLines",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Enforce Seen-Line Guard",
+			"description": "Reject edits anchored on lines a prior read/search never displayed in full",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.blackbox.enabled",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Record Parse Regressions",
+			"description": "Append full before/after source when an edit introduces an AST parse failure",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "edit.autoRepair.enabled",
+			"tab": "files",
+			"group": "Editing",
+			"label": "Auto-Repair Parse Regressions",
+			"description": "When an edit breaks a file's AST parse, ask the smol model to fix the broken region (validated by re-parse; falls back to a warning)",
 			"warning": null,
 			"options": null
 		},
@@ -8067,6 +7935,15 @@
 			"options": null
 		},
 		{
+			"id": "computer.agentCursor",
+			"tab": "tools",
+			"group": "Computer",
+			"label": "Computer Agent Cursor",
+			"description": "Show a separate animated cursor where the agent points, clicks and drags (never moves your pointer; hidden from screenshots). Applies to the next desktop session",
+			"warning": null,
+			"options": null
+		},
+		{
 			"id": "computer.takeover",
 			"tab": "tools",
 			"group": "Computer",
@@ -8247,15 +8124,6 @@
 			"group": "Available Tools",
 			"label": "Ask",
 			"description": "Enable the ask tool for interactive user questions",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "out.enabled",
-			"tab": "tools",
-			"group": "Available Tools",
-			"label": "Out",
-			"description": "Let the agent reply mid-task by writing to out://, shown like a response without ending its turn. Unset: on in the interactive TUI, off in print, RPC, and ACP",
 			"warning": null,
 			"options": null
 		},
@@ -8483,6 +8351,716 @@
 			"group": "Execution",
 			"label": "SSH Multiplexing",
 			"description": "Share one OpenSSH ControlMaster connection per host for ssh:// reads, writes and probes. Disable to pass no ControlMaster/ControlPath/ControlPersist options, so ssh_config (or an ssh wrapper) applies unmodified and every call opens its own connection.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.enabled",
+			"tab": "tools",
+			"group": "Available Tools",
+			"label": "Browser",
+			"description": "Enable the browser eval prelude and the headless browser fallback for URL reads",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.cdpUrl",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser CDP URL",
+			"description": "Default HTTP CDP discovery endpoint (for example http://127.0.0.1:9222) to attach to instead of launching a browser. An explicit app on the tool call takes precedence.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.relay",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser Relay",
+			"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.relayUrl",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser Relay URL",
+			"description": "Override local browser relay discovery, for example to reach a relay forwarded from another machine.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.relayBrowser",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser Relay Browser",
+			"description": "The browser `omp browser-relay install` registers the extension in and `omp browser-relay chill` restarts. Auto picks Google Chrome when installed, else the first supported browser found; a named browser that is not installed is reported, never replaced by another.",
+			"warning": null,
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto",
+					"description": "Google Chrome when installed, else the first browser found"
+				},
+				{
+					"value": "chrome",
+					"label": "Google Chrome",
+					"description": null
+				},
+				{
+					"value": "chrome-beta",
+					"label": "Google Chrome Beta",
+					"description": null
+				},
+				{
+					"value": "chrome-dev",
+					"label": "Google Chrome Dev",
+					"description": null
+				},
+				{
+					"value": "chrome-canary",
+					"label": "Google Chrome Canary",
+					"description": null
+				},
+				{
+					"value": "chromium",
+					"label": "Chromium",
+					"description": null
+				},
+				{
+					"value": "brave",
+					"label": "Brave",
+					"description": null
+				},
+				{
+					"value": "helium",
+					"label": "Helium",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "browser.headless",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Headless Browser",
+			"description": "Run the browser without a window (disable to show it). omp's WebKit tabs gain or lose their windows at once where the engine ships its viewer (macOS); elsewhere a visible browser is Chromium, launched in the new mode by the next open.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.cmux",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "cmux Browser",
+			"description": "Use cmux WKWebView surfaces for browser automation when a cmux socket is available (not for subagents). Set PI_BROWSER_CMUX=0 or PI_BROWSER_CMUX=1 to override.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.tern",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Tern Browser",
+			"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and Browser CDP URL take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.webkit",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "WebKit Browser",
+			"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see Browser WebKit Path). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, Browser CDP URL, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.webkitPath",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser WebKit Path",
+			"description": "omp's WebKit engine: its host executable, or an ABKit engine directory (which holds it as ABHost; ABHost.exe on Windows). If unset, omp runs the installed engine, ~/.o2/lib/abkit/ABHost (ABHost.exe on Windows). Supports ~. PI_BROWSER_WEBKIT_PATH overrides it.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.freezeOnTurnEnd",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Freeze Browser Tabs On Turn End",
+			"description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "browser.idleCloseSec",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Browser Idle Close Timeout",
+			"description": "Close OMP-owned headless browser tabs and Tern browser picture-in-pictures idle longer than this many seconds (0 = never; session dispose still reaps). Never touches relay/CDP/spawned browsers or other sessions' tabs.",
+			"warning": null,
+			"options": [
+				{
+					"value": "0",
+					"label": "Never",
+					"description": null
+				},
+				{
+					"value": "900",
+					"label": "15 minutes",
+					"description": null
+				},
+				{
+					"value": "1800",
+					"label": "30 minutes",
+					"description": null
+				},
+				{
+					"value": "3600",
+					"label": "1 hour",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "browser.screenshotDir",
+			"tab": "tools",
+			"group": "Grep & Browser",
+			"label": "Screenshot Directory",
+			"description": "Directory to save screenshots. If unset, screenshots go to a temp file. Supports ~. Examples: ~/Downloads, ~/Desktop, /sdcard/Download (Android)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.enableProjectConfig",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Project Config",
+			"description": "Load .mcp.json/mcp.json from project root",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.allowedServers",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.acpServers",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.startupTimeoutMs",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Startup Window",
+			"description": "Wait this many milliseconds for initial MCP tool discovery; 0 waits until connections settle",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.shared",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "Shared MCP Servers",
+			"description": "Run MCP servers through the daemon so every omp instance shares one process per server and a cached tool catalog. Servers that hold a session keep one process per instance (falls back to private servers when unavailable)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.idleStopMinutes",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Idle Stop",
+			"description": "Stop a shared MCP server after this many minutes without use; it restarts on the next request",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.evalNamespaces",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Eval Namespaces",
+			"description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands; servers over the namespace threshold get a namespace regardless",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.namespaceThreshold",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Namespace Threshold",
+			"description": "Present an MCP server with more than this many tools as one namespace — an eval global and an mcp-<server> bash command — grouping its tools by shared name prefixes (auth_*, cloud_*); 0 disables",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.builtinTransforms",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Built-in Transforms",
+			"description": "Skip recognized MCP servers that omp's own tools replace (Codex's node_repl while eval runs JavaScript)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.renderMarkdownResults",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Markdown Results",
+			"description": "Render non-JSON MCP text results as Markdown in the transcript",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.notifications",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Update Injection",
+			"description": "Inject MCP resource updates into the agent conversation",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "mcp.notificationDebounceMs",
+			"tab": "tools",
+			"group": "Discovery & MCP",
+			"label": "MCP Notification Debounce",
+			"description": "Debounce window in milliseconds for MCP resource updates before injecting them into the conversation",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.apiUrl",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight API URL",
+			"description": "Hindsight server URL (Cloud or self-hosted)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.apiToken",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight API Token",
+			"description": "Bearer token for authenticated Hindsight servers",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.bankId",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Bank ID",
+			"description": "Memory bank identifier (default: project name)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.bankIdPrefix",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.scoping",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Scoping",
+			"description": "global = one shared bank; per-project = isolated bank per cwd; per-project-tagged = shared bank with project tags so global + project memories merge on recall",
+			"warning": null,
+			"options": [
+				{
+					"value": "global",
+					"label": "Global",
+					"description": "One shared bank — every project sees the same memories"
+				},
+				{
+					"value": "per-project",
+					"label": "Per project",
+					"description": "Isolated bank per cwd basename — projects cannot see each other's memories"
+				},
+				{
+					"value": "per-project-tagged",
+					"label": "Per project (tagged)",
+					"description": "Shared bank, retains tagged with project:<cwd>. Recall surfaces project + untagged global memories together"
+				}
+			]
+		},
+		{
+			"id": "hindsight.globalScope",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Global Scope",
+			"description": "Let retain and learn take scope: global, which stores a memory without the project tag so every project recalls it. Needs global or per-project-tagged scoping",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.bankMission",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.retainMission",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.autoRecall",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Auto Recall",
+			"description": "Recall memories on the first turn of each session",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.autoRetain",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Auto Retain",
+			"description": "Retain transcript every N turns and at session boundaries",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.retainMode",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Retain Mode",
+			"description": "full-session = upsert one document per session, last-turn = chunked",
+			"warning": null,
+			"options": [
+				{
+					"value": "full-session",
+					"label": "Full session",
+					"description": "Upsert one document per session (recommended)"
+				},
+				{
+					"value": "last-turn",
+					"label": "Last turn",
+					"description": "Chunked retention sliced by turn boundaries"
+				}
+			]
+		},
+		{
+			"id": "hindsight.retainEveryNTurns",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.retainOverlapTurns",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.retainContext",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.conversationTags",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallBudget",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallMaxTokens",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallContextTurns",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallMaxQueryChars",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallTypes",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.debug",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.requestTimeoutMs",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.reflectTimeoutMs",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.recallTimeoutMs",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.retainTimeoutMs",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.mentalModelsEnabled",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Mental Models",
+			"description": "Read curated reflect summaries (mental models) into developer instructions at boot. Loads existing models on the bank — does not write. Pair with hindsight.mentalModelAutoSeed to also auto-create the built-in seed set.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.mentalModelAutoSeed",
+			"tab": "memory",
+			"group": "Hindsight",
+			"label": "Hindsight Mental Model Auto-Seed",
+			"description": "At session start, create any built-in mental models (project-conventions, project-decisions, user-preferences) that do not yet exist on the bank.",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.mentalModelMaxTokens",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "hindsight.mentalModelMaxRenderChars",
+			"tab": null,
+			"group": null,
+			"label": null,
+			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "ttsr.enabled",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "TTSR",
+			"description": "Interrupt the agent mid-stream when output matches rule patterns (Time-Traveling Stream Rules)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "ttsr.judge",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "Judged Rules",
+			"description": "Ask the judge model role each `question` rule about completed replies, reasoning, and tool calls; a yes injects the rule as a warning",
+			"warning": null,
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto",
+					"description": "Judge only when the judge role resolves to a native TypeSafe jev model"
+				},
+				{
+					"value": "on",
+					"label": "On",
+					"description": "Always judge, whichever model the judge role resolves to"
+				},
+				{
+					"value": "off",
+					"label": "Off",
+					"description": "Never judge; question rules stay inactive"
+				}
+			]
+		},
+		{
+			"id": "ttsr.contextMode",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "TTSR Context Mode",
+			"description": "What to do with partial output when TTSR triggers",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "ttsr.interruptMode",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "TTSR Interrupt Mode",
+			"description": "When to interrupt mid-stream vs inject warning after completion",
+			"warning": null,
+			"options": [
+				{
+					"value": "always",
+					"label": "always",
+					"description": "Interrupt on prose and tool streams"
+				},
+				{
+					"value": "prose-only",
+					"label": "prose-only",
+					"description": "Interrupt only on reply/thinking matches"
+				},
+				{
+					"value": "tool-only",
+					"label": "tool-only",
+					"description": "Interrupt only on tool-call argument matches"
+				},
+				{
+					"value": "never",
+					"label": "never",
+					"description": "Never interrupt; inject warning after completion"
+				}
+			]
+		},
+		{
+			"id": "ttsr.repeatMode",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "TTSR Repeat Mode",
+			"description": "How rules can repeat: once per session or after a message gap",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "ttsr.repeatGap",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "TTSR Repeat Gap",
+			"description": "Messages before a rule can trigger again",
+			"warning": null,
+			"options": [
+				{
+					"value": "5",
+					"label": "5 messages",
+					"description": null
+				},
+				{
+					"value": "10",
+					"label": "10 messages",
+					"description": null
+				},
+				{
+					"value": "15",
+					"label": "15 messages",
+					"description": null
+				},
+				{
+					"value": "20",
+					"label": "20 messages",
+					"description": null
+				},
+				{
+					"value": "30",
+					"label": "30 messages",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "ttsr.builtinRules",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "Built-in Rules",
+			"description": "Load the default rules shipped with the agent (override individually with ttsr.disabledRules)",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "ttsr.disabledRules",
+			"tab": "context",
+			"group": "Rules (TTSR)",
+			"label": "Disabled Rules",
+			"description": "Rule names to ignore entirely (applies to bundled defaults and your own rules)",
 			"warning": null,
 			"options": null
 		},
@@ -8749,185 +9327,6 @@
 			"options": null
 		},
 		{
-			"id": "browser.enabled",
-			"tab": "tools",
-			"group": "Available Tools",
-			"label": "Browser",
-			"description": "Enable the browser eval prelude for scripted browser automation",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.cdpUrl",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser CDP URL",
-			"description": "Default HTTP CDP discovery endpoint (for example http://127.0.0.1:9222) to attach to instead of launching a browser. An explicit app on the tool call takes precedence.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.relay",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser Relay",
-			"description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.relayUrl",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser Relay URL",
-			"description": "Override local browser relay discovery, for example to reach a relay forwarded from another machine.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.relayBrowser",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser Relay Browser",
-			"description": "The browser `omp browser-relay install` registers the extension in and `omp browser-relay chill` restarts. Auto picks Google Chrome when installed, else the first supported browser found; a named browser that is not installed is reported, never replaced by another.",
-			"warning": null,
-			"options": [
-				{
-					"value": "auto",
-					"label": "Auto",
-					"description": "Google Chrome when installed, else the first browser found"
-				},
-				{
-					"value": "chrome",
-					"label": "Google Chrome",
-					"description": null
-				},
-				{
-					"value": "chrome-beta",
-					"label": "Google Chrome Beta",
-					"description": null
-				},
-				{
-					"value": "chrome-dev",
-					"label": "Google Chrome Dev",
-					"description": null
-				},
-				{
-					"value": "chrome-canary",
-					"label": "Google Chrome Canary",
-					"description": null
-				},
-				{
-					"value": "chromium",
-					"label": "Chromium",
-					"description": null
-				},
-				{
-					"value": "brave",
-					"label": "Brave",
-					"description": null
-				},
-				{
-					"value": "helium",
-					"label": "Helium",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "browser.headless",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Headless Browser",
-			"description": "Run the browser without a window (disable to show it). omp's WebKit tabs gain or lose their windows at once where the engine ships its viewer (macOS); elsewhere a visible browser is Chromium, launched in the new mode by the next open.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.cmux",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "cmux Browser",
-			"description": "Use cmux WKWebView surfaces for browser automation when a cmux socket is available (not for subagents). Set PI_BROWSER_CMUX=0 or PI_BROWSER_CMUX=1 to override.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.tern",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Tern Browser",
-			"description": "Inside a Tern pane, open browser tabs as picture-in-pictures over omp's pane (native web view) instead of omp's own headless browser; falls back to that browser when no Tern window can host them. Subagents skip it unless an open passes app: \"tern\". An explicit app, the relay and Browser CDP URL take precedence; app \"own\" opts one open out. Set PI_BROWSER_TERN=0 or PI_BROWSER_TERN=1 to override.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.webkit",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "WebKit Browser",
-			"description": "Open browser tabs in omp's own headless WebKit engine instead of managed Chromium when the engine is installed (omp downloads it to ~/.o2/lib/abkit before Chrome for Testing when no browser is installed; see Browser WebKit Path). Chromium still opens a visible browser where the engine ships no viewer, and tabs the engine fails to start; an explicit app, the relay, Browser CDP URL, Tern and cmux take precedence; app \"chromium\" opts one open out. Set PI_BROWSER_WEBKIT=0 or PI_BROWSER_WEBKIT=1 to override.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.webkitPath",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser WebKit Path",
-			"description": "omp's WebKit engine: its host executable, or an ABKit engine directory (which holds it as ABHost; ABHost.exe on Windows). If unset, omp runs the installed engine, ~/.o2/lib/abkit/ABHost (ABHost.exe on Windows). Supports ~. PI_BROWSER_WEBKIT_PATH overrides it.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.freezeOnTurnEnd",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Freeze Browser Tabs On Turn End",
-			"description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "browser.idleCloseSec",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Browser Idle Close Timeout",
-			"description": "Close OMP-owned headless browser tabs and Tern browser picture-in-pictures idle longer than this many seconds (0 = never; session dispose still reaps). Never touches relay/CDP/spawned browsers or other sessions' tabs.",
-			"warning": null,
-			"options": [
-				{
-					"value": "0",
-					"label": "Never",
-					"description": null
-				},
-				{
-					"value": "900",
-					"label": "15 minutes",
-					"description": null
-				},
-				{
-					"value": "1800",
-					"label": "30 minutes",
-					"description": null
-				},
-				{
-					"value": "3600",
-					"label": "1 hour",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "browser.screenshotDir",
-			"tab": "tools",
-			"group": "Grep & Browser",
-			"label": "Screenshot Directory",
-			"description": "Directory to save screenshots. If unset, screenshots go to a temp file. Supports ~. Examples: ~/Downloads, ~/Desktop, /sdcard/Download (Android)",
-			"warning": null,
-			"options": null
-		},
-		{
 			"id": "disassembler.backend",
 			"tab": "tools",
 			"group": "Available Tools",
@@ -9078,105 +9477,6 @@
 			"group": "Binary Ninja",
 			"label": "Binary Ninja Python",
 			"description": "Python 3 interpreter that can load the Binary Ninja API from the install's python directory; empty auto-detects",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.enableProjectConfig",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Project Config",
-			"description": "Load .mcp.json/mcp.json from project root",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.allowedServers",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.acpServers",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.startupTimeoutMs",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Startup Window",
-			"description": "Wait this many milliseconds for initial MCP tool discovery; 0 waits until connections settle",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.shared",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "Shared MCP Servers",
-			"description": "Run MCP servers through the daemon so every omp instance shares one process per server and a cached tool catalog. Servers that hold a session keep one process per instance (falls back to private servers when unavailable)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.idleStopMinutes",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Idle Stop",
-			"description": "Stop a shared MCP server after this many minutes without use; it restarts on the next request",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.evalNamespaces",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Eval Namespaces",
-			"description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.builtinTransforms",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Built-in Transforms",
-			"description": "Skip recognized MCP servers that omp's own tools replace (Codex's node_repl while eval runs JavaScript)",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.renderMarkdownResults",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Markdown Results",
-			"description": "Render non-JSON MCP text results as Markdown in the transcript",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.notifications",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Update Injection",
-			"description": "Inject MCP resource updates into the agent conversation",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "mcp.notificationDebounceMs",
-			"tab": "tools",
-			"group": "Discovery & MCP",
-			"label": "MCP Notification Debounce",
-			"description": "Debounce window in milliseconds for MCP resource updates before injecting them into the conversation",
 			"warning": null,
 			"options": null
 		},
@@ -9579,189 +9879,6 @@
 			]
 		},
 		{
-			"id": "live.voice",
-			"tab": "providers",
-			"group": "Services",
-			"label": "Live Voice",
-			"description": "Voice of realtime voice sessions; a custom live endpoint may take other names (set in config)",
-			"warning": null,
-			"options": [
-				{
-					"value": "arbor",
-					"label": "Arbor",
-					"description": null
-				},
-				{
-					"value": "aube",
-					"label": "Aube",
-					"description": null
-				},
-				{
-					"value": "breeze",
-					"label": "Breeze",
-					"description": null
-				},
-				{
-					"value": "bubbie",
-					"label": "Bubbie",
-					"description": null
-				},
-				{
-					"value": "cove",
-					"label": "Cove",
-					"description": null
-				},
-				{
-					"value": "ember",
-					"label": "Ember",
-					"description": null
-				},
-				{
-					"value": "haetsal",
-					"label": "Haetsal",
-					"description": null
-				},
-				{
-					"value": "hanul",
-					"label": "Hanul",
-					"description": null
-				},
-				{
-					"value": "himari",
-					"label": "Himari",
-					"description": null
-				},
-				{
-					"value": "juniper",
-					"label": "Juniper",
-					"description": null
-				},
-				{
-					"value": "leher",
-					"label": "Leher",
-					"description": null
-				},
-				{
-					"value": "maple",
-					"label": "Maple",
-					"description": null
-				},
-				{
-					"value": "marin",
-					"label": "Marin",
-					"description": null
-				},
-				{
-					"value": "miko",
-					"label": "Miko",
-					"description": null
-				},
-				{
-					"value": "neer",
-					"label": "Neer",
-					"description": null
-				},
-				{
-					"value": "porto",
-					"label": "Porto",
-					"description": null
-				},
-				{
-					"value": "rindo",
-					"label": "Rindo",
-					"description": null
-				},
-				{
-					"value": "rio",
-					"label": "Rio",
-					"description": null
-				},
-				{
-					"value": "rivage",
-					"label": "Rivage",
-					"description": null
-				},
-				{
-					"value": "selva",
-					"label": "Selva",
-					"description": null
-				},
-				{
-					"value": "sol",
-					"label": "Sol",
-					"description": null
-				},
-				{
-					"value": "sonna",
-					"label": "Sonna",
-					"description": null
-				},
-				{
-					"value": "spruce",
-					"label": "Spruce",
-					"description": null
-				},
-				{
-					"value": "tinta",
-					"label": "Tinta",
-					"description": null
-				},
-				{
-					"value": "vale",
-					"label": "Vale",
-					"description": null
-				},
-				{
-					"value": "viola",
-					"label": "Viola",
-					"description": null
-				}
-			]
-		},
-		{
-			"id": "live.endpoint",
-			"tab": "providers",
-			"group": "Services",
-			"label": "Live Endpoint",
-			"description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "live.apiKey",
-			"tab": "providers",
-			"group": "Services",
-			"label": "Live Endpoint API Key",
-			"description": "Bearer key sent only to the live endpoint: a literal, an environment variable name, or !command",
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "live.sleepPrevention",
-			"tab": "providers",
-			"group": "Services",
-			"label": "Live Sleep Prevention",
-			"description": "Keep the machine awake for the whole connected live call, including while listening and between turns; manual locking still works",
-			"warning": null,
-			"options": [
-				{
-					"value": "off",
-					"label": "Off",
-					"description": "Hold nothing beyond power.sleepPrevention during agent turns"
-				},
-				{
-					"value": "idle",
-					"label": "Prevent Idle Sleep",
-					"description": "Keep the system awake (macOS `caffeinate -i`)"
-				},
-				{
-					"value": "display",
-					"label": "Prevent Display Sleep",
-					"description": "Also keep the display from idle-sleeping (macOS `caffeinate -i -d`)"
-				}
-			]
-		},
-		{
 			"id": "share.serverUrl",
 			"tab": "interaction",
 			"group": "Collab",
@@ -9972,33 +10089,6 @@
 		},
 		{
 			"id": "gc.autoCompress",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "models.noJudge",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "models.noSpotlight",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
-			"warning": null,
-			"options": null
-		},
-		{
-			"id": "models.offline",
 			"tab": null,
 			"group": null,
 			"label": null,
@@ -10348,7 +10438,7 @@
 			"tab": "providers",
 			"group": "Services",
 			"label": "Cloud Speech Vocalization",
-			"description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon",
+			"description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts/xiaomi-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon",
 			"warning": null,
 			"options": null
 		},
@@ -10497,6 +10587,259 @@
 			]
 		},
 		{
+			"id": "live.provider",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Provider",
+			"description": "Service that runs live voice calls; live.endpoint overrides it",
+			"warning": null,
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto",
+					"description": "Codex with an OpenAI Codex login, else Stencil Cloud with a Stencil account"
+				},
+				{
+					"value": "codex",
+					"label": "Codex",
+					"description": "GPT-Live through your OpenAI Codex (ChatGPT) login"
+				},
+				{
+					"value": "stencil",
+					"label": "Stencil Cloud",
+					"description": "GPT-Live through Stencil Cloud, billed to your omp pass"
+				}
+			]
+		},
+		{
+			"id": "live.voice",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Voice",
+			"description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account (Stencil Cloud: marin). Stencil Cloud and a custom live endpoint take other names (set in config)",
+			"warning": null,
+			"options": [
+				{
+					"value": "fathom",
+					"label": "Arbor",
+					"description": null
+				},
+				{
+					"value": "vale",
+					"label": "Vale",
+					"description": null
+				},
+				{
+					"value": "juniper",
+					"label": "Juniper",
+					"description": null
+				},
+				{
+					"value": "bubbie",
+					"label": "Bubbie",
+					"description": null
+				},
+				{
+					"value": "breeze",
+					"label": "Breeze",
+					"description": null
+				},
+				{
+					"value": "orbit",
+					"label": "Spruce",
+					"description": null
+				},
+				{
+					"value": "maple",
+					"label": "Maple",
+					"description": null
+				},
+				{
+					"value": "ember",
+					"label": "Ember",
+					"description": null
+				},
+				{
+					"value": "cove",
+					"label": "Cove",
+					"description": null
+				},
+				{
+					"value": "glimmer",
+					"label": "Sol",
+					"description": null
+				},
+				{
+					"value": "aube",
+					"label": "Aube",
+					"description": null
+				},
+				{
+					"value": "rivage",
+					"label": "Rivage",
+					"description": null
+				},
+				{
+					"value": "miko",
+					"label": "Miko",
+					"description": null
+				},
+				{
+					"value": "sonna",
+					"label": "Sonna",
+					"description": null
+				},
+				{
+					"value": "leher",
+					"label": "Leher",
+					"description": null
+				},
+				{
+					"value": "neer",
+					"label": "Neer",
+					"description": null
+				},
+				{
+					"value": "himari",
+					"label": "Himari",
+					"description": null
+				},
+				{
+					"value": "rindo",
+					"label": "Rindō",
+					"description": null
+				},
+				{
+					"value": "hanul",
+					"label": "Hanul",
+					"description": null
+				},
+				{
+					"value": "haetsal",
+					"label": "Haetsal",
+					"description": null
+				},
+				{
+					"value": "viola",
+					"label": "Viola",
+					"description": null
+				},
+				{
+					"value": "rio",
+					"label": "Rio",
+					"description": null
+				},
+				{
+					"value": "tonada",
+					"label": "Tonada",
+					"description": null
+				},
+				{
+					"value": "faro",
+					"label": "Faro",
+					"description": null
+				},
+				{
+					"value": "tinta",
+					"label": "Tinta",
+					"description": null
+				},
+				{
+					"value": "arrullo",
+					"label": "Arrullo",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "live.inputDevice",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Microphone",
+			"description": "Microphone of live voice sessions on this machine, by device id; empty uses the system default",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.outputDevice",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Speaker",
+			"description": "Speaker of live voice sessions on this machine, by device id; empty uses the system default",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.echoCancellation",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Echo Cancellation",
+			"description": "Remove the call's own voice from this machine's microphone, so speakers work without headphones",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.noiseSuppression",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Noise Suppression",
+			"description": "Suppress steady background noise in this machine's microphone during live calls",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.autoGain",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Auto Gain",
+			"description": "Level this machine's microphone volume automatically during live calls",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.endpoint",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Endpoint",
+			"description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex or Stencil Cloud; empty uses live.provider",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.apiKey",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Endpoint API Key",
+			"description": "Bearer key sent only to the live endpoint: a literal, an environment variable name, or !command",
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "live.sleepPrevention",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Sleep Prevention",
+			"description": "Keep the machine awake for the whole connected live call, including while listening and between turns; manual locking still works",
+			"warning": null,
+			"options": [
+				{
+					"value": "off",
+					"label": "Off",
+					"description": "Hold nothing beyond power.sleepPrevention during agent turns"
+				},
+				{
+					"value": "idle",
+					"label": "Prevent Idle Sleep",
+					"description": "Keep the system awake (macOS `caffeinate -i`)"
+				},
+				{
+					"value": "display",
+					"label": "Prevent Display Sleep",
+					"description": "Also keep the display from idle-sleeping (macOS `caffeinate -i -d`)"
+				}
+			]
+		},
+		{
 			"id": "collab.relayUrl",
 			"tab": "interaction",
 			"group": "Collab",
@@ -10622,12 +10965,23 @@
 		},
 		{
 			"id": "spotlight.model",
-			"tab": null,
-			"group": null,
-			"label": null,
-			"description": null,
+			"tab": "tools",
+			"group": "Developer",
+			"label": "Spotlight Model",
+			"description": "Ranker used by Spotlight. For a custom endpoint, set its model ID in spotlight.model.",
 			"warning": null,
-			"options": null
+			"options": [
+				{
+					"value": "whiskers-latest",
+					"label": "whiskers-latest",
+					"description": null
+				},
+				{
+					"value": "whiskers-1.0.0",
+					"label": "whiskers-1.0.0",
+					"description": null
+				}
+			]
 		},
 		{
 			"id": "spotlight.thinking",
@@ -10748,6 +11102,13 @@
 		{
 			"name": "vibe",
 			"description": "Toggle vibe mode (direct persistent fast/good worker sessions; read-only toolset)",
+			"aliases": [],
+			"dynamicDescription": true,
+			"subcommands": []
+		},
+		{
+			"name": "precise",
+			"description": "Toggle precise mode (auto-continues when Jev detects cut corners)",
 			"aliases": [],
 			"dynamicDescription": true,
 			"subcommands": []
@@ -10931,6 +11292,10 @@
 					"description": "Apply a saved preset"
 				},
 				{
+					"name": "clear",
+					"description": "Leave the current preset for the configured role models"
+				},
+				{
 					"name": "delete",
 					"description": "Delete a saved preset"
 				}
@@ -10989,6 +11354,10 @@
 				{
 					"name": "max",
 					"description": "Maximum reasoning the model supports"
+				},
+				{
+					"name": "persistent",
+					"description": "Sustained reasoning for long-running tasks"
 				},
 				{
 					"name": "auto",
@@ -11272,6 +11641,13 @@
 					"description": "Spend a saved provider rate-limit reset"
 				}
 			]
+		},
+		{
+			"name": "wrapped",
+			"description": "Replay your year in omp, Wrapped-style",
+			"aliases": [],
+			"dynamicDescription": false,
+			"subcommands": []
 		},
 		{
 			"name": "stats",
@@ -11569,6 +11945,24 @@
 				{
 					"name": "soft",
 					"description": "Summarize locally with the active model (skip server compaction)"
+				}
+			]
+		},
+		{
+			"name": "reload",
+			"description": "Reload everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; breaks the prompt cache once",
+			"aliases": [
+				"refresh"
+			],
+			"dynamicDescription": true,
+			"subcommands": [
+				{
+					"name": "tree",
+					"description": "Also reload every live subagent below this session"
+				},
+				{
+					"name": "keep",
+					"description": "Reload without breaking the prompt cache; changes apply at the next prompt refresh"
 				}
 			]
 		},
@@ -11922,13 +12316,6 @@
 			]
 		},
 		{
-			"name": "reload-plugins",
-			"description": "Reload plugin skills, commands, agents, and MCP (restart for extension hooks/tools)",
-			"aliases": [],
-			"dynamicDescription": false,
-			"subcommands": []
-		},
-		{
 			"name": "skills",
 			"description": "Search, install, and update registry skills; review learned skills",
 			"aliases": [],
@@ -11971,7 +12358,7 @@
 		},
 		{
 			"name": "live",
-			"description": "Start Codex-backed realtime voice mode",
+			"description": "Start realtime voice mode (Codex or Stencil Cloud)",
 			"aliases": [],
 			"dynamicDescription": false,
 			"subcommands": []
@@ -12060,6 +12447,18 @@
 				"lead": "Services, provider protocols, timeouts and privacy."
 			}
 		],
+		"settingTabs": [
+			"appearance",
+			"model",
+			"interaction",
+			"context",
+			"memory",
+			"files",
+			"shell",
+			"tools",
+			"tasks",
+			"providers"
+		],
 		"groups": {
 			"appearance": [
 				"Theme",
@@ -12143,21 +12542,10 @@
 				"Tiny Model",
 				"Protocol",
 				"Timeouts",
-				"Privacy"
+				"Privacy",
+				"Beta"
 			]
-		},
-		"settingTabs": [
-			"appearance",
-			"model",
-			"interaction",
-			"context",
-			"memory",
-			"files",
-			"shell",
-			"tools",
-			"tasks",
-			"providers"
-		]
+		}
 	},
 	"uiStrings": {
 		"source": "omp 19.4.9 bundle strings; 只收字面量 + UI 角色键证据（按钮/选项/标题/短状态行）",
