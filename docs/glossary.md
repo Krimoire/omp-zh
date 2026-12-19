@@ -91,6 +91,6 @@
 
 设置项选项标签若本身是参数值/枚举词，原样保留英文，不译；白名单在 `scripts/proper-nouns.json`：
 
-- 思考强度：`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`
+- 思考强度：`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`，以及模型面板/设置里的标题格 `Auto`、`Minimal`、`Off`、`off`
 - 文本冗长度：`Low`、`Medium`、`High`
 - TTSR 中断模式：`always`、`prose-only`、`tool-only`、`never`
