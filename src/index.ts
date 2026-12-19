@@ -1,5 +1,5 @@
 /**
- * omp-zh —— oh-my-pi 19.5.0 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.8.2 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -369,7 +369,7 @@ function doctorText(): string {
 		"【注入面】",
 		`  settings: applied=${runtime.settings.applied} rewritten=${runtime.settings.stats.settings + runtime.settings.stats.options + runtime.settings.stats.groups + runtime.settings.stats.groupTitles} skipped=${runtime.settings.stats.skipped} failed=${runtime.settings.stats.failed.length}`,
 		...runtime.settings.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
-		`  commands: applied=${runtime.commands.applied} rewritten=${runtime.commands.stats.commands + runtime.commands.stats.subcommands} skipped=${runtime.commands.stats.skipped} failed=${runtime.commands.stats.failed.length}`,
+		`  commands: applied=${runtime.commands.applied} rewritten=${runtime.commands.stats.commands + runtime.commands.stats.subcommands + runtime.commands.stats.dynamic} skipped=${runtime.commands.stats.skipped} failed=${runtime.commands.stats.failed.length}`,
 		...runtime.commands.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
 		`  chrome: active=${runtime.chrome.active} wrapped=${runtime.chrome.stats.wrapped}`,
 		`  completion: ok=${runtime.faces.completion.ok}`,
@@ -502,7 +502,7 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 export default function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
-	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.5.0`）才是可靠来源。
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.8.2`）才是可靠来源。
 	const version = (root as { VERSION?: unknown }).VERSION;
 	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();
@@ -557,9 +557,9 @@ export default function ompZh(pi: ExtensionApiLike): void {
 		resetSnapshotCache();
 		const snapshot = loadSnapshot(runtime.diagnostics, runtime.upstream);
 		runtime.pendingSnapshot = snapshot.pending ?? null;
+		if (runtime.config.enabled) applyAll();
 		installChrome(ctx);
 		installCompletion(ctx);
-		if (runtime.config.enabled) applyAll();
 		const report = runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
 		// 宿主入口已全部读过一遍，这时再记自检：入口在加载期判会误报（根包副作用尚未注册设置项）。
 		checkHost();

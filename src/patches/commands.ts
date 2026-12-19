@@ -2,7 +2,7 @@
  * 斜杠命令说明汉化。
  *
  * 注入方式是**装 getter**（`description` / `subcommands[].description`），不是把属性值改成译文：
- *  getter → 当前词表命中就用当前译文，否则回落到首次 `apply()` 抓到的英文原文 → `translator.current()`；
+ *  getter → 按命令 key 取当前译文，未命中回落到首次 `apply()` 抓到的英文原文；
  *  动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
  *
  * 这样 `/zh-cn reload`、`/zh-cn on|off`、`/zh-cn scope` 都即时生效：宿主每次读描述都会经过这里的 getter，
@@ -106,7 +106,7 @@ function hookCommand(
 }
 
 /** 注入层：`ALL` 三层齐装，`TABLE` 只装 TUI 快照（`/` 补全与内联提示读的那份）。 */
-export const Layers = { ALL: ["all"], TABLE: ["table"] } as const;
+export const Layers = { ALL: "all", TABLE: "table" } as const;
 export type Layer = (typeof Layers)[keyof typeof Layers];
 type LayerInput = readonly Layer[];
 
@@ -192,7 +192,14 @@ export class CommandsPatch {
 						return [{ name: sub.name, description: typeof sub.description === "string" ? sub.description : null }];
 					})
 				: [];
-			return [{ name: spec.name, description: typeof description === "string" ? description : null, subcommands }];
+			return [
+				{
+					name: spec.name,
+					description: typeof description === "string" ? description : null,
+					dynamicDescription: typeof spec.getTuiAutocompleteDescription === "function",
+					subcommands,
+				},
+			];
 		});
 	}
 
@@ -208,7 +215,7 @@ export class CommandsPatch {
 			throw new Error(reason);
 		}
 		this.#ctx = { translator, diagnostics, sources };
-		this.#patch(Layers.ALL);
+		this.#patch([Layers.ALL]);
 		this.#applied = true;
 		return this.stats;
 	}
@@ -222,7 +229,7 @@ export class CommandsPatch {
 	applyTable(ctx: { translator: Translator; diagnostics: Diagnostics; sources: Map<string, string> }): CommandsStats {
 		if (this.#tableApplied) return this.stats;
 		this.#ctx = ctx;
-		this.#patch(Layers.TABLE);
+		this.#patch([Layers.TABLE]);
 		this.#tableApplied = true;
 		return this.stats;
 	}
@@ -263,8 +270,21 @@ export class CommandsPatch {
 		const hook = (target: object, key: string, sourceKey: string, original: string): boolean => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
 			const [name, sub] = sourceKey.split(":");
-			translator.setTranslation(sourceKey, translator.command(name, sub));
-			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), key, sourceKey);
+			translator.setTranslation(sourceKey, translator.command(name, sub), original);
+			return set(target, key, () => translator.translation(sourceKey, sources.get(sourceKey)!), key, sourceKey);
+		};
+		// 19.8.2 起内置命令带 `getTuiAutocompleteDescription(runtime)` 动态描述；三层各自装包装器，
+		// 返回值走普通文案翻译（命中 ui.json 的 exact/regex 模板，如 `Plan: off` → `计划：关闭`）。
+		const hookDynamic = (record: CommandSpec): void => {
+			const descriptor = Object.getOwnPropertyDescriptor(record, "getTuiAutocompleteDescription");
+			const original = descriptor && "value" in descriptor ? descriptor.value : record.getTuiAutocompleteDescription;
+			if (typeof original !== "function") return;
+			const name = record.name as string;
+			const wrapped = function (this: unknown, ...args: unknown[]): unknown {
+				const value = (original as (...a: unknown[]) => unknown).apply(this, args);
+				return typeof value === "string" && value.length > 0 ? translator.text(value) : value;
+			};
+			if (set(record, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
 		};
 		const lists: Array<[string, readonly unknown[], Layer]> = [];
 		if (layers.includes(Layers.ALL)) {
@@ -284,7 +304,16 @@ export class CommandsPatch {
 					continue;
 				}
 				const own = Object.getOwnPropertyDescriptor(record, "description");
-				hookCommand(record, layer, { stats }, typeof own?.value === "string" ? own.value : "", hook);
+				// 19.8.2 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
+				// 注册表那层读一次 getter 取英文原文；拷贝层转发到注册表，不重复装 getter。
+				const original =
+					typeof own?.value === "string"
+						? own.value
+						: layer === "internal" && typeof record.description === "string"
+							? record.description
+							: "";
+				hookCommand(record, layer, { stats }, original, hook);
+				hookDynamic(record);
 			}
 		}
 		for (const [, , group] of lists) {
@@ -292,7 +321,7 @@ export class CommandsPatch {
 			own.push(...restores.slice(before));
 			this.#byLayer.set(group, own);
 		}
-		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE);
+		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE) || layers.includes(Layers.ALL);
 	}
 
 	revert(diagnostics: Diagnostics): void {

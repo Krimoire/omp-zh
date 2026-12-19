@@ -163,8 +163,10 @@ class Translator {
 	 *
 	 * 命令说明的内容常常就是另一条命令的译文（`/add-dir` 的 TUI 候选描述正好就是它的词表译文），
 	 * 按内容查表会绕回同一个中文；补全候选与带 key 的注入按 key 取才稳。
+	 * 同时记住该译文的英文原文：19.8.2 起命令候选可能带动态描述（如 `Plan: off`），
+	 * 这类文本与静态原文不同，必须回落走普通文案模板，不能被静态译文覆盖。
 	 */
-	#overrides = new Map<string, string>();
+	#overrides = new Map<string, { zh: string | undefined; source: string }>();
 
 	constructor(catalog: Catalog = emptyCatalog(), cacheSize = DEFAULT_CACHE_SIZE) {
 		this.#catalog = catalog;
@@ -184,15 +186,19 @@ class Translator {
 		this.#spanCache.clear();
 	}
 
-	/** 记录一条按 key 的当前译文；传 `undefined` 撤销。 */
-	setTranslation(key: string, zh: string | undefined): void {
-		if (zh === undefined) this.#overrides.delete(key);
-		else this.#overrides.set(key, zh);
+	/** 记录一条按 key 的当前译文与对应的英文原文。 */
+	setTranslation(key: string, zh: string | undefined, source: string): void {
+		this.#overrides.set(key, { zh, source });
 	}
 
-	/** 按 key 取当前译文；没记录就返回原文，调用方据此决定是否替换。 */
+	/**
+	 * 按 key 取当前译文：文本仍等于静态原文时用按 key 的译文，否则按普通文案翻译。
+	 * 没记录也走普通文案翻译（动态描述可能只命中 ui.json 的模板）。
+	 */
 	translation(key: string, original: string): string {
-		return this.#overrides.get(key) ?? original;
+		const entry = this.#overrides.get(key);
+		if (entry && original === entry.source) return entry.zh ?? original;
+		return this.text(original);
 	}
 
 	/**
@@ -463,7 +469,7 @@ function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 
 
 /** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
-const SNAPSHOT_FILE_NAME = "snapshot-19.5.0.json";
+const SNAPSHOT_FILE_NAME = "snapshot-19.8.2.json";
 
 /**
  * 仓库根。
@@ -1319,7 +1325,7 @@ function formatDoctor(report: DoctorReport): string {
 /**
  * 界面文案（chrome 面）。
  *
- * 19.5.0 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.8.2 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -1388,7 +1394,8 @@ function translateCompletionItem<T extends CompletionItem>(translator: Translato
 	for (const name of keys) {
 		const value = item[name];
 		if (typeof value !== "string" || value.length === 0) continue;
-		// 有 key（命令说明）就按 key 取：说明文本常与自己的译文相同，按内容查表会绕回中文。
+		// 有 key（命令说明）就按 key 取：静态原文命中按 key 的译文；动态描述（`Plan: off` 等）
+		// 与静态原文不同，由 `translation()` 回落到普通文案模板。
 		const zh = key !== undefined ? translator.translation(key, value) : translator.text(value);
 		if (zh === value) continue;
 		next ??= { ...item };
@@ -1439,7 +1446,7 @@ function createArgumentTranslator(translator: Translator, isActive: () => boolea
 /**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.5.0 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.2 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */
@@ -1737,7 +1744,7 @@ function commandCompleter(live: () => Translator, isActive: () => boolean, sourc
  * 斜杠命令说明汉化。
  *
  * 注入方式是**装 getter**（`description` / `subcommands[].description`），不是把属性值改成译文：
- *  getter → 当前词表命中就用当前译文，否则回落到首次 `apply()` 抓到的英文原文 → `translator.current()`；
+ *  getter → 按命令 key 取当前译文，未命中回落到首次 `apply()` 抓到的英文原文；
  *  动态描述（`getTuiAutocompleteDescription(runtime)`）包一层，只翻译它返回的字符串。
  *
  * 这样 `/zh-cn reload`、`/zh-cn on|off`、`/zh-cn scope` 都即时生效：宿主每次读描述都会经过这里的 getter，
@@ -1839,7 +1846,7 @@ function hookCommand(
 }
 
 /** 注入层：`ALL` 三层齐装，`TABLE` 只装 TUI 快照（`/` 补全与内联提示读的那份）。 */
-const Layers = { ALL: ["all"], TABLE: ["table"] } as const;
+const Layers = { ALL: "all", TABLE: "table" } as const;
 type Layer = (typeof Layers)[keyof typeof Layers];
 type LayerInput = readonly Layer[];
 
@@ -1925,7 +1932,14 @@ class CommandsPatch {
 						return [{ name: sub.name, description: typeof sub.description === "string" ? sub.description : null }];
 					})
 				: [];
-			return [{ name: spec.name, description: typeof description === "string" ? description : null, subcommands }];
+			return [
+				{
+					name: spec.name,
+					description: typeof description === "string" ? description : null,
+					dynamicDescription: typeof spec.getTuiAutocompleteDescription === "function",
+					subcommands,
+				},
+			];
 		});
 	}
 
@@ -1941,7 +1955,7 @@ class CommandsPatch {
 			throw new Error(reason);
 		}
 		this.#ctx = { translator, diagnostics, sources };
-		this.#patch(Layers.ALL);
+		this.#patch([Layers.ALL]);
 		this.#applied = true;
 		return this.stats;
 	}
@@ -1955,7 +1969,7 @@ class CommandsPatch {
 	applyTable(ctx: { translator: Translator; diagnostics: Diagnostics; sources: Map<string, string> }): CommandsStats {
 		if (this.#tableApplied) return this.stats;
 		this.#ctx = ctx;
-		this.#patch(Layers.TABLE);
+		this.#patch([Layers.TABLE]);
 		this.#tableApplied = true;
 		return this.stats;
 	}
@@ -1996,8 +2010,21 @@ class CommandsPatch {
 		const hook = (target: object, key: string, sourceKey: string, original: string): boolean => {
 			if (!sources.has(sourceKey)) sources.set(sourceKey, original);
 			const [name, sub] = sourceKey.split(":");
-			translator.setTranslation(sourceKey, translator.command(name, sub));
-			return set(target, key, () => translator.current(sources.get(sourceKey)!, sources), key, sourceKey);
+			translator.setTranslation(sourceKey, translator.command(name, sub), original);
+			return set(target, key, () => translator.translation(sourceKey, sources.get(sourceKey)!), key, sourceKey);
+		};
+		// 19.8.2 起内置命令带 `getTuiAutocompleteDescription(runtime)` 动态描述；三层各自装包装器，
+		// 返回值走普通文案翻译（命中 ui.json 的 exact/regex 模板，如 `Plan: off` → `计划：关闭`）。
+		const hookDynamic = (record: CommandSpec): void => {
+			const descriptor = Object.getOwnPropertyDescriptor(record, "getTuiAutocompleteDescription");
+			const original = descriptor && "value" in descriptor ? descriptor.value : record.getTuiAutocompleteDescription;
+			if (typeof original !== "function") return;
+			const name = record.name as string;
+			const wrapped = function (this: unknown, ...args: unknown[]): unknown {
+				const value = (original as (...a: unknown[]) => unknown).apply(this, args);
+				return typeof value === "string" && value.length > 0 ? translator.text(value) : value;
+			};
+			if (set(record, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
 		};
 		const lists: Array<[string, readonly unknown[], Layer]> = [];
 		if (layers.includes(Layers.ALL)) {
@@ -2017,7 +2044,16 @@ class CommandsPatch {
 					continue;
 				}
 				const own = Object.getOwnPropertyDescriptor(record, "description");
-				hookCommand(record, layer, { stats }, typeof own?.value === "string" ? own.value : "", hook);
+				// 19.8.2 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
+				// 注册表那层读一次 getter 取英文原文；拷贝层转发到注册表，不重复装 getter。
+				const original =
+					typeof own?.value === "string"
+						? own.value
+						: layer === "internal" && typeof record.description === "string"
+							? record.description
+							: "";
+				hookCommand(record, layer, { stats }, original, hook);
+				hookDynamic(record);
 			}
 		}
 		for (const [, , group] of lists) {
@@ -2025,7 +2061,7 @@ class CommandsPatch {
 			own.push(...restores.slice(before));
 			this.#byLayer.set(group, own);
 		}
-		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE);
+		this.#tableApplied = this.#tableApplied || layers.includes(Layers.TABLE) || layers.includes(Layers.ALL);
 	}
 
 	revert(diagnostics: Diagnostics): void {
@@ -2470,7 +2506,7 @@ function scopeIncludes(config: ZhConfig, area: Exclude<ZhScope, "all">): boolean
 
 // ── index.ts ──
 /**
- * omp-zh —— oh-my-pi 19.5.0 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.8.2 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -2831,7 +2867,7 @@ function doctorText(): string {
 		"【注入面】",
 		`  settings: applied=${runtime.settings.applied} rewritten=${runtime.settings.stats.settings + runtime.settings.stats.options + runtime.settings.stats.groups + runtime.settings.stats.groupTitles} skipped=${runtime.settings.stats.skipped} failed=${runtime.settings.stats.failed.length}`,
 		...runtime.settings.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
-		`  commands: applied=${runtime.commands.applied} rewritten=${runtime.commands.stats.commands + runtime.commands.stats.subcommands} skipped=${runtime.commands.stats.skipped} failed=${runtime.commands.stats.failed.length}`,
+		`  commands: applied=${runtime.commands.applied} rewritten=${runtime.commands.stats.commands + runtime.commands.stats.subcommands + runtime.commands.stats.dynamic} skipped=${runtime.commands.stats.skipped} failed=${runtime.commands.stats.failed.length}`,
 		...runtime.commands.stats.failed.slice(0, 20).map(f => `      ✗ ${f.key} ${f.field}：${f.reason}`),
 		`  chrome: active=${runtime.chrome.active} wrapped=${runtime.chrome.stats.wrapped}`,
 		`  completion: ok=${runtime.faces.completion.ok}`,
@@ -2964,7 +3000,7 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
-	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.5.0`）才是可靠来源。
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.8.2`）才是可靠来源。
 	const version = (root as { VERSION?: unknown }).VERSION;
 	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();
@@ -3019,9 +3055,9 @@ function ompZh(pi: ExtensionApiLike): void {
 		resetSnapshotCache();
 		const snapshot = loadSnapshot(runtime.diagnostics, runtime.upstream);
 		runtime.pendingSnapshot = snapshot.pending ?? null;
+		if (runtime.config.enabled) applyAll();
 		installChrome(ctx);
 		installCompletion(ctx);
-		if (runtime.config.enabled) applyAll();
 		const report = runDoctor(runtime.catalog, runtime.diagnostics, runtime.upstream);
 		// 宿主入口已全部读过一遍，这时再记自检：入口在加载期判会误报（根包副作用尚未注册设置项）。
 		checkHost();

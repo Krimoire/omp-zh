@@ -1,8 +1,8 @@
 # omp-zh
 
-`oh-my-pi`（omp）**19.5.0** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
+`oh-my-pi`（omp）**19.8.2** 的简体中文汉化扩展。用 TypeScript 源码直接加载，无需编译。
 
-> 只针对 omp 19.5.0 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
+> 只针对 omp 19.8.2 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
 > `/zh-cn doctor` 会按新版本自动重检（没有该版本快照时按“上游有、词表没有”判缺词，并在会话结束时
 > 把新快照写到 `<agentDir>/omp-zh-pending/`），再跑 `bun scripts/coverage.ts` 补词表即可。
 
@@ -11,7 +11,7 @@
 | 注入面 | 内容 | 入口 |
 |---|---|---|
 | settings | 设置项名称、说明、告警、选项标签、分组标题 | `config/registry` 的 `all()` + `config/settings-defs` 的 `TAB_GROUPS`（装 getter，见下） |
-| commands | 斜杠命令与子命令说明（`/help`、补全、ACP） | `slash-commands/builtin-registry` 的 `BUILTIN_SLASH_COMMANDS_INTERNAL` |
+| commands | 斜杠命令与子命令说明（`/help`、补全、ACP），含 `getTuiAutocompleteDescription` 动态描述 | `slash-commands/builtin-registry` 的 `BUILTIN_SLASH_COMMANDS_INTERNAL` |
 | completion | 补全列表里的 `description` / `nativeDetail` / `hint` / `state`（**只覆盖命令名层**） | `ctx.ui.addAutocompleteProvider` |
 | chrome | 本扩展发出的提示、经本扩展调用 `ctx.ui.*` 的文案 | 包装 `ctx.ui.notify/confirm/select/input` |
 | 扩展自身 | `/zh-cn`、`/zhcn` 的全部提示 | 本扩展 |
@@ -21,17 +21,18 @@
 
 ### 已知边界
 
-- **标签页名 / 导语：不支持。** 19.5.0 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
+- **标签页名 / 导语：不支持。** 19.8.2 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
   `/zh-cn status` 会如实标注“不支持”。
-- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.5.0 已无 `Text` 类可包，
+- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.8.2 已无 `Text` 类可包，
   扩展只能翻译“自己经手”的消息。用 `/zh-cn capture on` 可以把遗漏文案收集到日志。
-- **`/命令 参数` 那一层不在 completion 面。** 19.5.0 的 composer 把命令对象交给
+- **`/命令 参数` 那一层不在 completion 面。** 19.8.2 的 composer 把命令对象交给
   `CombinedAutocompleteProvider`，参数补全只认命令自己的 `getArgumentCompletions`，不经过扩展 provider。
   所以扩展命令要自己挂补全器（`/zh-cn` 就是这么做的，见 `src/zh-command.ts`），扩展侧的 provider 只能翻命令名层。
 - **hot reload 是即时的，但只到“实时读取”的那一层。** 设置面板条目、命令描述（`/help`、补全、ACP）都装成查当前词表的 getter，
   `/zh-cn reload` / `on` / `off` / `scope` 之后下一次读就是新词表，不需要重开会话；唯独已渲染的终端画面要等宿主重绘
   （`ctx.ui.requestRender()` 会立刻请求）。
-- 不含 `ui.tab` 的 170 个设置项不出现在面板里（registry 中也没有 label/description），不翻译。
+- 不含 `ui.tab` 的 173 个设置项不出现在面板里（registry 中也没有 label/description），不翻译。
+- 思考强度、文本冗长度、TTSR 中断模式等枚举参数词（`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`、`Low`、`Medium`、`High`、`always`、`prose-only`、`tool-only`、`never`）保持英文原文，不翻译。
 
 ## 安装
 
@@ -54,7 +55,7 @@ extensions:
 
 ### 为什么必须用 dist 单文件
 
-omp 19.5.0 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
+omp 19.8.2 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
 实测（`/tmp/mini/entry.ts` 分别 import `./a.ts`、`/tmp/mini/b.ts`、运行时 `await import`）：
 
 | 形式 | 结果 |
@@ -116,18 +117,18 @@ omp 19.5.0 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
   ✓ slash-commands/builtin-registry
   ✓ @oh-my-pi/pi-coding-agent getAgentDir()
 【注入面】
-  settings: applied=true rewritten=847 skipped=0 failed=0
+  settings: applied=true rewritten=2619 skipped=0 failed=0
       ✗ theme.dark ui.label：属性不可写且不可配置   ← 仅在有失败时出现，逐键列出
-  commands: applied=true rewritten=250 skipped=0 failed=0
+  commands: applied=true rewritten=443 skipped=0 failed=0
   chrome: active=true wrapped=4
   completion: ok=true
-  catalog: files=6 entries=1596
+  catalog: files=7 entries=1759
 【自检】
-  ✓ settings.ui 条目：预期 522 / 实际 522
-  ✗ BUILTIN_SLASH_COMMANDS_INTERNAL 命令：预期 93 / 实际 92
+  ✓ settings.ui 条目：预期 540 / 实际 540
+  ✗ BUILTIN_SLASH_COMMANDS_INTERNAL 命令：预期 96 / 实际 95
       差集：model
-  ✓ 子命令：预期 157 / 实际 157
-  ✓ TAB_GROUPS 分组：预期 63 / 实际 63
+  ✓ 子命令：预期 164 / 实际 164
+  ✓ TAB_GROUPS 分组：预期 64 / 实际 64
   ✓ SETTING_TABS 标签页：预期 10 / 实际 10
   ✗ 孤儿词条 settings：1 条
       - not.a.real.setting
@@ -146,13 +147,14 @@ omp 19.5.0 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 
 | 类别 | 覆盖 |
 |---|---|
-| 设置项（label + description） | 522 / 522 |
-| 命令与子命令 | 250 / 250 |
-| 设置分组 | 63 / 63 |
-| 选项标签 | 513 / 513 |
+| 设置项（label + description） | 540 / 540 |
+| 命令与子命令 | 260 / 260 |
+| 设置分组 | 64 / 64 |
+| 选项标签 | 567 / 567 |
 | 界面文案 exact | 248 / 248 |
 
 产品专名、字体/格式名、量化档位与采样后缀（如 `Nerd Font`、`q4`、`:nitro`、`Amazon S3`）按汉化边界保留英文，
+枚举参数词（如思考强度 `auto`/`min`/`low`/`medium`/`high`/`xhigh`/`max`/`persistent`）同样保留原文；
 白名单在 `scripts/proper-nouns.json`，`coverage.ts` 会跳过它们；纯数字、百分比、倍数（`0.5`、`20%`、`1.2×`）同理。
 
 
@@ -181,7 +183,7 @@ omp 19.5.0 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 
 ## 开发
 
-- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.5.0 会 `ResolveMessage`
+- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.8.2 会 `ResolveMessage`
   （宿主只重写静态 import）。
 - 加载期只注册与读词表，不碰上游、不调用 `pi.sendMessage()` 等运行时动作；后台定时器用 `ctx.setInterval`。
 - **注入一律装 getter，不写死译文**：`commands.ts` / `settings.ts` 把 `description`、`ui.label`、`ui.options[].description`、

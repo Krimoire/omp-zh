@@ -151,8 +151,10 @@ export class Translator {
 	 *
 	 * 命令说明的内容常常就是另一条命令的译文（`/add-dir` 的 TUI 候选描述正好就是它的词表译文），
 	 * 按内容查表会绕回同一个中文；补全候选与带 key 的注入按 key 取才稳。
+	 * 同时记住该译文的英文原文：19.8.2 起命令候选可能带动态描述（如 `Plan: off`），
+	 * 这类文本与静态原文不同，必须回落走普通文案模板，不能被静态译文覆盖。
 	 */
-	#overrides = new Map<string, string>();
+	#overrides = new Map<string, { zh: string | undefined; source: string }>();
 
 	constructor(catalog: Catalog = emptyCatalog(), cacheSize = DEFAULT_CACHE_SIZE) {
 		this.#catalog = catalog;
@@ -172,15 +174,19 @@ export class Translator {
 		this.#spanCache.clear();
 	}
 
-	/** 记录一条按 key 的当前译文；传 `undefined` 撤销。 */
-	setTranslation(key: string, zh: string | undefined): void {
-		if (zh === undefined) this.#overrides.delete(key);
-		else this.#overrides.set(key, zh);
+	/** 记录一条按 key 的当前译文与对应的英文原文。 */
+	setTranslation(key: string, zh: string | undefined, source: string): void {
+		this.#overrides.set(key, { zh, source });
 	}
 
-	/** 按 key 取当前译文；没记录就返回原文，调用方据此决定是否替换。 */
+	/**
+	 * 按 key 取当前译文：文本仍等于静态原文时用按 key 的译文，否则按普通文案翻译。
+	 * 没记录也走普通文案翻译（动态描述可能只命中 ui.json 的模板）。
+	 */
 	translation(key: string, original: string): string {
-		return this.#overrides.get(key) ?? original;
+		const entry = this.#overrides.get(key);
+		if (entry && original === entry.source) return entry.zh ?? original;
+		return this.text(original);
 	}
 
 	/**

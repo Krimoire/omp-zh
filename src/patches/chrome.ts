@@ -1,7 +1,7 @@
 /**
  * 界面文案（chrome 面）。
  *
- * 19.5.0 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.8.2 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -72,7 +72,8 @@ export function translateCompletionItem<T extends CompletionItem>(translator: Tr
 	for (const name of keys) {
 		const value = item[name];
 		if (typeof value !== "string" || value.length === 0) continue;
-		// 有 key（命令说明）就按 key 取：说明文本常与自己的译文相同，按内容查表会绕回中文。
+		// 有 key（命令说明）就按 key 取：静态原文命中按 key 的译文；动态描述（`Plan: off` 等）
+		// 与静态原文不同，由 `translation()` 回落到普通文案模板。
 		const zh = key !== undefined ? translator.translation(key, value) : translator.text(value);
 		if (zh === value) continue;
 		next ??= { ...item };
@@ -123,7 +124,7 @@ export function createArgumentTranslator(translator: Translator, isActive: () =>
 /**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.5.0 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.2 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */

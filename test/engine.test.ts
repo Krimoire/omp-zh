@@ -139,6 +139,22 @@ describe("Translator.current（热更新）", () => {
 	});
 });
 
+describe("按 key 译文", () => {
+	test("静态原文命中按 key 译文；动态描述回落到文案模板", () => {
+		const t = new Translator(
+			catalog({
+				commands: { plan: "开关计划模式" },
+				exact: { "Plan: off": "计划：关闭" },
+			}),
+		);
+		t.setTranslation("plan", t.command("plan"), "Toggle plan mode");
+		expect(t.translation("plan", "Toggle plan mode")).toBe("开关计划模式");
+		expect(t.translation("plan", "Plan: off")).toBe("计划：关闭");
+		// 没有按 key 记录时也走普通文案模板。
+		expect(t.translation("todos", "Plan: off")).toBe("计划：关闭");
+	});
+});
+
 describe("描述符快照", () => {
 	test("改写可写数据属性后逐字还原", () => {
 		const target = Object.defineProperty({}, "label", { value: "Dark", writable: true, enumerable: false, configurable: true });
