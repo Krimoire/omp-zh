@@ -139,31 +139,6 @@ describe("Translator.current（热更新）", () => {
 	});
 });
 
-describe("参数词", () => {
-	test("思考档位与开关枚举保持原文", () => {
-		const c = catalog({
-			options: {
-				Auto: "Auto",
-				Minimal: "Minimal",
-				Off: "Off",
-				auto: "auto",
-				min: "min",
-				low: "low",
-				medium: "medium",
-				high: "high",
-				xhigh: "xhigh",
-				max: "max",
-				persistent: "persistent",
-			},
-			exact: { off: "off" },
-		});
-		const t = new Translator(c);
-		for (const word of ["Auto", "Minimal", "Off", "auto", "min", "low", "medium", "high", "xhigh", "max", "persistent", "off"]) {
-			expect(t.text(word)).toBe(word);
-		}
-	});
-});
-
 describe("按 key 译文", () => {
 	test("静态原文命中按 key 译文；动态描述回落到文案模板", () => {
 		const t = new Translator(

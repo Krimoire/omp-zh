@@ -32,7 +32,7 @@
   `/zh-cn reload` / `on` / `off` / `scope` 之后下一次读就是新词表，不需要重开会话；唯独已渲染的终端画面要等宿主重绘
   （`ctx.ui.requestRender()` 会立刻请求）。
 - 不含 `ui.tab` 的 173 个设置项不出现在面板里（registry 中也没有 label/description），不翻译。
-- 思考强度、文本冗长度、TTSR 中断模式等枚举参数词（`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`、`Auto`、`Minimal`、`Off`、`off`、`Low`、`Medium`、`High`、`always`、`prose-only`、`tool-only`、`never`）保持英文原文，不翻译。
+- 思考强度、文本冗长度、TTSR 中断模式等枚举参数词（`auto`、`min`、`low`、`medium`、`high`、`xhigh`、`max`、`persistent`、`Low`、`Medium`、`High`、`always`、`prose-only`、`tool-only`、`never`）保持英文原文，不翻译。
 
 ## 安装
 
