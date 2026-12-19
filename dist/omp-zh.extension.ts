@@ -1763,6 +1763,7 @@ interface CommandSpec {
 	description?: unknown;
 	subcommands?: unknown;
 	getTuiAutocompleteDescription?: unknown;
+	handleTui?: unknown;
 }
 
 /**
@@ -2026,6 +2027,45 @@ class CommandsPatch {
 			};
 			if (set(record, "getTuiAutocompleteDescription", () => wrapped, "getTuiAutocompleteDescription", name)) stats.dynamic++;
 		};
+		// /wrapped 的状态句（`Wrapping up your 2026 in omp…` 等）由宿主 InteractiveMode 的
+		// showStatus/showError 直接输出，不经过命令描述或 chrome 面；在 handleTui 执行期间
+		// 临时包住 ctx 上这两个方法，调用前后还原，避免影响其他命令。
+		const hookWrappedStatus = (record: CommandSpec): void => {
+			if (record.name !== "wrapped") return;
+			const descriptor = Object.getOwnPropertyDescriptor(record, "handleTui");
+			const original = descriptor && "value" in descriptor ? descriptor.value : record.handleTui;
+			if (typeof original !== "function") return;
+			const wrapped = async function (this: unknown, ...args: unknown[]): Promise<unknown> {
+				const runtime = args[1] as { ctx?: Record<string, unknown> } | undefined;
+				const ctx = runtime?.ctx;
+				if (!ctx || typeof ctx !== "object") return (original as (...a: unknown[]) => unknown).apply(this, args);
+				const restores: Array<() => void> = [];
+				for (const key of ["showStatus", "showError"] as const) {
+					const current = ctx[key];
+					if (typeof current !== "function") continue;
+					const own = Object.getOwnPropertyDescriptor(ctx, key);
+					const patched = function (this: unknown, ...callArgs: unknown[]): unknown {
+						const next = callArgs.map(arg => (typeof arg === "string" && arg.length > 0 ? translator.text(arg) : arg));
+						return (current as (...a: unknown[]) => unknown).apply(this, next);
+					};
+					try {
+						Object.defineProperty(ctx, key, { value: patched, configurable: true, writable: true, enumerable: own?.enumerable ?? true });
+					} catch {
+						continue;
+					}
+					restores.push(() => {
+						if (own) Object.defineProperty(ctx, key, own);
+						else delete ctx[key];
+					});
+				}
+				try {
+					return await (original as (...a: unknown[]) => unknown).apply(this, args);
+				} finally {
+					for (let i = restores.length - 1; i >= 0; i--) restores[i]();
+				}
+			};
+			set(record, "handleTui", () => wrapped, "handleTui", "wrapped");
+		};
 		const lists: Array<[string, readonly unknown[], Layer]> = [];
 		if (layers.includes(Layers.ALL)) {
 			lists.push(["internal", specs(), Layers.ALL], ["defs", defs(), Layers.ALL], ["tui", tuiSnapshot(), Layers.TABLE]);
@@ -2054,6 +2094,7 @@ class CommandsPatch {
 							: "";
 				hookCommand(record, layer, { stats }, original, hook);
 				hookDynamic(record);
+				if (layer === "internal") hookWrappedStatus(record);
 			}
 		}
 		for (const [, , group] of lists) {

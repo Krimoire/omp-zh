@@ -309,7 +309,8 @@
 		"Compact: context unavailable": "压缩：上下文不可用",
 		"Reload: changes held to fold; /reload applies them now": "重载：有暂存待合并的变更；/reload 可立即应用",
 		"Reload: nothing held to fold; picks up disk edits": "重载：没有暂存待合并的变更；将拾取磁盘改动",
-		"Force: no active tools": "强制工具：无活跃工具"
+		"Force: no active tools": "强制工具：无活跃工具",
+		"Usage: /wrapped [year]": "用法：/wrapped [年份]"
 	},
 	"regex": [
 		["^Plan: on \\((.+)\\)$", "计划：开启（$1）"],
@@ -330,6 +331,9 @@
 		["^Context: (\\d+)% \\((.+)\\)$", "上下文：$1%（$2）"],
 		["^Login: waiting for (.+) callback$", "登录：等待 $1 回调"],
 		["^Compact: context (\\d+)% used$", "压缩：上下文已用 $1%"],
-		["^Force: (\\d+) active tools$", "强制工具：$1 个活跃工具"]
+		["^Force: (\\d+) active tools$", "强制工具：$1 个活跃工具"],
+		["^Wrapping up your (\\d{4}) in omp…$", "正在整理你 $1 年的 omp 回顾…"],
+		["^Not enough omp activity in (\\d{4}) yet$", "你 $1 年的 omp 活跃记录还不够"],
+		["^omp Wrapped failed: (.+)$", "omp Wrapped 失败：$1"]
 	]
 }
