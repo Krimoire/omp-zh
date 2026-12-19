@@ -7,8 +7,8 @@
 | setting / settings | 设置项 / 设置 | `settings` 指面板时译“设置” |
 | tool | 工具 | 工具名（`bash`、`read`）不译 |
 | session | 会话 | |
-| agent | 代理 | 子代理 = subagent |
-| subagent | 子代理 | |
+| agent | Agent | 不译，保留原文 |
+| subagent | Subagent | 不译，保留原文 |
 | model | 模型 | 模型 id 不译 |
 | provider | 提供方 | |
 | role | 角色 | |

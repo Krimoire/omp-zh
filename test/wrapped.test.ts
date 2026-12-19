@@ -40,15 +40,17 @@ describe("wrapped 卡片翻译", () => {
 		expect(cards[0]).toMatchObject({
 			kicker: "与 omp 共度的时光",
 			unit: "小时",
-			copy: "这是你和 omp 在 2026 年一起度过的时间：9 个整天，或 5 个四十小时工作周。",
-			foot: "并行会话合并到同一条时间线；空闲间隔 15 分钟。",
+			copy: "这是你和 omp 在 2026 年共度的时光：整整 9 天，或 5 个四十小时工作周。",
+			foot: "并行会话合并到同一条时间线；间隔不超过 15 分钟视为连续。",
 			visual: { caption: "2026 年每小时中的占比" },
 		});
-		expect(cards[1].copy).toBe("11 月 16 日至 12 月 2 日，一天都没落下。你在 353 天里出现了 93 天，而且你当前的另一段连续纪录已经到 11 天了。");
+		expect(cards[1]).toMatchObject({ kicker: "连续纪录", unit: "天不间断" });
+		expect(cards[1].copy).toBe("11 月 16 日至 12 月 2 日，一天不落。353 天里你有 93 天来过；如今又一段连续纪录已走到 11 天。");
 		expect(cards[2]).toMatchObject({
+			kicker: "最晚的一夜",
 			hero: "00:56",
-			unit: "你终于停下来的时刻",
-			copy: "你在 12 月 5 日的 23:44 坐到 omp 前。最后一条提示词出现在 12:56（次日凌晨），1.2 小时后，共 16 条提示词。",
+			unit: "终于停下的时刻",
+			copy: "12 月 5 日 23:44，你在 omp 前坐下。最后一条提示词直到次日凌晨 00:56——1.2 小时、16 条提示词之后。",
 			visual: { caption: "16 条提示词 · 1.2 小时 · 没有就寝时间" },
 		});
 	});
@@ -74,9 +76,9 @@ describe("wrapped 卡片翻译", () => {
 		expect(cards[0]).toMatchObject({
 			hero: "12 月",
 			unit: "66 小时",
-			copy: "8 月有 66 小时。到了 12 月，你增长了 0%：66 小时。",
+			copy: "8 月是 66 小时；到了 12 月，它增长了 0%，达到 66 小时。",
 		});
-		expect(cards[1].copy).toBe("每天 6 次。你不等错误答案说完。最频繁的一天：周三，12 月 16 日，共 121 次打断。");
+		expect(cards[1].copy).toBe("每天 6 次。错误答案别想说完。最频繁的一天：周三，12 月 16 日，共 121 次打断。");
 	});
 
 	test("项目、里程碑与 outro 汇总保留用户原文", () => {
@@ -116,17 +118,18 @@ describe("wrapped 卡片翻译", () => {
 		expect(cards[0]).toMatchObject({
 			hero: "15 天",
 			unit: "于 AUR_package",
-			copy: "在你使用 omp 的日子里，有 16% 都在 AUR_package。这个项目得到了你输入内容的 6%。",
+			copy: "在你使用 omp 的日子里，有 16% 都待在 AUR_package。你敲下的内容，有 6% 给了它。",
 			visual: { rows: [{ text: "15 天" }] },
 		});
 		expect(cards[1]).toMatchObject({
-			copy: "一切始于 8 月 2 日 23:31 的“你有哪些技能”。",
+			unit: "条提示词，一步一脚印",
+			copy: "故事始于 8 月 2 日 23:31 的“你有哪些技能”。",
 			visual: { rows: [{ lead: "8 月 2 日", text: "仍在继续" }] },
 		});
 		expect(cards[2]).toMatchObject({
 			kicker: "omp 年度回顾 2026",
 			unit: "到此收官",
-			copy: "感谢你用 omp 构建东西。2027 年见。",
+			copy: "感谢你与 omp 一起构建。2027 年见。",
 			visual: {
 				rows: [
 					{ label: "小时", value: "212" },
@@ -149,7 +152,43 @@ describe("wrapped 卡片翻译", () => {
 		const once = { ...card };
 		translateWrappedCards([card]);
 		expect(card).toEqual(once);
-		expect(card.copy).toBe("你在 9 月 8 日离开，于 11 月 9 日回来。有些东西值得回头再来。");
+		expect(card.copy).toBe("你在 9 月 8 日离开，又在 11 月 9 日回来。有些东西，值得回头。");
+	});
+
+	test("保留 Agent / Subagent 专名并润色口头禅列表", () => {
+		const cards: WrappedCardLike[] = [
+			{
+				id: "manners",
+				kicker: "Please & thank you",
+				hero: "3 : 0",
+				unit: "please : thank you",
+				copy: "Your agent did all the work and never once got a thanks.",
+			},
+			{
+				id: "army",
+				kicker: "Your army",
+				hero: "225",
+				unit: "subagents spawned",
+				copy: "Work you handed off, and omp handed off again. Biggest swarm: 30 agents in “Release prep” (December 19).",
+			},
+			{
+				id: "swear-jar",
+				kicker: "The swear jar",
+				hero: "$5",
+				unit: "owed at $1 a swear",
+				copy: "Your go-to: “d*mn” (4). Runners-up: “h*ll” (1).",
+			},
+		];
+		translateWrappedCards(cards);
+		expect(cards[0].copy).toBe("你的 Agent 包揽了所有工作，却连一句谢谢都没收到。");
+		expect(cards[1]).toMatchObject({
+			unit: "个 Subagent 已派出",
+			copy: "你交出去的工作，omp 又交了出去。最大规模的一次集群：30 个 Agent 在“Release prep”中（12 月 19 日）。",
+		});
+		expect(cards[2]).toMatchObject({
+			kicker: "脏话存钱罐",
+			copy: "你的口头禅是：“d*mn”（4 次）。其次是：“h*ll”（1 次）。",
+		});
 	});
 });
 
@@ -173,7 +212,7 @@ describe("wrapped 提示与 deck.say", () => {
 		patchWrappedDeck(deck);
 		patchWrappedDeck(deck);
 		(deck.say as (text: string) => void)("No cards starred: g saves the card shown");
-		expect(said).toEqual(["没有收藏任何卡片：g 保存当前卡片"]);
+		expect(said).toEqual(["还没有收藏卡片：g 保存当前这张"]);
 		expect(translateNotice("Saved omp-wrapped.gif · prompts and project names hidden")).toBe("已保存 omp-wrapped.gif · 提示词和项目名已隐藏");
 	});
 });

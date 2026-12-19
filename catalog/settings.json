@@ -5,7 +5,7 @@
 	},
 	"advisor.continueSeverity": {
 		"label": "顾问续接严重度",
-		"description": "顾问笔记唤醒已给出最终答案的代理所需的最低严重度。较低严重度的笔记留作对话记录末尾的卡片，随你的下一条消息送到代理"
+		"description": "顾问笔记唤醒已给出最终答案的 Agent 所需的最低严重度。较低严重度的笔记留作对话记录末尾的卡片，随你的下一条消息送到 Agent"
 	},
 	"advisor.enabled": {
 		"label": "启用顾问",
@@ -33,7 +33,7 @@
 	},
 	"advisor.syncBacklog": {
 		"label": "顾问同步积压",
-		"description": "暂停主代理直到顾问积压低于阈值。数值把等待限制在 30 秒内；strict 等待所有计划审查且不设墙钟上限。Off 关闭追赶延迟。中止、失败与释放都会解除等待"
+		"description": "暂停主 Agent 直到顾问积压低于阈值。数值把等待限制在 30 秒内；strict 等待所有计划审查且不设墙钟上限。Off 关闭追赶延迟。中止、失败与释放都会解除等待"
 	},
 	"archive.enabled": {
 		"label": "归档",
@@ -81,7 +81,7 @@
 	},
 	"autolearn.enabled": {
 		"label": "自动学习（实验性）",
-		"description": "代理停止后，促使它把经验教训写入记忆，并创建/增强隔离的受管技能"
+		"description": "Agent 停止后，促使它把经验教训写入记忆，并创建/增强隔离的受管技能"
 	},
 	"autoResume": {
 		"label": "自动恢复",
@@ -137,7 +137,7 @@
 	},
 	"browser.cmux": {
 		"label": "cmux 浏览器",
-		"description": "有 cmux 套接字时用 cmux WKWebView 表面做浏览器自动化（子代理不用）。设 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 覆盖"
+		"description": "有 cmux 套接字时用 cmux WKWebView 表面做浏览器自动化（Subagent 不用）。设 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 覆盖"
 	},
 	"browser.enabled": {
 		"label": "浏览器",
@@ -157,7 +157,7 @@
 	},
 	"browser.relay": {
 		"label": "浏览器中继",
-		"description": "通过 omp 浏览器中继驱动你自己的 Chrome 标签页。安装一次扩展（`omp browser-relay install`）；Chrome 运行时其原生宿主提供中继。优先于浏览器 CDP 地址；设 PI_BROWSER_RELAY=0 或 1 覆盖，PI_BROWSER_RELAY=only 使其成为唯一浏览器（从扩展侧栏启动的会话）。子代理会跳过，除非 open 传 app: \"relay\" 或中继是唯一浏览器"
+		"description": "通过 omp 浏览器中继驱动你自己的 Chrome 标签页。安装一次扩展（`omp browser-relay install`）；Chrome 运行时其原生宿主提供中继。优先于浏览器 CDP 地址；设 PI_BROWSER_RELAY=0 或 1 覆盖，PI_BROWSER_RELAY=only 使其成为唯一浏览器（从扩展侧栏启动的会话）。Subagent 会跳过，除非 open 传 app: \"relay\" 或中继是唯一浏览器"
 	},
 	"browser.relayUrl": {
 		"label": "浏览器中继地址",
@@ -169,7 +169,7 @@
 	},
 	"browser.tern": {
 		"label": "Tern 浏览器",
-		"description": "在 Tern 面板内，把浏览器标签页作为画中画开在 omp 面板之上（原生 web 视图），而不是 omp 自己的无头浏览器；没有 Tern 窗口可承载时回退到该浏览器。子代理会跳过，除非 open 传 app: \"tern\"。显式 app、中继与浏览器 CDP 地址优先；app \"own\" 让单次 open 豁免。设 PI_BROWSER_TERN=0 或 1 覆盖"
+		"description": "在 Tern 面板内，把浏览器标签页作为画中画开在 omp 面板之上（原生 web 视图），而不是 omp 自己的无头浏览器；没有 Tern 窗口可承载时回退到该浏览器。Subagent 会跳过，除非 open 传 app: \"tern\"。显式 app、中继与浏览器 CDP 地址优先；app \"own\" 让单次 open 豁免。设 PI_BROWSER_TERN=0 或 1 覆盖"
 	},
 	"browser.webkit": {
 		"label": "WebKit 浏览器",
@@ -265,7 +265,7 @@
 	},
 	"commit.enabled": {
 		"label": "选择性提交",
-		"description": "启用 commit eval 前奏与 /commit：只提交本代理及其子代理写的行"
+		"description": "启用 commit eval 前奏与 /commit：只提交本 Agent 及其 Subagent 写的行"
 	},
 	"compaction.asyncEnabled": {
 		"label": "异步压缩",
@@ -309,7 +309,7 @@
 	},
 	"compaction.midTurnEnabled": {
 		"label": "Mid-Turn 压缩",
-		"description": "在下次提供方请求前的安全轮中工具循环边界检查阈值；子代理总是检查，因为它的整个任务就是一轮"
+		"description": "在下次提供方请求前的安全轮中工具循环边界检查阈值；Subagent 总是检查，因为它的整个任务就是一轮"
 	},
 	"compaction.remoteStreamingV2Enabled": {
 		"label": "Remote 压缩 V2",
@@ -329,7 +329,7 @@
 	},
 	"completion.notify": {
 		"label": "补全通知",
-		"description": "代理完成一轮或计划待批准时通知"
+		"description": "Agent 完成一轮或计划待批准时通知"
 	},
 	"composer.predictionAlternatives": {
 		"label": "预测备选数",
@@ -417,15 +417,15 @@
 	},
 	"display.cacheMissMarker": {
 		"label": "缓存未命中标记",
-		"description": "代理回合的请求未命中提示词缓存时，在其后显示分隔线"
+		"description": "Agent 回合的请求未命中提示词缓存时，在其后显示分隔线"
 	},
 	"display.collapseCompacted": {
 		"label": "折叠已压缩历史",
 		"description": "在实时对话记录里把压缩前的历史折叠到摘要分隔线之后；关闭则保留完整对话记录，并在每个压缩点插入分隔线"
 	},
 	"display.pinnedAgents": {
-		"label": "固定的代理",
-		"description": "编辑器上方固定的实时代理跳转列表（off 隐藏；collapsed 显示几行加展开器；full 全部列出）"
+		"label": "固定的 Agent",
+		"description": "编辑器上方固定的实时 Agent 跳转列表（off 隐藏；collapsed 显示几行加展开器；full 全部列出）"
 	},
 	"display.shellVisualization": {
 		"label": "Shell 可视化",
@@ -440,8 +440,8 @@
 		"description": "分块到达时平滑呈现助手文本与流式工具输入（Tern 会自己逐字打出助手文本）"
 	},
 	"display.subagentLivePreview": {
-		"label": "子代理实时预览",
-		"description": "在固定的子代理行下方显示其当前（或最近一次）工具调用"
+		"label": "Subagent 实时预览",
+		"description": "在固定的 Subagent 行下方显示其当前（或最近一次）工具调用"
 	},
 	"display.toolActivity": {
 		"label": "工具活动",
@@ -497,7 +497,7 @@
 	},
 	"error.notify": {
 		"label": "错误通知",
-		"description": "代理因错误停止时通知"
+		"description": "Agent 因错误停止时通知"
 	},
 	"eval.autoProvision": {
 		"label": "Eval 环境准备",
@@ -513,11 +513,11 @@
 	},
 	"eval.tools.enabled": {
 		"label": "Eval 定义的工具",
-		"description": "允许 eval 单元定义工具（Python 里的 @tool、JS 里的 tool(fn)），供 task、agent() 与 workpool() 子代理调用"
+		"description": "允许 eval 单元定义工具（Python 里的 @tool、JS 里的 tool(fn)），供 task、agent() 与 workpool() Subagent 调用"
 	},
 	"eval.workpool.freshAgents": {
-		"label": "全新工作池代理",
-		"description": "为每个工作池条目新起一个子代理，而不是复用工作线程或批量排队"
+		"label": "全新工作池 Agent",
+		"description": "为每个工作池条目新起一个 Subagent，而不是复用工作线程或批量排队"
 	},
 	"exa.enabled": {
 		"label": "Exa 搜索",
@@ -757,7 +757,7 @@
 	},
 	"includeModelInPrompt": {
 		"label": "提示词中包含模型",
-		"description": "在系统提示词中给出当前模型标识，让代理知道自己是哪个模型"
+		"description": "在系统提示词中给出当前模型标识，让 Agent 知道自己是哪个模型"
 	},
 	"includeWorkspaceTree": {
 		"label": "包含工作区树",
@@ -785,11 +785,11 @@
 	},
 	"input.confirmInterrupt": {
 		"label": "确认停止轮次",
-		"description": "主代理回合运行时按 󱊷 会先询问再停止；停止控件仍立即生效"
+		"description": "主 Agent 回合运行时按 󱊷 会先询问再停止；停止控件仍立即生效"
 	},
 	"input.continueShortcuts": {
 		"label": "继续快捷键",
-		"description": "提交恰好是其中一条时，不发送消息而是恢复代理（会打断进行中的回合）；未选中的按普通消息发送"
+		"description": "提交恰好是其中一条时，不发送消息而是恢复 Agent（会打断进行中的回合）；未选中的按普通消息发送"
 	},
 	"interruptMode": {
 		"label": "中断模式",
@@ -797,7 +797,7 @@
 	},
 	"isolation.backend": {
 		"label": "隔离后端",
-		"description": "子代理隔离与工作树克隆使用的后端"
+		"description": "Subagent 隔离与工作树克隆使用的后端"
 	},
 	"launch.enabled": {
 		"label": "服务",
@@ -861,7 +861,7 @@
 	},
 	"lsp.requestTimeout": {
 		"label": "请求超时",
-		"description": "代理未设超时时，等待语言服务器诊断、悬停等回答的秒数；编辑后迟到的诊断至少等这么久。冷启动慢的服务器可调大。lsp 工具的 timeout 参数仍可逐次增减"
+		"description": "Agent 未设超时时，等待语言服务器诊断、悬停等回答的秒数；编辑后迟到的诊断至少等这么久。冷启动慢的服务器可调大。lsp 工具的 timeout 参数仍可逐次增减"
 	},
 	"lsp.shared": {
 		"label": "共享语言服务器",
@@ -885,7 +885,7 @@
 	},
 	"magicKeywords.orchestrate": {
 		"label": "Orchestrate 关键词",
-		"description": "允许单独的 orchestrate 追加其隐藏的多代理编排提示"
+		"description": "允许单独的 orchestrate 追加其隐藏的多 Agent 编排提示"
 	},
 	"magicKeywords.ultrathink": {
 		"label": "Ultrathink 关键词",
@@ -921,7 +921,7 @@
 	},
 	"mcp.notifications": {
 		"label": "MCP 更新注入",
-		"description": "把 MCP 资源更新注入代理对话"
+		"description": "把 MCP 资源更新注入 Agent 对话"
 	},
 	"mcp.renderMarkdownResults": {
 		"label": "MCP Markdown 结果",
@@ -957,7 +957,7 @@
 	},
 	"mnemopi.dbPath": {
 		"label": "Mnemopi 数据库路径",
-		"description": "可选的 SQLite 数据库路径；开头的 ~ 表示主目录。默认在代理记忆目录下"
+		"description": "可选的 SQLite 数据库路径；开头的 ~ 表示主目录。默认在 Agent 记忆目录下"
 	},
 	"mnemopi.embeddingApiKey": {
 		"label": "Mnemopi 向量 API 密钥",
@@ -1057,7 +1057,7 @@
 	},
 	"ovnfs.path": {
 		"label": "ovnfs 二进制",
-		"description": "ovnfs 可执行文件；未设置则在 PATH 上找 `ovnfs`。找到后，ovnfs 检出（文件夹的写时复制视图，任意大小约一秒就绪）服务于每一份独立副本：系统提示词让代理打开检出而不是 git 工作树或副本；且当 `isolation.backend` 为 auto 时，隔离子代理（在允许时）在检出中运行而不是原生克隆，`/wt` 会把会话移入检出而不是链接工作树"
+		"description": "ovnfs 可执行文件；未设置则在 PATH 上找 `ovnfs`。找到后，ovnfs 检出（文件夹的写时复制视图，任意大小约一秒就绪）服务于每一份独立副本：系统提示词让 Agent 打开检出而不是 git 工作树或副本；且当 `isolation.backend` 为 auto 时，隔离 Subagent（在允许时）在检出中运行而不是原生克隆，`/wt` 会把会话移入检出而不是链接工作树"
 	},
 	"paste.largeMenuThreshold": {
 		"label": "大段粘贴菜单",
@@ -1085,7 +1085,7 @@
 	},
 	"power.sleepPrevention": {
 		"label": "防休眠",
-		"description": "代理运行回合时阻止系统睡眠；空闲会话（包括等待后台任务的）不占用。每一级是累积的——会加上所有更低级别的标志"
+		"description": "Agent 运行回合时阻止系统睡眠；空闲会话（包括等待后台任务的）不占用。每一级是累积的——会加上所有更低级别的标志"
 	},
 	"presencePenalty": {
 		"label": "存在惩罚",
@@ -1173,7 +1173,7 @@
 	},
 	"providers.ollama-cloud.maxConcurrency": {
 		"label": "Ollama Cloud 最大并发",
-		"description": "每进程最大并发 Ollama Cloud 子代理数；0 表示不设该提供方专属上限"
+		"description": "每进程最大并发 Ollama Cloud Subagent 数；0 表示不设该提供方专属上限"
 	},
 	"providers.openai-codex.daybreak": {
 		"label": "Codex 破晓蓝",
@@ -1241,7 +1241,7 @@
 	},
 	"read.defaultLimit": {
 		"label": "默认读取行数",
-		"description": "代理调用 read 未给上限时默认返回的行数"
+		"description": "Agent 调用 read 未给上限时默认返回的行数"
 	},
 	"read.renderMarkdown": {
 		"label": "Markdown 预览",
@@ -1337,7 +1337,7 @@
 	},
 	"retry.waitForUsageReset": {
 		"label": "等待用量重置",
-		"description": "retry.maxDelayMs 以内的用量等待本来就允许。开启后，提供方给出重置时间（如 5 小时或每周配额窗口）时也可超过该上限等待。等待可中止（󱊷），但也会拖住子代理，无人值守运行时建议关闭"
+		"description": "retry.maxDelayMs 以内的用量等待本来就允许。开启后，提供方给出重置时间（如 5 小时或每周配额窗口）时也可超过该上限等待。等待可中止（󱊷），但也会拖住 Subagent，无人值守运行时建议关闭"
 	},
 	"searxng.endpoint": {
 		"label": "SearXNG 端点",
@@ -1373,7 +1373,7 @@
 	},
 	"shellMinimizer.enabled": {
 		"label": "Shell 精简器",
-		"description": "把冗长的 shell 输出（git、npm、cargo 等）压缩后再交回代理"
+		"description": "把冗长的 shell 输出（git、npm、cargo 等）压缩后再交回 Agent"
 	},
 	"shellMinimizer.sourceOutlineLevel": {
 		"label": "Shell 精简器源码大纲",
@@ -1509,7 +1509,7 @@
 	},
 	"steeringMode": {
 		"label": "引导模式",
-		"description": "代理工作时如何处理排队消息"
+		"description": "Agent 工作时如何处理排队消息"
 	},
 	"stream.redactPatterns": {
 		"label": "额外脱敏规则",
@@ -1532,8 +1532,8 @@
 		"description": "图标与符号的字形集（Unicode、Nerd Font 或 ASCII）"
 	},
 	"task.agentIdleTtlMs": {
-		"label": "代理空闲存活时长",
-		"description": "空闲子代理在内存中保持存活多久后被停放（写入磁盘）（毫秒）。被停放的代理在收到消息或恢复时自动复活。0 表示关闭计时器，“空闲代理上限”仍然生效"
+		"label": "Agent 空闲存活时长",
+		"description": "空闲 Subagent 在内存中保持存活多久后被停放（写入磁盘）（毫秒）。被停放的 Agent 在收到消息或恢复时自动复活。0 表示关闭计时器，“空闲 Agent 上限”仍然生效"
 	},
 	"task.autoParallel": {
 		"label": "自动并行",
@@ -1541,27 +1541,27 @@
 	},
 	"task.batch": {
 		"label": "批量任务调用",
-		"description": "把 task 工具切到批量形态：一次调用携带 { context, tasks[] }——每项一个子代理，可逐项指定 agent（默认用会话的派生策略代理）、逐项隔离，以及前置到每份任务的必填共享 context。非阻塞代理返回任务 ID，阻塞代理直接返回结果。关闭则恢复扁平的单个派生 schema"
+		"description": "把 task 工具切到批量形态：一次调用携带 { context, tasks[] }——每项一个 Subagent，可逐项指定 agent（默认用会话的派生策略 Agent）、逐项隔离，以及前置到每份任务的必填共享 context。非阻塞 Agent 返回任务 ID，阻塞 Agent 直接返回结果。关闭则恢复扁平的单个派生 schema"
 	},
 	"task.completionProbe": {
-		"label": "子代理完成度探测",
-		"description": "通过类似 /btw 的缓存侧请求，请工作中的子代理估计任务完成度：在再过 2、5、10、30 分钟后，然后每小时一次。估计值显示在 wait 与 task 视图的子代理旁。只询问交互式会话主代理派生的子代理；print、RPC、ACP 与 SDK 运行从不探测"
+		"label": "Subagent 完成度探测",
+		"description": "通过类似 /btw 的缓存侧请求，请工作中的 Subagent 估计任务完成度：在再过 2、5、10、30 分钟后，然后每小时一次。估计值显示在 wait 与 task 视图的 Subagent 旁。只询问交互式会话主 Agent 派生的 Subagent；print、RPC、ACP 与 SDK 运行从不探测"
 	},
 	"task.crossInstance": {
-		"label": "跨实例代理消息",
-		"description": "允许本机其他 omp 实例读取代理输出，并发送能唤醒代理的消息"
+		"label": "跨实例 Agent 消息",
+		"description": "允许本机其他 omp 实例读取 Agent 输出，并发送能唤醒 Agent 的消息"
 	},
 	"task.eager": {
 		"label": "优先委派任务",
-		"description": "多强地推动主代理委派任务；子代理沿用模型自身的策略"
+		"description": "多强地推动主 Agent 委派任务；Subagent 沿用模型自身的策略"
 	},
 	"task.enableEffort": {
 		"label": "逐任务推理强度",
-		"description": "在 task 派生上暴露可选的 effort 参数，允许调用方覆盖每个子代理的思考等级"
+		"description": "在 task 派生上暴露可选的 effort 参数，允许调用方覆盖每个 Subagent 的思考等级"
 	},
 	"task.enableLsp": {
-		"label": "子代理中的 LSP 编辑检查",
-		"description": "对子代理的编辑运行 LSP 格式化与诊断。默认关闭以让子代理更省；lsp 工具对它们仍可用"
+		"label": "Subagent 中的 LSP 编辑检查",
+		"description": "对 Subagent 的编辑运行 LSP 格式化与诊断。默认关闭以让 Subagent 更省；lsp 工具对它们仍可用"
 	},
 	"task.isolation.apply": {
 		"label": "应用隔离改动",
@@ -1572,7 +1572,7 @@
 		"description": "嵌套仓库改动的提交信息风格（通用或 AI 生成）"
 	},
 	"task.isolation.enabled": {
-		"label": "允许隔离子代理",
+		"label": "允许隔离 Subagent",
 		"description": "允许用 `isolated: true` 逐任务隔离；未标记的任务在共享检出里运行"
 	},
 	"task.isolation.merge": {
@@ -1581,31 +1581,31 @@
 	},
 	"task.maxConcurrency": {
 		"label": "最大并发任务数",
-		"description": "并发运行的子代理上限"
+		"description": "并发运行的 Subagent 上限"
 	},
 	"task.maxEffort": {
 		"label": "每次派生最大推理强度",
-		"description": "task 工具的逐派生推理强度提示或逐调用模型所允许的最高推理强度。显式的 `:level` 会被夹到该上限及以下的最高支持强度；省略 `:level` 则继承代理的思考等级并按此值封顶；冷复活会重新应用上限。未设置、`:inherit` 与 `:off` 保持原义。逐调用模型必须支持该上限及以下的强度；即使 `max` 也不含 persistent 模式"
+		"description": "task 工具的逐派生推理强度提示或逐调用模型所允许的最高推理强度。显式的 `:level` 会被夹到该上限及以下的最高支持强度；省略 `:level` 则继承 Agent 的思考等级并按此值封顶；冷复活会重新应用上限。未设置、`:inherit` 与 `:off` 保持原义。逐调用模型必须支持该上限及以下的强度；即使 `max` 也不含 persistent 模式"
 	},
 	"task.maxRecursionDepth": {
 		"label": "最大任务递归深度",
-		"description": "允许的子代理代数（从本会话起算）：0 完全禁用子代理，1 允许本会话派生但不允许其子代理再派生"
+		"description": "允许的 Subagent 代数（从本会话起算）：0 完全禁用 Subagent，1 允许本会话派生但不允许其 Subagent 再派生"
 	},
 	"task.maxRuntimeMs": {
-		"label": "子代理最长运行时长",
-		"description": "每个子代理的硬墙钟上限（毫秒）。0 关闭。对逃过推理层看门狗的提供方流挂起做纵深防御；触发带 'timed out' 原因的正常子代理中止"
+		"label": "Subagent 最长运行时长",
+		"description": "每个 Subagent 的硬墙钟上限（毫秒）。0 关闭。对逃过推理层看门狗的提供方流挂起做纵深防御；触发带 'timed out' 原因的正常 Subagent 中止"
 	},
 	"task.peerMessaging": {
-		"label": "子代理消息",
-		"description": "允许子代理给同伴与主代理发消息。关闭：子代理没有同伴名册，只能通过最终结果汇报"
+		"label": "Subagent 消息",
+		"description": "允许 Subagent 给同伴与主 Agent 发消息。关闭：Subagent 没有同伴名册，只能通过最终结果汇报"
 	},
 	"task.pendingJobs": {
-		"label": "子代理待处理任务",
-		"description": "子代理结束时它启动的后台任务仍在运行会怎样"
+		"label": "Subagent 待处理任务",
+		"description": "Subagent 结束时它启动的后台任务仍在运行会怎样"
 	},
 	"task.perCallModel": {
 		"label": "逐调用模型",
-		"description": "子代理调用是否可用一个精确的 provider/model-id[@upstream][:level] 选择器挑模型。@upstream 固定属于模型身份，仅聚合器支持。只接受配置已路由的模型。项目设置可关闭但不能开启，且永远不能批准模型"
+		"description": "Subagent 调用是否可用一个精确的 provider/model-id[@upstream][:level] 选择器挑模型。@upstream 固定属于模型身份，仅聚合器支持。只接受配置已路由的模型。项目设置可关闭但不能开启，且永远不能批准模型"
 	},
 	"task.perCallModelAllow": {
 		"label": "逐调用模型白名单",
@@ -1613,35 +1613,35 @@
 	},
 	"task.prewalk": {
 		"label": "通用任务预走",
-		"description": "为内置通用 `task` 子代理启用预走：它从解析出的模型开始，规划并开始实现，然后在第一次编辑/写入时交接给 'smol' 角色。逐代理覆盖（task.agentPrewalk，从 /agents 中心配置）与用户代理的 `prewalk` frontmatter 不受此开关影响"
+		"description": "为内置通用 `task` Subagent 启用预走：它从解析出的模型开始，规划并开始实现，然后在第一次编辑/写入时交接给 'smol' 角色。按 Agent 覆盖（task.agentPrewalk，从 /agents 中心配置）与用户 Agent 的 `prewalk` frontmatter 不受此开关影响"
 	},
 	"task.showResolvedModelBadge": {
 		"label": "显示已解析模型徽标",
-		"description": "在任务组件状态行显示每个子代理实际使用的模型 id"
+		"description": "在任务组件状态行显示每个 Subagent 实际使用的模型 id"
 	},
 	"task.softRequestBudget": {
-		"label": "子代理软请求预算",
-		"description": "每个子代理的软请求预算（每次运行的助手请求数）。越过它会注入收尾引导提示（见 task.softRequestBudgetNotice）；达到预算 1.5 倍时强制停止，代理必须交回部分发现。0 关闭守卫。内置的 scout/sonic 代理有更低的内部预算上限，低于该上限的值对它们仍然生效。task.agentSoftRequestBudget 条目会替换其指名代理的预算"
+		"label": "Subagent 软请求预算",
+		"description": "每个 Subagent 的软请求预算（每次运行的助手请求数）。越过它会注入收尾引导提示（见 task.softRequestBudgetNotice）；达到预算 1.5 倍时强制停止，Agent 必须交回部分发现。0 关闭守卫。内置的 scout/sonic Agent 有更低的内部预算上限，低于该上限的值对它们仍然生效。task.agentSoftRequestBudget 条目会替换其指名 Agent 的预算"
 	},
 	"task.softRequestBudgetNotice": {
 		"label": "软请求预算提示",
-		"description": "子代理越过软请求预算时注入一条引导提示，要求它在 1.5 倍强制让出停止前收尾"
+		"description": "Subagent 越过软请求预算时注入一条引导提示，要求它在 1.5 倍强制让出停止前收尾"
 	},
 	"task.speculativeLaunch": {
 		"label": "推测式任务启动",
-		"description": "每个批量子代理在其 tasks[] 项流式完成时立即启动，而不是等整个 task 调用结束。若已完成的调用校验失败、被拦截或其参数变化，已启动的代理会被中止。需要 task 审批为自动允许，且没有扩展工具生命周期处理器"
+		"description": "每个批量 Subagent 在其 tasks[] 项流式完成时立即启动，而不是等整个 task 调用结束。若已完成的调用校验失败、被拦截或其参数变化，已启动的 Agent 会被中止。需要 task 审批为自动允许，且没有扩展工具生命周期处理器"
 	},
 	"task.steps": {
 		"label": "顺序任务步骤",
-		"description": "派生接受有序的 `steps` 而不是单个 `task`：子代理先拿到第一步，完成上一步后再拿下一步；超过 4 步时，较早的消息会承载两条或更多。最后一步的结果即任务结果"
+		"description": "派生接受有序的 `steps` 而不是单个 `task`：Subagent 先拿到第一步，完成上一步后再拿下一步；超过 4 步时，较早的消息会承载两条或更多。最后一步的结果即任务结果"
 	},
 	"task.structured": {
 		"label": "结构化任务结果",
-		"description": "在 task 工具上暴露 outputSchema/schemaMode 并遵循代理输出 schema；带 schema 的子代理通过 yield 工具返回结果并按 schema 校验。关闭：task 子代理忽略 schema，但定义里 structured: true 的代理除外。没有 schema 的子代理没有 yield 工具，返回其最终消息。Eval 的 agent()/workpool 派生始终遵循 schema"
+		"description": "在 task 工具上暴露 outputSchema/schemaMode 并遵循 Agent 输出 schema；带 schema 的 Subagent 通过 yield 工具返回结果并按 schema 校验。关闭：task Subagent 忽略 schema，但定义里 structured: true 的 Agent 除外。没有 schema 的 Subagent 没有 yield 工具，返回其最终消息。Eval 的 agent()/workpool 派生始终遵循 schema"
 	},
 	"task.workerThreads": {
-		"label": "子代理工作线程",
-		"description": "子代理的最大工作线程数。最多 8 个并发子代理在主线程运行；到 9 个时加入一个工作线程，数量每翻倍（18、36、72）再加一个。工作线程里没有子代理存活一分钟后停止；0 表示所有子代理都在主线程"
+		"label": "Subagent 工作线程",
+		"description": "Subagent 的最大工作线程数。最多 8 个并发 Subagent 在主线程运行；到 9 个时加入一个工作线程，数量每翻倍（18、36、72）再加一个。工作线程里没有 Subagent 存活一分钟后停止；0 表示所有 Subagent 都在主线程"
 	},
 	"tasks.todoClearDelay": {
 		"label": "待办自动清除延迟",
@@ -1657,7 +1657,7 @@
 	},
 	"terminal.programStatus": {
 		"label": "程序状态（OSC 7501）",
-		"description": "通过 OSC 7501 报告代理是在工作、等你、已完成还是失败，用于终端标签指示与代理收件箱"
+		"description": "通过 OSC 7501 报告 Agent 是在工作、等你、已完成还是失败，用于终端标签指示与 Agent 收件箱"
 	},
 	"terminal.showImages": {
 		"label": "显示内联图像",
@@ -1665,7 +1665,7 @@
 	},
 	"terminal.showProgress": {
 		"label": "终端原生进度",
-		"description": "代理或上下文维护运行时发出 OSC 9;4 不确定进度（Tern 里始终开启）"
+		"description": "Agent 或上下文维护运行时发出 OSC 9;4 不确定进度（Tern 里始终开启）"
 	},
 	"textVerbosity": {
 		"label": "文本冗长度",
@@ -1685,7 +1685,7 @@
 	},
 	"tier.advisor": {
 		"label": "服务层 — 顾问",
-		"description": "顾问模型的服务层。None = 标准处理；Inherit = 跟随主代理实时的逐家族服务层；选一个值则应用到顾问模型所属家族"
+		"description": "顾问模型的服务层。None = 标准处理；Inherit = 跟随主 Agent 实时的逐家族服务层；选一个值则应用到顾问模型所属家族"
 	},
 	"tier.anthropic": {
 		"label": "服务层 — Anthropic",
@@ -1704,8 +1704,8 @@
 		"description": "OpenAI / OpenAI-Codex 请求以及经 OpenRouter 路由的 OpenAI 系模型的处理层（none = 省略）。以 `service_tier` 发送"
 	},
 	"tier.subagent": {
-		"label": "服务层 — 子代理",
-		"description": "派生的 task/eval 子代理的服务层。Inherit = 跟随主代理实时的逐家族服务层（跟随 /fast）；选一个值则应用到子代理模型所属的家族"
+		"label": "服务层 — Subagent",
+		"description": "派生的 task/eval Subagent 的服务层。Inherit = 跟随主 Agent 实时的逐家族服务层（跟随 /fast）；选一个值则应用到 Subagent 模型所属的家族"
 	},
 	"title.generator": {
 		"label": "标题生成器",
@@ -1741,7 +1741,7 @@
 	},
 	"todo.reminders": {
 		"label": "待办提醒",
-		"description": "停止前与运行中提醒代理未完成的待办；关闭同时也停用运行中提醒"
+		"description": "停止前与运行中提醒 Agent 未完成的待办；关闭同时也停用运行中提醒"
 	},
 	"todo.remindersMax": {
 		"label": "待办提醒上限",
@@ -1809,11 +1809,11 @@
 	},
 	"tools.intentTracing": {
 		"label": "意图追踪",
-		"description": "要求代理在执行前描述每次工具调用的意图。未设置：交互式 TUI 开启，print、RPC、ACP 与 SDK 会话关闭"
+		"description": "要求 Agent 在执行前描述每次工具调用的意图。未设置：交互式 TUI 开启，print、RPC、ACP 与 SDK 会话关闭"
 	},
 	"tools.maxTimeout": {
 		"label": "工具最大超时",
-		"description": "代理可为任意工具设置的最大超时秒数（0 = 不限制）"
+		"description": "Agent 可为任意工具设置的最大超时秒数（0 = 不限制）"
 	},
 	"tools.outputMaxColumns": {
 		"label": "输出列数上限",
@@ -1845,7 +1845,7 @@
 	},
 	"ttsr.builtinRules": {
 		"label": "内置规则",
-		"description": "加载代理内置的默认规则（可用 ttsr.disabledRules 逐条覆盖）"
+		"description": "加载 Agent 内置的默认规则（可用 ttsr.disabledRules 逐条覆盖）"
 	},
 	"ttsr.contextMode": {
 		"label": "TTSR 上下文模式",
@@ -1857,7 +1857,7 @@
 	},
 	"ttsr.enabled": {
 		"label": "TTSR 流式规则",
-		"description": "输出匹配规则模式时在流式中途打断代理（Time-Traveling Stream Rules）"
+		"description": "输出匹配规则模式时在流式中途打断 Agent（Time-Traveling Stream Rules）"
 	},
 	"ttsr.interruptMode": {
 		"label": "TTSR 中断模式",
@@ -1877,7 +1877,7 @@
 	},
 	"tui.autoGraph": {
 		"label": "自动图表",
-		"description": "在能显示图形的终端上，用主题配色在代理答案的数值表格下方绘制图表"
+		"description": "在能显示图形的终端上，用主题配色在 Agent 答案的数值表格下方绘制图表"
 	},
 	"tui.codeFrame": {
 		"label": "代码块加框",
@@ -1921,15 +1921,15 @@
 	},
 	"tui.mouse": {
 		"label": "鼠标点击聚焦",
-		"description": "在主会话捕获鼠标点击，使实例子代理卡片与 HUD 行点击即聚焦，目标有悬停高亮，扩展自有链接上的点击也能到达其扩展（链接提示键可不点鼠标选中它们）。开启时原生文本选择变为 󰘶+拖拽，且内联模式下鼠标捕获会停掉原生滚轮滚动——终端改为把滚轮刻度上报给 omp——所以请用终端的键盘回滚键滚动，或关闭此项"
+		"description": "在主会话捕获鼠标点击，使实例 Subagent 卡片与 HUD 行点击即聚焦，目标有悬停高亮，扩展自有链接上的点击也能到达其扩展（链接提示键可不点鼠标选中它们）。开启时原生文本选择变为 󰘶+拖拽，且内联模式下鼠标捕获会停掉原生滚轮滚动——终端改为把滚轮刻度上报给 omp——所以请用终端的键盘回滚键滚动，或关闭此项"
 	},
 	"tui.reactions": {
-		"label": "代理反应",
-		"description": "邀请代理用表情徽标回应你的消息"
+		"label": "Agent 反应",
+		"description": "邀请 Agent 用表情徽标回应你的消息"
 	},
 	"tui.renderEmbeds": {
 		"label": "渲染内嵌图像与页面",
-		"description": "邀请代理用 <img> 展示图片、用 <iframe> 展示网页，加载它们（含远程地址）并在能显示图形的终端上内联绘制"
+		"description": "邀请 Agent 用 <img> 展示图片、用 <iframe> 展示网页，加载它们（含远程地址）并在能显示图形的终端上内联绘制"
 	},
 	"tui.renderMermaid": {
 		"label": "渲染 Mermaid 图",
@@ -1937,7 +1937,7 @@
 	},
 	"tui.renderSvg": {
 		"label": "渲染 SVG 图",
-		"description": "邀请代理用 SVG 画图表，在能显示图形的终端上内联渲染为图像"
+		"description": "邀请 Agent 用 SVG 画图表，在能显示图形的终端上内联渲染为图像"
 	},
 	"tui.resizeScrollback": {
 		"label": "调整回滚区",
@@ -1977,7 +1977,7 @@
 	},
 	"tui.titleState": {
 		"label": "终端标题运行状态",
-		"description": "在终端标题分隔符里显示代理运行状态——工作时是动画加载符（WSL 与 VS Code 下为静态 ':'），轮到你时是 '>'，代理等你时是 '!'"
+		"description": "在终端标题分隔符里显示 Agent 运行状态——工作时是动画加载符（WSL 与 VS Code 下为静态 ':'），轮到你时是 '>'，Agent 等你时是 '!'"
 	},
 	"tui.vimMode": {
 		"label": "Vim 编辑模式",
@@ -2021,7 +2021,7 @@
 	},
 	"wait.idleTimeout": {
 		"label": "等待空闲超时",
-		"description": "`wait` 在代理自有后台任务与服务上没有新进展时阻塞多久才返回仍在运行的快照。阶梯：5 秒，之后连续等待用 4 分钟。给定时长：每次都等这么久。None：只有任务或服务结束、消息、引导或中断才结束它。等待回复仍走阶梯"
+		"description": "`wait` 在 Agent 自有后台任务与服务上没有新进展时阻塞多久才返回仍在运行的快照。阶梯：5 秒，之后连续等待用 4 分钟。给定时长：每次都等这么久。None：只有任务或服务结束、消息、引导或中断才结束它。等待回复仍走阶梯"
 	},
 	"web_search.enabled": {
 		"label": "网络搜索",
@@ -2029,11 +2029,11 @@
 	},
 	"workspace.additionalDirectories": {
 		"label": "额外工作区目录",
-		"description": "作为额外根加入每个会话的工作区目录（多根工作区）。可通过 /add-dir 与 /remove-dir 实时管理。路径相对 cwd 解析；建议用绝对路径。代理会被告知这些根存在，并可对它们 read/grep/glob"
+		"description": "作为额外根加入每个会话的工作区目录（多根工作区）。可通过 /add-dir 与 /remove-dir 实时管理。路径相对 cwd 解析；建议用绝对路径。Agent 会被告知这些根存在，并可对它们 read/grep/glob"
 	},
 	"worktree.base": {
 		"label": "工作树基础目录",
-		"description": "代理管理工作树的基础目录——任务隔离副本、`github` PR 检出与 `omp worktree` 清理都放在这里。未设置用 ~/.omp/wt。必须是绝对路径或 ~ 相对路径；相对路径被忽略。OMP_WORKTREE_DIR 环境变量可覆盖"
+		"description": "Agent 管理工作树的基础目录——任务隔离副本、`github` PR 检出与 `omp worktree` 清理都放在这里。未设置用 ~/.omp/wt。必须是绝对路径或 ~ 相对路径；相对路径被忽略。OMP_WORKTREE_DIR 环境变量可覆盖"
 	},
 	"worktree.cleanSource": {
 		"label": "/wt 时清理源检出",
@@ -2069,11 +2069,11 @@
 	},
 	"dev.perfSampling": {
 		"label": "后台 CPU 采样",
-		"description": "代理运行期间，每隔 5-20 秒的随机间隔对每个线程做一次 CPU 采样；守护进程把 CPU 热点与事件循环卡顿汇总到代理目录下的 perf/perf.db 里"
+		"description": "Agent 运行期间，每隔 5-20 秒的随机间隔对每个线程做一次 CPU 采样；守护进程把 CPU 热点与事件循环卡顿汇总到 Agent 目录下的 perf/perf.db 里"
 	},
 	"task.maxIdleAgents": {
-		"label": "空闲子代理上限",
-		"description": "同时有多少个已完成的子代理留在内存里。超出后，空闲最久的立即停放写入磁盘，哪怕还没到空闲存活时长；收到消息或恢复时自动复活。0 表示不设上限"
+		"label": "空闲 Subagent 上限",
+		"description": "同时有多少个已完成的 Subagent 留在内存里。超出后，空闲最久的立即停放写入磁盘，哪怕还没到空闲存活时长；收到消息或恢复时自动复活。0 表示不设上限"
 	},
 	"display.stepSummaries": {
 		"label": "步骤摘要",
@@ -2121,11 +2121,11 @@
 	},
 	"steeringTarget": {
 		"label": "引导目标",
-		"description": "代理工作时按 Enter 做什么：steer 把消息发给代理；aside 以代理的口吻立即回答，来自每次运行的一条旁支对话，并且只在需要代理执行的请求上引导代理"
+		"description": "Agent 工作时按 Enter 做什么：steer 把消息发给 Agent；aside 以 Agent 的口吻立即回答，来自每次运行的一条旁支对话，并且只在需要 Agent 执行的请求上引导 Agent"
 	},
 	"computer.agentCursor": {
-		"label": "电脑操作代理光标",
-		"description": "在代理指向、点击和拖动的位置显示一个独立的动态光标（绝不移动你的指针；不会出现在截图里）。在下次桌面操作会话生效"
+		"label": "电脑操作 Agent 光标",
+		"description": "在 Agent 指向、点击和拖动的位置显示一个独立的动态光标（绝不移动你的指针；不会出现在截图里）。在下次桌面操作会话生效"
 	},
 	"mcp.namespaceThreshold": {
 		"label": "MCP 命名空间阈值",

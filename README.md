@@ -144,7 +144,7 @@ omp 19.8.2 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 | 选项标签 | 567 / 567 |
 | 界面文案 exact | 248 / 248 |
 
-产品专名、字体/格式名、量化档位与采样后缀（如 `Nerd Font`、`q4`、`:nitro`、`Amazon S3`）按汉化边界保留英文，
+产品专名（如 `Agent`、`Subagent`、`omp`、`MCP`）、字体/格式名、量化档位与采样后缀（如 `Nerd Font`、`q4`、`:nitro`、`Amazon S3`）按汉化边界保留英文，
 枚举参数词（如思考强度 `auto`/`min`/`low`/`medium`/`high`/`xhigh`/`max`/`persistent`）同样保留原文；
 白名单在 `scripts/proper-nouns.json`，`coverage.ts` 会跳过它们；纯数字、百分比、倍数（`0.5`、`20%`、`1.2×`）同理。
 

@@ -78,9 +78,10 @@ for (const problem of layoutProblems) console.log(`  ! ${problem}`);
 const snapshot = readJson<Snapshot>(SNAPSHOT, { settings: [], commands: [], tabs: { pages: [], groups: {} }, uiStrings: { exact: {} } });
 const { catalog, files, issues } = loadCatalog();
 // 产品专名、字体/格式名、采样后缀按汉化边界保留英文，不计入缺口。
-const proper = readJson<{ options?: string[]; uiExact?: string[] }>(PROPER_NOUNS, {});
+const proper = readJson<{ options?: string[]; uiExact?: string[]; groups?: string[] }>(PROPER_NOUNS, {});
 const skipOptions = new Set(proper.options ?? []);
 const skipExact = new Set(proper.uiExact ?? []);
+const skipGroups = new Set(proper.groups ?? []);
 const allowGaps = process.argv.includes("--allow-gaps");
 
 const rows: Array<{ area: string; total: number; done: number }> = [];
@@ -112,6 +113,10 @@ const groupTargets = new Set<string>();
 for (const list of Object.values(snapshot.tabs.groups)) for (const group of list) groupTargets.add(group);
 let groupDone = 0;
 for (const group of groupTargets) {
+	if (skipGroups.has(group)) {
+		groupDone++;
+		continue;
+	}
 	const zh = catalog.groups[group];
 	if (zh !== undefined && zh !== group) groupDone++;
 }
@@ -148,7 +153,7 @@ for (const en of exactTargets) {
 }
 rows.push({ area: "界面文案", total: exactTargets.length, done: exactDone });
 
-console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、界面文案 ${skipExact.size}）`);
+console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、分组 ${skipGroups.size}、界面文案 ${skipExact.size}）`);
 for (const issue of issues) console.log(`  ! ${issue.file}${issue.line ? `:${issue.line}` : ""}：${issue.reason}`);
 console.log("覆盖率：");
 let gaps = layoutProblems.length;
