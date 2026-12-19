@@ -310,7 +310,7 @@
 		"Reload: changes held to fold; /reload applies them now": "重载：有暂存待合并的变更；/reload 可立即应用",
 		"Reload: nothing held to fold; picks up disk edits": "重载：没有暂存待合并的变更；将拾取磁盘改动",
 		"Force: no active tools": "强制工具：无活跃工具",
-		"Usage: /wrapped [year]": "用法：/wrapped [年份]"
+		"Usage: /wrapped [year]": "用法：/wrapped [year]"
 	},
 	"regex": [
 		["^Plan: on \\((.+)\\)$", "计划：开启（$1）"],

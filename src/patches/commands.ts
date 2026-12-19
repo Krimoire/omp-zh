@@ -17,6 +17,7 @@
 import * as slashMod from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 import type { Diagnostics } from "../diagnostics";
 import { patchProperty, type PropertySnapshot, restoreProperty, type Translator } from "../i18n/engine";
+import { patchWrappedView } from "../wrapped";
 
 interface CommandSpec {
 	name?: unknown;
@@ -317,6 +318,29 @@ export class CommandsPatch {
 						if (own) Object.defineProperty(ctx, key, own);
 						else delete ctx[key];
 					});
+				}
+				// 卡片正文在 overlay 视图工厂里才构建出来：/wrapped 整个执行期间包住 overlays.show，
+				// 把工厂返回的节点交给 patchWrappedView 就地翻译 deck.cards，结束后还原。
+				const shell = (ctx as { shell?: Record<string, unknown> }).shell;
+				const overlays = shell && typeof shell.overlays === "object" ? (shell.overlays as Record<string, unknown>) : undefined;
+				const showOriginal = overlays?.show;
+				if (overlays && typeof showOriginal === "function") {
+					const ownShow = Object.getOwnPropertyDescriptor(overlays, "show");
+					const showPatched = function (this: unknown, factory: unknown, options?: unknown): unknown {
+						if (typeof factory !== "function") return (showOriginal as (...a: unknown[]) => unknown).apply(this, [factory, options]);
+						const wrappedFactory = () => patchWrappedView((factory as () => unknown)());
+						const result = (showOriginal as (...a: unknown[]) => unknown).apply(this, [wrappedFactory, options]);
+						return result;
+					};
+					try {
+						Object.defineProperty(overlays, "show", { value: showPatched, configurable: true, writable: true, enumerable: ownShow?.enumerable ?? true });
+						restores.push(() => {
+							if (ownShow) Object.defineProperty(overlays, "show", ownShow);
+							else delete overlays.show;
+						});
+					} catch {
+						// overlays.show 不可配置：底部提示仍由 painter 翻译，卡片正文降级为原文。
+					}
 				}
 				try {
 					return await (original as (...a: unknown[]) => unknown).apply(this, args);

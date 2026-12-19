@@ -22,6 +22,7 @@ import { type Catalog, emptyCatalog, Translator } from "./i18n/engine";
 import { Diagnostics, formatDiagnostics } from "./diagnostics";
 import { flushPendingSnapshot, formatDoctor, loadSnapshot, resetSnapshotCache, runDoctor, type DoctorReport, type UpstreamLists } from "./doctor";
 import { ChromePatch, createCompletionFactory, type ChromeStats, type InputHook, type UiLike } from "./patches/chrome";
+import { installWrappedPainter, revertWrappedPainter } from "./wrapped-painter";
 // 根包入口是 `#!/usr/bin/env bun` 的 CLI 脚本：动态 import 会触发 CLI 求值/banner，不能用来取 VERSION。
 // 只引入设置补丁，它的副作用（加载根包注册全部设置项）由构建产物里的顶层 import 承担。
 import { bindTranslator, commandCompleter, helpText } from "./zh-command";
@@ -245,6 +246,21 @@ function revertFaces(): void {
 	runtime.faces.settings = { ok: false, error: "未应用" };
 	runtime.faces.commands = { ok: false, error: "未应用" };
 	runtime.faces.chrome = { ok: false, error: "未安装" };
+	revertWrappedPainter();
+}
+
+/** 界面文案面（chrome 范围）开启时给 `/wrapped` 的 painter 装底部提示翻译；关闭时还原。 */
+function applyWrappedPainter(): void {
+	const active = () => scopeIncludes(runtime.config, "chrome");
+	if (active()) {
+		try {
+			installWrappedPainter(active);
+		} catch (error) {
+			runtime.diagnostics.error({ area: "chrome", symbol: "omp.wrapped", field: "painter", reason: error instanceof Error ? error.message : String(error) });
+		}
+	} else {
+		revertWrappedPainter();
+	}
 }
 
 /** 应用一个注入面；异常只让该面降级，但必须记录具体原因。 */
@@ -264,6 +280,7 @@ function applyAll(): void {
 	revertFaces();
 	if (scopeIncludes(runtime.config, "settings")) applyFace("settings");
 	if (scopeIncludes(runtime.config, "commands")) applyFace("commands");
+	applyWrappedPainter();
 }
 
 function installChrome(ctx: ExtensionContextLike | undefined): void {
