@@ -108,6 +108,18 @@
 			"kind": "stale",
 			"source": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
 			"reason": "上游新增 sloppy 变体"
+		},
+		{
+			"area": "settings",
+			"key": "providers.openaiResponsesWebsockets.label",
+			"kind": "keep",
+			"reason": "产品名 OpenAI Responses WebSockets，原样保留英文"
+		},
+		{
+			"area": "settings",
+			"key": "providers.openaiWebsockets.label",
+			"kind": "keep",
+			"reason": "产品名 OpenAI Codex WebSockets，原样保留英文"
 		}
 	],
 	"_comment": "词表自身的问题声明：kind=stale 表示上游英文变了、译文待更（source 为上游英文原文，变了会自动转成“声明过期”）；kind=keep 表示该条目按汉化边界保留英文。已清理的 key 会在 doctor 里标为“已清理”。"

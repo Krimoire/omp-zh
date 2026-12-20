@@ -368,7 +368,7 @@ export class CommandsPatch {
 					continue;
 				}
 				const own = Object.getOwnPropertyDescriptor(record, "description");
-				// 19.8.2 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
+				// 19.8.6 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
 				// 注册表那层读一次 getter 取英文原文；拷贝层转发到注册表，不重复装 getter。
 				const original =
 					typeof own?.value === "string"

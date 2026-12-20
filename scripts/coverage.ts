@@ -82,6 +82,11 @@ const proper = readJson<{ options?: string[]; uiExact?: string[]; groups?: strin
 const skipOptions = new Set(proper.options ?? []);
 const skipExact = new Set(proper.uiExact ?? []);
 const skipGroups = new Set(proper.groups ?? []);
+// catalog/issues.json 里的 kind:"keep" 声明与专名白名单等价：保留英文原文的条目不算缺口。
+const keep = new Set(
+	catalog.knownIssues.filter(issue => issue.kind === "keep").map(issue => `${issue.area}:${issue.key}`),
+);
+const kept = (area: string, ...keys: string[]) => keys.some(key => keep.has(`${area}:${key}`));
 const allowGaps = process.argv.includes("--allow-gaps");
 
 const rows: Array<{ area: string; total: number; done: number }> = [];
@@ -91,8 +96,14 @@ let settingDone = 0;
 for (const setting of settingTargets) {
 	const entry = catalog.settings[setting.id];
 	if (!entry) continue;
-	const labelDone = !setting.label || (entry.label !== undefined && entry.label !== setting.label);
-	const descDone = !setting.description || (entry.description !== undefined && entry.description !== setting.description);
+	const labelDone =
+		!setting.label ||
+		kept("settings", `${setting.id}.label`, setting.id) ||
+		(entry.label !== undefined && entry.label !== setting.label);
+	const descDone =
+		!setting.description ||
+		kept("settings", `${setting.id}.description`, setting.id) ||
+		(entry.description !== undefined && entry.description !== setting.description);
 	if (labelDone && descDone) settingDone++;
 }
 rows.push({ area: "设置项", total: settingTargets.length, done: settingDone });
@@ -105,7 +116,7 @@ for (const command of snapshot.commands) {
 let commandDone = 0;
 for (const [key, source] of commandTargets) {
 	const zh = catalog.commands[key];
-	if (zh !== undefined && (!source || zh !== source)) commandDone++;
+	if (zh !== undefined && (kept("commands", key) || !source || zh !== source)) commandDone++;
 }
 rows.push({ area: "命令", total: commandTargets.size, done: commandDone });
 
@@ -113,7 +124,7 @@ const groupTargets = new Set<string>();
 for (const list of Object.values(snapshot.tabs.groups)) for (const group of list) groupTargets.add(group);
 let groupDone = 0;
 for (const group of groupTargets) {
-	if (skipGroups.has(group)) {
+	if (skipGroups.has(group) || kept("groups", group)) {
 		groupDone++;
 		continue;
 	}
@@ -132,7 +143,7 @@ for (const setting of snapshot.settings) {
 const needsTranslation = (text: string) => /[A-Za-z]/.test(text);
 let optionDone = 0;
 for (const label of optionTargets) {
-	if (!needsTranslation(label) || skipOptions.has(label)) {
+	if (!needsTranslation(label) || skipOptions.has(label) || kept("options", label)) {
 		optionDone++;
 		continue;
 	}
@@ -153,7 +164,7 @@ for (const en of exactTargets) {
 }
 rows.push({ area: "界面文案", total: exactTargets.length, done: exactDone });
 
-console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、分组 ${skipGroups.size}、界面文案 ${skipExact.size}）`);
+console.log(`词表文件 ${files.length} 个，加载问题 ${issues.length} 个（专名白名单：选项 ${skipOptions.size}、分组 ${skipGroups.size}、界面文案 ${skipExact.size}；keep 申报 ${keep.size}）`);
 for (const issue of issues) console.log(`  ! ${issue.file}${issue.line ? `:${issue.line}` : ""}：${issue.reason}`);
 console.log("覆盖率：");
 let gaps = layoutProblems.length;

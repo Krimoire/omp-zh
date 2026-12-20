@@ -652,7 +652,7 @@
 		"description": "每个 grep 匹配前的上下文行数"
 	},
 	"grep.enabled": {
-		"label": "grep",
+		"label": "Grep 工具",
 		"description": "启用 grep 工具做正则内容搜索"
 	},
 	"hideThinkingBlock": {
@@ -1196,11 +1196,11 @@
 		"description": "GPT-6 响应流式输出时输入的消息，经 Codex WebSocket 送入该响应，而不是等到下一个工具边界"
 	},
 	"providers.openaiResponsesWebsockets": {
-		"label": "OpenAI Responses WebSocket",
+		"label": "OpenAI Responses WebSockets",
 		"description": "为目录支持的标准 Responses 模型启用；model 或 request 设为 false 可关闭"
 	},
 	"providers.openaiWebsockets": {
-		"label": "OpenAI Codex WebSocket",
+		"label": "OpenAI Codex WebSockets",
 		"description": "仅对 OpenAI Codex 模型生效的 WebSocket 策略"
 	},
 	"providers.openrouterVariant": {

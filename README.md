@@ -146,7 +146,8 @@ omp 19.8.6 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`�
 
 产品专名（如 `Agent`、`Subagent`、`omp`、`MCP`）、字体/格式名、量化档位与采样后缀（如 `Nerd Font`、`q4`、`:nitro`、`Amazon S3`）按汉化边界保留英文，
 枚举参数词（如思考强度 `auto`/`min`/`low`/`medium`/`high`/`xhigh`/`max`/`persistent`）同样保留原文；
-白名单在 `scripts/proper-nouns.json`，`coverage.ts` 会跳过它们；纯数字、百分比、倍数（`0.5`、`20%`、`1.2×`）同理。
+白名单在 `scripts/proper-nouns.json`，`coverage.ts` 会跳过它们；设置项/命令/选项/分组中保留英文的条目还在 `catalog/issues.json` 里以
+`kind: "keep"` 申报，`coverage.ts` 同样按已覆盖计。纯数字、百分比、倍数（`0.5`、`20%`、`1.2×`）同理。
 
 
 
