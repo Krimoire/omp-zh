@@ -254,7 +254,6 @@
 	"usage:show": "显示提供方用量与限额",
 	"vibe": "开关随性模式（直接、持久的快/好工人会话；只读工具集）",
 	"wt": "把本会话移入新工作树，改动一并带入",
-	"wrapped": "以 Wrapped 风格回顾你这一年的 omp 使用记录",
 	"compact:shake": "逐步压缩并就地省略耗资源大的工具结果、参数与块（不调用 LLM）",
 	"compact:smolscan": "用 @smol 针对后续问题提取并原样标记关键轮次",
 	"compact:spotlight": "用 Spotlight 按后续问题给上下文排序，逐步裁剪到预算内",

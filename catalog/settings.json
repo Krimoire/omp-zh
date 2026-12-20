@@ -427,6 +427,10 @@
 		"label": "固定的 Agent",
 		"description": "编辑器上方固定的实时 Agent 跳转列表（off 隐藏；collapsed 显示几行加展开器；full 全部列出）"
 	},
+	"display.requestStatusDelaySeconds": {
+		"label": "请求状态延迟",
+		"description": "回复多少秒没有进展后，在其下方显示一行说明提供方请求正在做什么（等待、重试或未收到数据）"
+	},
 	"display.shellVisualization": {
 		"label": "Shell 可视化",
 		"description": "把 bash 命令显示为可交互的执行可视化，而不是纯 shell 命令"
@@ -1059,9 +1063,13 @@
 		"label": "ovnfs 二进制",
 		"description": "ovnfs 可执行文件；未设置则在 PATH 上找 `ovnfs`。找到后，ovnfs 检出（文件夹的写时复制视图，任意大小约一秒就绪）服务于每一份独立副本：系统提示词让 Agent 打开检出而不是 git 工作树或副本；且当 `isolation.backend` 为 auto 时，隔离 Subagent（在允许时）在检出中运行而不是原生克隆，`/wt` 会把会话移入检出而不是链接工作树"
 	},
+	"paste.autoFileThreshold": {
+		"label": "大段粘贴自动存文件",
+		"description": "粘贴超过这么多行时跳过大段粘贴菜单，直接存为 local:// 文件。0 关闭自动保存"
+	},
 	"paste.largeMenuThreshold": {
 		"label": "大段粘贴菜单",
-		"description": "粘贴达到这么多行时，提供菜单选择：包进代码块、包进 XML 标签，或存成文件。0 关闭菜单（大段粘贴仍会折叠成芯片）"
+		"description": "粘贴达到这么多行时，提供菜单选择：包进代码块、包进 XML 标签，或存成文件。0 关闭菜单（大段粘贴仍会折叠成芯片）；粘贴超过 paste.autoFileThreshold 行时跳过菜单，直接存为 local:// 文件"
 	},
 	"personality": {
 		"label": "人格",
@@ -1137,7 +1145,7 @@
 	},
 	"providers.cacheWarming": {
 		"label": "缓存预热",
-		"description": "在最后一次请求的提示词缓存条目即将过期前刷新它（Anthropic 用 max_tokens 0 预热，其余用一 token 重放）"
+		"description": "在最后一次请求的提示词缓存条目即将过期前刷新它（Anthropic 用 max_tokens 0 预热，其余用有上限的重放）"
 	},
 	"providers.cacheWarmingCompactPercent": {
 		"label": "缓存桥压缩百分比",
@@ -1449,7 +1457,7 @@
 	},
 	"spotlight.experiment.enabled": {
 		"label": "Spotlight 实验",
-		"description": "用 Stencil Spotlight 塑形工具输出并排序 find 结果，并把每个塑形结果记入会话"
+		"description": "用 Stencil Spotlight 塑形工具输出、排序 find 结果并压缩上下文，同时把每个塑形结果记入会话。关闭后不会调用 Spotlight"
 	},
 	"ssh.multiplexing": {
 		"label": "SSH 多路复用",
@@ -1614,6 +1622,10 @@
 	"task.prewalk": {
 		"label": "通用任务预走",
 		"description": "为内置通用 `task` Subagent 启用预走：它从解析出的模型开始，规划并开始实现，然后在第一次编辑/写入时交接给 'smol' 角色。按 Agent 覆盖（task.agentPrewalk，从 /agents 中心配置）与用户 Agent 的 `prewalk` frontmatter 不受此开关影响"
+	},
+	"task.promptCacheFanout": {
+		"label": "共享 Subagent 提示词缓存头",
+		"description": "在 OpenAI GPT-5.6+ 上同时启动的 Subagent 中，第一个会把共享系统提示词写入提示词缓存；其余 Subagent 等它首次输出后再读取"
 	},
 	"task.showResolvedModelBadge": {
 		"label": "显示已解析模型徽标",
@@ -2057,7 +2069,7 @@
 	},
 	"compaction.idleMethodOrder": {
 		"label": "空闲压缩方法顺序",
-		"description": "空闲压缩的优先回退顺序；无前缀方法（spotlight、shake、smolscan、snapcompact）留到冷恢复时执行，前缀稳定的方法（remote、handoff、soft）在空闲计时器上执行"
+		"description": "空闲压缩的优先回退顺序；无前缀方法（如 shake、smolscan、snapcompact）留到冷恢复时执行，前缀稳定的方法（remote、handoff、soft）在空闲计时器上执行"
 	},
 	"compaction.spotlightTargetTokens": {
 		"label": "Spotlight 目标 token 数",
@@ -2087,9 +2099,9 @@
 		"label": "由模型选择搜索引擎",
 		"description": "允许模型为每次请求从你的联网搜索链里挑一个引擎。被挑中的引擎不会回退到链上的其余引擎"
 	},
-	"providers.stencilDeltaTunnel": {
-		"label": "Stencil 增量隧道",
-		"description": "每个会话通过一条 WebSocket 发送 omp pass 请求，只上传自上次请求以来变化的内容；服务器拒绝时回退到 HTTP"
+	"providers.deltaTunnel": {
+		"label": "增量隧道",
+		"description": "每个会话通过一条 WebSocket 发送 omp pass 和 auth-gateway 请求，只上传自上次请求以来变化的内容；服务器拒绝时回退到 HTTP"
 	},
 	"providers.geminiStreamToolArguments": {
 		"label": "Gemini 流式工具参数",
@@ -2154,6 +2166,10 @@
 	"live.autoGain": {
 		"label": "实时自动增益",
 		"description": "在实时通话中自动调整本机麦克风的音量"
+	},
+	"live.idleStopMinutes": {
+		"label": "实时空闲停止",
+		"description": "实时通话的音频在本机或 Tern 查看器上运行时，在这么多分钟没有语音或 Agent 工作后结束通话（静音的通话仍按分钟计费）；0 则保持通话开启，直到你手动结束"
 	},
 	"spotlight.model": {
 		"label": "Spotlight 模型",

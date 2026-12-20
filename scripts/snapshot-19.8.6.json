@@ -1,14 +1,14 @@
 {
-	"ompVersion": "19.8.2",
-	"generatedAt": "2026-12-19T06:14:21.036Z",
+	"ompVersion": "19.8.6",
+	"generatedAt": "2026-12-20T15:01:45.316Z",
 	"source": "runtime-probe（bun scripts/extract.ts 探针）；uiStrings 沿用 19.4.9 的 strings 抽取结果（宿主没有可导出的注入面）",
 	"stats": {
-		"settings": 713,
-		"settingsWithUi": 540,
-		"settingsWithOptions": 170,
-		"optionsTotal": 882,
+		"settings": 717,
+		"settingsWithUi": 544,
+		"settingsWithOptions": 173,
+		"optionsTotal": 899,
 		"settingsWithWarning": 1,
-		"commands": 96,
+		"commands": 95,
 		"commandsWithDynamicDescription": 29,
 		"subcommands": 164
 	},
@@ -714,6 +714,15 @@
 			"group": null,
 			"label": null,
 			"description": null,
+			"warning": null,
+			"options": null
+		},
+		{
+			"id": "task.promptCacheFanout",
+			"tab": "tasks",
+			"group": "Subagents",
+			"label": "Share Subagent Prompt Cache Head",
+			"description": "Subagents started together on OpenAI GPT-5.6+ let the first one write their shared system prompt to the prompt cache; the others wait for its first output, then read it",
 			"warning": null,
 			"options": null
 		},
@@ -2616,11 +2625,11 @@
 			"options": null
 		},
 		{
-			"id": "providers.stencilDeltaTunnel",
+			"id": "providers.deltaTunnel",
 			"tab": "providers",
 			"group": "Protocol",
-			"label": "Stencil Delta Tunnel",
-			"description": "Send omp pass requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it",
+			"label": "Delta Tunnel",
+			"description": "Send omp pass and auth-gateway requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it",
 			"warning": null,
 			"options": null
 		},
@@ -2704,7 +2713,7 @@
 			"tab": "providers",
 			"group": "Protocol",
 			"label": "Cache Warming",
-			"description": "Refresh the last request's prompt-cache entry shortly before it expires (Anthropic max_tokens 0 pre-warm, else a one-token replay)",
+			"description": "Refresh the last request's prompt-cache entry shortly before it expires (Anthropic max_tokens 0 pre-warm, else a capped replay)",
 			"warning": null,
 			"options": [
 				{
@@ -3622,7 +3631,7 @@
 			"tab": "context",
 			"group": "Compaction",
 			"label": "Idle Compaction Method Order",
-			"description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
+			"description": "Preferred fallback order for idle compaction; prefix-free methods (such as shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
 			"warning": null,
 			"options": [
 				{
@@ -5118,6 +5127,41 @@
 			"options": null
 		},
 		{
+			"id": "display.requestStatusDelaySeconds",
+			"tab": "appearance",
+			"group": "Display",
+			"label": "Request Status Delay",
+			"description": "Seconds a reply may show no progress before a line under it explains what its provider request is doing (waiting, retrying, or receiving no data)",
+			"warning": null,
+			"options": [
+				{
+					"value": "20",
+					"label": "20 seconds",
+					"description": null
+				},
+				{
+					"value": "30",
+					"label": "30 seconds",
+					"description": null
+				},
+				{
+					"value": "60",
+					"label": "1 minute",
+					"description": null
+				},
+				{
+					"value": "120",
+					"label": "2 minutes",
+					"description": null
+				},
+				{
+					"value": "300",
+					"label": "5 minutes",
+					"description": null
+				}
+			]
+		},
+		{
 			"id": "display.shellVisualization",
 			"tab": "appearance",
 			"group": "Display",
@@ -5602,7 +5646,7 @@
 			"tab": "interaction",
 			"group": "Input",
 			"label": "Large Paste Menu",
-			"description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip).",
+			"description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip); pastes over paste.autoFileThreshold lines skip the menu and save to a local:// file.",
 			"warning": null,
 			"options": [
 				{
@@ -5628,6 +5672,41 @@
 				{
 					"value": "1000",
 					"label": "1000 lines",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "paste.autoFileThreshold",
+			"tab": "interaction",
+			"group": "Input",
+			"label": "Auto-file Large Pastes",
+			"description": "Pastes over this many lines skip the large-paste menu and save straight to a local:// file. 0 disables auto-saving.",
+			"warning": null,
+			"options": [
+				{
+					"value": "0",
+					"label": "Never",
+					"description": null
+				},
+				{
+					"value": "500",
+					"label": "500 lines",
+					"description": null
+				},
+				{
+					"value": "1000",
+					"label": "1000 lines",
+					"description": null
+				},
+				{
+					"value": "2000",
+					"label": "2000 lines",
+					"description": null
+				},
+				{
+					"value": "5000",
+					"label": "5000 lines",
 					"description": null
 				}
 			]
@@ -10840,6 +10919,51 @@
 			]
 		},
 		{
+			"id": "live.idleStopMinutes",
+			"tab": "providers",
+			"group": "Services",
+			"label": "Live Idle Stop",
+			"description": "End a live call whose audio runs on this machine or a Tern viewer after this many minutes without speech or agent work (a muted call still bills by the minute); 0 keeps calls open until you end them",
+			"warning": null,
+			"options": [
+				{
+					"value": "0",
+					"label": "Never",
+					"description": null
+				},
+				{
+					"value": "2",
+					"label": "2 minutes",
+					"description": null
+				},
+				{
+					"value": "5",
+					"label": "5 minutes",
+					"description": null
+				},
+				{
+					"value": "10",
+					"label": "10 minutes",
+					"description": null
+				},
+				{
+					"value": "15",
+					"label": "15 minutes",
+					"description": null
+				},
+				{
+					"value": "30",
+					"label": "30 minutes",
+					"description": null
+				},
+				{
+					"value": "60",
+					"label": "1 hour",
+					"description": null
+				}
+			]
+		},
+		{
 			"id": "collab.relayUrl",
 			"tab": "interaction",
 			"group": "Collab",
@@ -10923,7 +11047,7 @@
 			"tab": "tools",
 			"group": "Developer",
 			"label": "Spotlight Experiment",
-			"description": "Shape tool output and rank find results with Stencil Spotlight, and log each shaped result to the session",
+			"description": "Shape tool output, rank find results, and compact context with Stencil Spotlight, logging each shaped result to the session. Off, nothing calls Spotlight",
 			"warning": null,
 			"options": null
 		},
@@ -11641,13 +11765,6 @@
 					"description": "Spend a saved provider rate-limit reset"
 				}
 			]
-		},
-		{
-			"name": "wrapped",
-			"description": "Replay your year in omp, Wrapped-style",
-			"aliases": [],
-			"dynamicDescription": false,
-			"subcommands": []
 		},
 		{
 			"name": "stats",

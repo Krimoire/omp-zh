@@ -470,7 +470,7 @@ function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 
 
 /** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
-const SNAPSHOT_FILE_NAME = "snapshot-19.8.2.json";
+const SNAPSHOT_FILE_NAME = "snapshot-19.8.6.json";
 
 /**
  * 仓库根。
@@ -3287,7 +3287,7 @@ function scopeIncludes(config: ZhConfig, area: Exclude<ZhScope, "all">): boolean
 
 // ── index.ts ──
 /**
- * omp-zh —— oh-my-pi 19.8.2 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.8.6 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
