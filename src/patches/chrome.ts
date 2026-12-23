@@ -1,7 +1,7 @@
 /**
  * 界面文案（chrome 面）。
  *
- * 19.8.6 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.8.11 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -124,7 +124,7 @@ export function createArgumentTranslator(translator: Translator, isActive: () =>
 /**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.6 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.11 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */

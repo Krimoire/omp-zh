@@ -181,7 +181,7 @@
 	},
 	"btw.inject": {
 		"label": "/btw 引导注入",
-		"description": "当你向 /btw 要一条引导提示时，它会在 <inject> 标签里起草一条并在回答中高亮；Alt+I（app.btw.inject）把它发送到主会话"
+		"description": "当 /btw 收到针对主会话的可执行请求、更正或偏好时，会以 <inject> 标签提供一条起草好的引导，可点击或按 Alt+I（app.btw.inject）发送"
 	},
 	"checkpoint.enabled": {
 		"label": "检查点/回退",
@@ -815,13 +815,17 @@
 		"label": "实时端点",
 		"description": "OpenAI Realtime WebRTC 兼容服务器的基础地址（例如 http://127.0.0.1:8080/v1），用于实时语音而不是 Codex 或 Stencil Cloud；留空使用 live.provider"
 	},
+	"live.model": {
+		"label": "实时模型",
+		"description": "Stencil Cloud 上实时通话的语音模型；Codex 与自定义实时端点使用各自的模型"
+	},
 	"live.sleepPrevention": {
 		"label": "实时防休眠",
 		"description": "整通实时通话期间保持机器不休眠，包括聆听时与轮次之间；手动锁屏仍然有效"
 	},
 	"live.voice": {
 		"label": "实时语音",
-		"description": "实时语音会话的音色，可按 id 或名称指定；留空使用你在 ChatGPT 账号中选定的音色（Stencil Cloud：marin）。Stencil Cloud 与自定义实时端点接受其他名称（在配置中设置）"
+		"description": "实时语音会话的音色，可按 id 或名称指定；留空使用你在 ChatGPT 账号中选定的音色（Stencil Cloud：marin，Grok Voice：eve）。Stencil Cloud 与自定义实时端点接受其他名称（在配置中设置）；Grok Voice 遇到不认识的名称时会以 eve 发声"
 	},
 	"loop.conditionTimeoutMs": {
 		"label": "循环条件超时（毫秒）",
@@ -1053,7 +1057,7 @@
 	},
 	"modelRoleStorage": {
 		"label": "模型角色存储",
-		"description": "模型选择器的角色分配保存在哪里"
+		"description": "模型角色修改应用到何处，以及切换预设是否更改启动预设"
 	},
 	"omitThinking": {
 		"label": "省略思考摘要",
@@ -1165,7 +1169,7 @@
 	},
 	"providers.fireworksTier": {
 		"label": "Fireworks 服务层",
-		"description": "Fireworks 请求的服务路径。Priority 发送 `service_tier: \"priority\"`，在高峰时更可靠但更贵；Standard 不发送。Fast（`-fast`）模型忽略此项——Fast 是它自己的服务路径"
+		"description": "Fireworks 与 Fireworks Nexus 请求的服务路径。Priority 发送 `service_tier: \"priority\"`，在高峰时更可靠但更贵；Standard 不发送。Fast（`-fast`）、Ultrafast、Flex 以及没有 Priority 通道的 router 模型忽略此项"
 	},
 	"providers.kimiApiFormat": {
 		"label": "Kimi API 格式",
@@ -1551,6 +1555,10 @@
 		"label": "批量任务调用",
 		"description": "把 task 工具切到批量形态：一次调用携带 { context, tasks[] }——每项一个 Subagent，可逐项指定 agent（默认用会话的派生策略 Agent）、逐项隔离，以及前置到每份任务的必填共享 context。非阻塞 Agent 返回任务 ID，阻塞 Agent 直接返回结果。关闭则恢复扁平的单个派生 schema"
 	},
+	"task.capEffortAtParent": {
+		"label": "按父级封顶 Subagent 推理强度",
+		"description": "让 Subagent 的思考不超过派生它的会话：父级的思考等级会为子级自身的等级、`effort` 提示以及之后的强度变更封顶，复活后亦然；父级思考等级为 `off` 时，派生的 Subagent 也关闭思考。关闭此项则让每个 Subagent 按各自配置的等级思考。用户的 `^model:level` 标记永不受此上限限制"
+	},
 	"task.completionProbe": {
 		"label": "Subagent 完成度探测",
 		"description": "通过类似 /btw 的缓存侧请求，请工作中的 Subagent 估计任务完成度：在再过 2、5、10、30 分钟后，然后每小时一次。估计值显示在 wait 与 task 视图的 Subagent 旁。只询问交互式会话主 Agent 派生的 Subagent；print、RPC、ACP 与 SDK 运行从不探测"
@@ -1695,6 +1703,10 @@
 		"label": "用进度更新代替摘要",
 		"description": "显示模型在工具调用之间写的简短进度笔记，而不是思考摘要（Claude Fable 5、Mythos 5.1+、Opus 5.5、Sonnet 5.5）"
 	},
+	"thinkingTitles": {
+		"label": "用思考标题代替摘要",
+		"description": "显示模型当前工作内容的简短实时标题，而不是思考摘要（Anthropic API 上的 Claude 4 及更高版本；beta，启用 HIPAA 的组织会被拒绝）"
+	},
 	"tier.advisor": {
 		"label": "服务层 — 顾问",
 		"description": "顾问模型的服务层。None = 标准处理；Inherit = 跟随主 Agent 实时的逐家族服务层；选一个值则应用到顾问模型所属家族"
@@ -1766,6 +1778,10 @@
 	"tools.abortOnFabricatedResult": {
 		"label": "伪造工具结果即中止",
 		"description": "带内工具调用时，模型在回合中途开始幻觉工具结果就立即停止。关闭则让模型生成完并丢弃伪造的续写"
+	},
+	"tools.agentCursorStyle": {
+		"label": "Agent 光标样式",
+		"description": "电脑操作与 Chrome 中继使用的箭头样式，与终端主题无关"
 	},
 	"tools.approval": {
 		"label": "工具审批策略",
@@ -2120,8 +2136,8 @@
 		"description": "原生输入区栏（Tern 的）在模型、effort 与发送旁显示什么。文件夹、分支与拉取请求固定在其余项之前，花费固定在它们之后；其余项按此顺序从左到右显示，栏太窄时从最后一项开始隐藏"
 	},
 	"images.evictionStep": {
-		"label": "图像淘汰步长",
-		"description": "当会话持有的图像数量（或图像字节数）超过提供方允许的上限时，按该上限的这个百分比为步长丢弃最旧的图像。步长越大一次丢弃越多，但重写已缓存提示词的次数越少；0 只丢弃超出的部分，导致每新增一张超出上限的图像都破坏提示词缓存"
+		"label": "图像与音频淘汰步长",
+		"description": "当对话持有的图像、图像字节数或解码音频超过提供方允许的上限时，按该上限的这个百分比为步长丢弃最旧的内容。步长越大一次丢弃越多，但重写已缓存提示词的次数越少；0 只丢弃超出的部分，导致每新增一张超出上限的图像或一段超出上限的录音都破坏提示词缓存"
 	},
 	"display.usage.enabled": {
 		"label": "用量行",
