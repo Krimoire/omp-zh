@@ -252,10 +252,15 @@
 	"usage": "显示提供方用量与限额",
 	"usage:reset": "使用一次已保存的提供方限流重置",
 	"usage:show": "显示提供方用量与限额",
-	"vibe": "开关随性模式（直接、持久的快/好工人会话；只读工具集）",
+	"vibe": "开关 vibe mode（主会话转为导演，把工作分给持久的 fast/good worker 会话；工具集只读）",
 	"wt": "把本会话移入新工作树，改动一并带入",
 	"compact:shake": "逐步压缩并就地省略耗资源大的工具结果、参数与块（不调用 LLM）",
 	"compact:smolscan": "用 @smol 针对后续问题提取并原样标记关键轮次",
 	"compact:spotlight": "用 Spotlight 按后续问题给上下文排序，逐步裁剪到预算内",
-	"perf": "显示 CPU 采样报告：最耗 CPU 的部分与最严重的卡顿"
+	"perf": "显示 CPU 采样报告：最耗 CPU 的部分与最严重的卡顿",
+	"text-tools": "危险：允许当前模型以文本写出调用的方式调用工具（按模型保存）",
+	"text-tools:on": "危险：执行此模型以文本写出的调用，含被注入的调用",
+	"text-tools:off": "拒绝这类调用，不给提示",
+	"text-tools:reset": "清除为此模型保存的设置",
+	"text-tools:status": "显示这类调用是否会执行"
 }

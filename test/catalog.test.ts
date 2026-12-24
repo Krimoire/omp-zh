@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadCatalog } from "../src/i18n/catalog";
+import { Translator } from "../src/i18n/engine";
 import { configPath, DEFAULT_CONFIG, parseScope, parseToggle, readConfig, scopeIncludes, writeConfig } from "../src/state";
 
 function tempDir(): string {
@@ -63,6 +64,22 @@ describe("loadCatalog", () => {
 		expect(files).toEqual([]);
 		expect(catalog.settings).toEqual({});
 		expect(issues[0].reason).toContain("目录不存在");
+	});
+});
+
+describe("bundled 命令补全说明", () => {
+	test("带 (bundled) 后缀的整串与裸句均可翻成中文", () => {
+		const { catalog } = loadCatalog();
+		const translator = new Translator(catalog);
+		for (const description of [
+			"Annotate a diff or text from a file, prompt, latest reply, or session",
+			"Generate a prompt to iterate on CI failures until the branch is green",
+			"Launch interactive code review",
+			"Generate AGENTS.md for current codebase",
+		]) {
+			expect(translator.text(`${description} (bundled)`)).not.toBe(`${description} (bundled)`);
+			expect(translator.text(description)).not.toBe(description);
+		}
 	});
 });
 

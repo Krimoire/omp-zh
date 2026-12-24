@@ -54,7 +54,7 @@
 | follow-up | 后续消息 | |
 | aside | 旁注 | |
 | plan mode | 计划模式 | 模式名不译时保留原词 |
-| vibe mode | 随性模式 | |
+| vibe mode | 保留 vibe mode | 不译；需要解释时补“主会话当导演，把工作分给持久的 fast/good worker 会话” |
 | precise mode | 精确模式 | |
 | goal mode | 目标模式 | |
 | loop mode | 循环模式 | |
