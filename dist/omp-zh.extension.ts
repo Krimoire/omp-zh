@@ -470,7 +470,7 @@ function restoreProperty(snapshot: PropertySnapshot): string | undefined {
 
 
 /** 随包发的快照只作校准基线；运行时按宿主版本另有 `snapshot-<版本>.json`。 */
-const SNAPSHOT_FILE_NAME = "snapshot-19.8.11.json";
+const SNAPSHOT_FILE_NAME = "snapshot-19.8.12.json";
 
 /**
  * 仓库根。
@@ -1326,7 +1326,7 @@ function formatDoctor(report: DoctorReport): string {
 /**
  * 界面文案（chrome 面）。
  *
- * 19.8.11 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
+ * 19.8.12 已无 `Text` 类可包，宿主也没有导出“对话框文案”的公共渲染钩子，因此本面只覆盖
  * **本扩展可及的调用路径**：
  *  1. 包装 `ctx.ui.notify/confirm/select/input`——经本扩展发出的提示与选项文案；
  *  2. 包装 `ctx.ui.addAutocompleteProvider` 注册的 provider 返回项；
@@ -1447,7 +1447,7 @@ function createArgumentTranslator(translator: Translator, isActive: () => boolea
 /**
  * 宿主的“参数补全器”形状：输入参数前缀，同步返回候选或 null。
  *
- * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.11 的 composer 会带着命令对象
+ * 只挂在 `pi.registerCommand` 的 `getArgumentCompletions` 上。19.8.12 的 composer 会带着命令对象
  * 一起交给 `CombinedAutocompleteProvider`，参数层直接问它（已在 TUI 实测），此时命令名层返回 null，
  * 扩展的 autocomplete provider 根本不会被问到——所以这里不是 provider 工厂，别往工厂位置塞。
  */
@@ -2824,7 +2824,7 @@ class CommandsPatch {
 					continue;
 				}
 				const own = Object.getOwnPropertyDescriptor(record, "description");
-				// 19.8.11 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
+				// 19.8.12 的 loop / switch / effort 用 getter 动态生成描述（含按键提示）：
 				// 注册表那层读一次 getter 取英文原文；拷贝层转发到注册表，不重复装 getter。
 				const original =
 					typeof own?.value === "string"
@@ -3287,7 +3287,7 @@ function scopeIncludes(config: ZhConfig, area: Exclude<ZhScope, "all">): boolean
 
 // ── index.ts ──
 /**
- * omp-zh —— oh-my-pi 19.8.11 简体中文汉化扩展。
+ * omp-zh —— oh-my-pi 19.8.12 简体中文汉化扩展。
  *
  * 覆盖：
  *  - 设置面板：条目名、说明、告警、选项标签、分组标题（settings 面）
@@ -3797,7 +3797,7 @@ async function handleCommand(args: string, ctx: ExtensionContextLike): Promise<v
 
 function ompZh(pi: ExtensionApiLike): void {
 	runtime.diagnostics.setLogger(pi.logger);
-	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.8.11`）才是可靠来源。
+	// 扩展 API 不含版本号；根包的 `VERSION` 常量（`19.8.12`）才是可靠来源。
 	const version = (root as { VERSION?: unknown }).VERSION;
 	runtime.hostVersion = typeof version === "string" && version.length > 0 ? version : undefined;
 	const agentDir = hostAgentDir();

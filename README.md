@@ -1,8 +1,8 @@
 # omp-zh
 
-`oh-my-pi`（omp）**19.8.11** 的简体中文汉化扩展。通过 `omp plugin` 安装，入口为仓库内的单文件 `dist/omp-zh.extension.ts`。
+`oh-my-pi`（omp）**19.8.12** 的简体中文汉化扩展。通过 `omp plugin` 安装，入口为仓库内的单文件 `dist/omp-zh.extension.ts`。
 
-> 只针对 omp 19.8.11 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
+> 只针对 omp 19.8.12 实测过。扩展依赖宿主的内部子路径（`config/registry` 等），升级 omp 后：
 > `/zh-cn doctor` 会按新版本自动重检（没有该版本快照时按“上游有、词表没有”判缺词，并在会话结束时
 > 把新快照写到 `<agentDir>/omp-zh-pending/`），再跑 `bun scripts/coverage.ts` 补词表即可。
 
@@ -21,13 +21,17 @@
 
 ### 已知边界
 
-- **标签页名 / 导语：不支持。** 19.8.11 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
+- **标签页名 / 导语：不支持。** 19.8.12 里它们硬编码在未导出的 `SETTINGS_PAGES` 里，扩展侧没有公共注入面；
   `/zh-cn status` 会如实标注“不支持”。
-- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.8.11 已无 `Text` 类可包，
+- **omp 自发的中文范围外界面文案**（状态栏、dialog 内部文案等）不在 chrome 面覆盖内：19.8.12 已无 `Text` 类可包，
   扩展只能翻译“自己经手”的消息。用 `/zh-cn capture on` 可以把遗漏文案收集到日志。
-- **`/命令 参数` 那一层不在 completion 面。** 19.8.11 的 composer 把命令对象交给
+- **`/命令 参数` 那一层不在 completion 面。** 19.8.12 的 composer 把命令对象交给
   `CombinedAutocompleteProvider`，参数补全只认命令自己的 `getArgumentCompletions`，不经过扩展 provider。
   所以扩展命令要自己挂补全器（`/zh-cn` 就是这么做的，见 `src/zh-command.ts`），扩展侧的 provider 只能翻命令名层。
+- **bundled 自定义命令与内嵌 prompt 模板**（`annotate`、`review`、`green`、`init`）不在 `BUILTIN_SLASH_COMMANDS_INTERNAL`，
+  扩展的 commands 注入面碰不到宿主私有的 `session.customCommands` / `session.promptTemplates`。它们的说明词条放在
+  `catalog/ui.json` 的 `span`（补全拼串是 `<说明> (bundled)`，`exact` 整句不命中），TUI 补全与内联提示经扩展 provider 生效；
+  ACP 的 `available_commands` 由宿主直接读 session 对象，扩展无注入面，这些命令说明仍为英文。
 - **hot reload 是即时的，但只到“实时读取”的那一层。** 设置面板条目、命令描述（`/help`、补全、ACP）都装成查当前词表的 getter，
   `/zh-cn reload` / `on` / `off` / `scope` 之后下一次读就是新词表，不需要重开会话；唯独已渲染的终端画面要等宿主重绘
   （`ctx.ui.requestRender()` 会立刻请求）。
@@ -36,7 +40,7 @@
 
 ## 安装
 
-需要 omp **19.8.11** 或更高版本。
+需要 omp **19.8.12** 或更高版本。
 
 ```bash
 omp plugin install github:Krimoire/omp-zh
@@ -46,7 +50,7 @@ omp plugin install github:Krimoire/omp-zh
 
 ### 为什么入口是 dist 单文件
 
-omp 19.8.11 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
+omp 19.8.12 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`），只对入口文件本身生效。
 实测入口同目录相对 import 可以解析，跨目录 import 会失败：
 
 | 形式 | 结果 |
@@ -139,7 +143,7 @@ omp 19.8.11 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`
 | 类别 | 覆盖 |
 |---|---|
 | 设置项（label + description） | 548 / 548 |
-| 命令与子命令 | 259 / 259 |
+| 命令与子命令 | 264 / 264 |
 | 设置分组 | 64 / 64 |
 | 选项标签 | 572 / 572 |
 | 界面文案 exact | 248 / 248 |
@@ -159,7 +163,7 @@ omp 19.8.11 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`
 | `catalog/options.json` | `{ "<英文选项标签>": "中文" }` |
 | `catalog/groups.json` | `{ "<英文分组>": "中文" }` |
 | `catalog/commands.json` | `{ "命令名": "中文", "命令名:子命令": "中文" }` |
-| `catalog/ui.json` | `{ "exact": {}, "prefix": [[en,zh]], "regex": [[src,tmpl]], "span": [[en,zh]] }` |
+| `catalog/ui.json` | `{ "exact": {}, "prefix": [[en,zh]], "regex": [[src,tmpl]], "span": [[en,zh]] }`（`span` 承载带宿主后缀的片段，如 bundled 命令描述 + ` (bundled)`） |
 | `catalog/issues.json` | `{ "issues": [{ "area": "settings\|commands\|options\|groups", "key": "…", "kind": "stale\|keep", "source": "上游英文……", "reason": "……" }] }`：词表自身的“待办”声明，不是翻译条目 |
 
 合并规则：设置项按 `id` 合并字段；其余同名键后加载者覆盖（按文件名排序）。
@@ -175,7 +179,7 @@ omp 19.8.11 由宿主重写扩展**入口模块**里的裸包名（`@oh-my-pi/*`
 
 ## 开发
 
-- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.8.11 会 `ResolveMessage`
+- 只用顶层静态 `import` 引用宿主包；运行时 `await import("@oh-my-pi/...")` 在 19.8.12 会 `ResolveMessage`
   （宿主只重写静态 import）。
 - 加载期只注册与读词表，不碰上游、不调用 `pi.sendMessage()` 等运行时动作；后台定时器用 `ctx.setInterval`。
 - **注入一律装 getter，不写死译文**：`commands.ts` / `settings.ts` 把 `description`、`ui.label`、`ui.options[].description`、
